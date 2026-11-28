@@ -835,3 +835,61 @@ test('unmatched inquiry offers actionable clarification while leaving search and
  const saved=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),KEY);
  expect(saved.question).toBe(question);expect(saved.essayDraft).toBe(essay);expect(saved.criticalLens).toBe('');
 });
+
+test('unfamiliar freewrites generate grounded phrase candidates without a predefined topic',async({page})=>{
+ const encounter='The violin carried a trembling melody. My fingers slipped against the wooden bridge. The unexpected harmony caught my attention.';
+ await seed(page,{...fixture,step:2,encounter,words:[],customWords:[],question:''});
+ await expect(page.getByRole('checkbox',{name:'trembling melody',exact:true})).toBeVisible();
+ await expect(page.getByRole('checkbox',{name:'wooden bridge',exact:true})).toBeVisible();
+ const result=await page.evaluate(()=>{
+  const text='A delayed train brought unexpected frustration. I struggled with disappointment. An unfamiliar melody shifted my attention.';
+  const phrases=discoverLanguagePhrases(text,[],10);
+  return {count:phrases.length,grounded:phrases.every(p=>conceptNormalize(text).includes(conceptNormalize(p))),later:phrases.some(p=>p.includes('melody'))};
+ });
+ expect(result.count).toBeGreaterThan(2);expect(result.grounded).toBe(true);expect(result.later).toBe(true);
+ await page.getByRole('checkbox',{name:'trembling melody',exact:true}).check();
+ await click(page,'Connect my ideas →');
+ await expect(page.getByText('Your words: trembling melody',{exact:true})).toBeVisible();
+});
+test('concept network supports spiritual inquiry and separates language and emotion alternatives',async({page})=>{
+ const encounter='Ordinary events sometimes seem magical. Words can affect our emotions. I wonder whether to return an insult or respond differently. The magic of a moment makes me feel closer to God.';
+ const question='How can the magic of a moment bring me closer to God?';
+ const words=['magic','words','emotions','God'];
+ await seed(page,{...fixture,step:3,encounter,question,words,customWords:['God'],notes:[],inquiryRevised:true,criticalLens:''});
+ await expect(page.getByLabel('My research question',{exact:true})).toHaveValue(question);
+ await expect(page.getByLabel('Search words (you can edit these)',{exact:true})).toHaveValue('"lived religion" AND "everyday experience"');
+ await expect(page.getByText(/Possible connection in your question:/).first()).toBeVisible();
+ await page.getByText('My working critical lens (optional)',{exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Religious studies / lived religion',exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Philosophy / religious experience',exact:true})).toBeVisible();
+ await page.getByText('Explore other possible connections in my freewrite',{exact:true}).click();
+ const language=page.getByRole('heading',{name:'Language / philosophy and rhetoric',exact:true});
+ await expect(language).toBeVisible();
+ const before=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),KEY);
+ expect(before.question).toBe(question);expect(before.criticalLens).toBe('');
+ await language.locator('..').getByRole('button',{name:'Explore this question',exact:true}).click();
+ await click(page,'Find research directions →');
+ await expect(page.getByLabel('Search words (you can edit these)',{exact:true})).toHaveValue('"speech acts" AND "emotional response"');
+ const after=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),KEY);
+ expect(after.encounter).toBe(encounter);expect(after.criticalLens).toBe('');
+});
+test('concept network requires separate evidence cues and preserves unrelated inquiries',async({page})=>{
+ await seed(page,{...fixture,step:3});
+ const r=await page.evaluate(()=>{
+  const cases=[
+   ['How does music shape a sense of identity?','aestheticmeaning'],
+   ['How do classmates learn the unspoken rules of a group?','socialnorms'],
+   ['How can I choose to respond to anger?','emotionresponse'],
+   ['What ethical responsibilities shape our choices about retaliation?','ethicalresponse'],
+   ['How do spoken words shape emotional responses?','languageaction']
+  ];
+  return {
+   matched:cases.every(([q,id])=>translationDirections(q).some(x=>x.id===id)),
+   literal:translationDirections('How do magicians perform a card trick?').some(x=>['livedreligion','sacredexperience'].includes(x.id)),
+   vague:translationDirections('Why did it matter?').length,
+   unrelated:networkAlternatives('How do I install a graphics card?','I wonder about the magic of a moment and God. Words influence emotions.',['magic','God','words']).length,
+   routes:conceptNetwork().every(m=>translationDirections(m.inquiry).some(x=>x.id===m.id))
+  };
+ });
+ expect(r).toEqual({matched:true,literal:false,vague:0,unrelated:0,routes:true});
+});
