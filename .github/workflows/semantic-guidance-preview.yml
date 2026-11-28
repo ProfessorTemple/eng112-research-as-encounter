@@ -4,6 +4,12 @@ on:
   push:
     paths:
       - .github/workflows/semantic-guidance-preview.yml
+      - semantic-guidance-preview.html
+      - tests/semantic-guidance-preview.spec.cjs
+      - tests/semantic-guidance-request.mjs
+      - tests/semantic-guidance-preview-fixtures.json
+      - tests/semantic-discovery-restraint-v3.mjs
+      - tests/semantic-browser-runtime.spec.cjs
 permissions:
   contents: read
 jobs:
