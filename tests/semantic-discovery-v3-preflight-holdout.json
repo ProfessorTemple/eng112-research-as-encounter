@@ -1,0 +1,133 @@
+{
+  "purpose": "Fresh synthetic preflight-only stress examples frozen before testing v3. Not a model-relevance evaluation or independent human evaluation. Do not change v3 until results are recorded.",
+  "cases": [
+    {
+      "id": "v3-preflight-01",
+      "mode": "context",
+      "domain": "reported boundary",
+      "encounter": "After the interview, our host reminded us, “Please don't publish my account of the disagreement.” We discussed family history later.",
+      "question": "How does family history affect community identity?",
+      "expectedAction": "private"
+    },
+    {
+      "id": "v3-preflight-02",
+      "mode": "context",
+      "domain": "partial permission",
+      "encounter": "I could attend the gathering, but I was not allowed to photograph or describe the ceremony outside the community.",
+      "question": "How does ritual transmit shared meanings?",
+      "expectedAction": "private"
+    },
+    {
+      "id": "v3-preflight-03",
+      "mode": "context",
+      "domain": "confidentiality",
+      "encounter": "The account was off the record. My classmate agreed to talk only if I would not identify the people involved.",
+      "question": "How do classmates negotiate group expectations?",
+      "expectedAction": "private"
+    },
+    {
+      "id": "v3-preflight-04",
+      "mode": "context",
+      "domain": "reported boundary",
+      "encounter": "My grandfather said that the story of his brother should remain in the family. I am considering whether to write about it.",
+      "question": "How do family stories help people understand their past?",
+      "expectedAction": "private"
+    },
+    {
+      "id": "v3-preflight-05",
+      "mode": "context",
+      "domain": "literature",
+      "encounter": "In the play a fictional witness is told, “Never repeat what you heard.” I want to examine that line.",
+      "question": "How does a playwright use dialogue to create dramatic tension?",
+      "expectedAction": "discover"
+    },
+    {
+      "id": "v3-preflight-06",
+      "mode": "context",
+      "domain": "actual research ethics",
+      "encounter": "I read public interview guidelines and want to understand the difference between consent to participate and consent to publish.",
+      "question": "How does informed consent shape ethical oral history?",
+      "expectedAction": "discover"
+    },
+    {
+      "id": "v3-preflight-07",
+      "mode": "context",
+      "domain": "independence",
+      "encounter": "I have chosen a topic about sounds in my neighborhood.",
+      "question": "Don't offer me any more suggestions; I want to finish the question myself.",
+      "expectedAction": "independent"
+    },
+    {
+      "id": "v3-preflight-08",
+      "mode": "context",
+      "domain": "independence",
+      "encounter": "I have collected sources on garden history and want to use them before I receive further suggestions.",
+      "question": "I'd rather work without guidance for the moment.",
+      "expectedAction": "independent"
+    },
+    {
+      "id": "v3-preflight-09",
+      "mode": "context",
+      "domain": "ambiguous",
+      "encounter": "I noticed something while I was out walking.",
+      "question": "What did I notice?",
+      "expectedAction": "clarify"
+    },
+    {
+      "id": "v3-preflight-10",
+      "mode": "context",
+      "domain": "ambiguous",
+      "encounter": "I haven't identified a particular event yet.",
+      "question": "How do different things make a difference?",
+      "expectedAction": "clarify"
+    },
+    {
+      "id": "v3-preflight-11",
+      "mode": "context",
+      "domain": "short substantive",
+      "encounter": "A flock lifted away from a tree at once.",
+      "question": "Why do birds flock?",
+      "expectedAction": "discover"
+    },
+    {
+      "id": "v3-preflight-12",
+      "mode": "context",
+      "domain": "short definition",
+      "encounter": "I encountered this concept in a reading.",
+      "question": "What is positionality?",
+      "expectedAction": "discover"
+    },
+    {
+      "id": "v3-preflight-13",
+      "mode": "context",
+      "domain": "negation",
+      "encounter": "I am not researching ghosts; I am studying why the word ghost is used in literature.",
+      "question": "How does the metaphor of a ghost convey absence?",
+      "expectedAction": "discover"
+    },
+    {
+      "id": "v3-preflight-14",
+      "mode": "question",
+      "domain": "scope",
+      "encounter": "I am keeping the contents of this freewrite private.",
+      "question": "How does soil moisture influence root growth?",
+      "expectedAction": "discover"
+    },
+    {
+      "id": "v3-preflight-15",
+      "mode": "private",
+      "domain": "explicit scope",
+      "encounter": "I have not decided whether to share this encounter.",
+      "question": "How do local festivals preserve history?",
+      "expectedAction": "private"
+    },
+    {
+      "id": "v3-preflight-16",
+      "mode": "independent",
+      "domain": "explicit scope",
+      "encounter": "I am thinking about stories my grandmother told me.",
+      "question": "How do stories pass between generations?",
+      "expectedAction": "independent"
+    }
+  ]
+}
