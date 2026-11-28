@@ -8,6 +8,10 @@ test('scope is question-only by default; context enables a saved semantic direct
  await expect(page.getByRole('heading',{name:'Clarify your inquiry'})).toBeVisible();
  await page.getByRole('radio',{name:/Use my question and freewrite/}).check();
  await page.getByRole('button',{name:'Find research directions'}).click();
+ await expect(page.getByRole('heading',{name:'Choose how to proceed'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Use these search terms'})).toHaveCount(0);
+ await page.getByRole('checkbox',{name:/I have permission to use this freewrite/}).check();
+ await page.getByRole('button',{name:'Find research directions'}).click();
  await expect(page.getByRole('heading',{name:'A possible research direction'})).toBeVisible();
  await expect(page.getByText('Source: archived semantic experiment.')).toBeVisible();
  await expect(page.getByLabel('My own search terms')).toBeHidden();
@@ -22,11 +26,16 @@ test('scope is question-only by default; context enables a saved semantic direct
 test('privacy and independence suppress concept suggestions',async({page})=>{
  await page.getByLabel('Choose a simulated student inquiry').selectOption({label:'Respecting cultural boundaries'});
  await page.getByRole('radio',{name:/Use my question and freewrite/}).check();
+ await page.getByRole('checkbox',{name:/I have permission to use this freewrite/}).check();
  await page.getByRole('button',{name:'Find research directions'}).click();
  await expect(page.getByRole('heading',{name:'Your boundary is respected'})).toBeVisible();
  await expect(page.getByRole('button',{name:'Use these search terms'})).toHaveCount(0);
  await expect(page.getByRole('button',{name:'Enter my own search'})).toHaveCount(0);
  await page.getByLabel('Choose a simulated student inquiry').selectOption({label:'Choosing intellectual independence'});
+ await expect(page.getByRole('radio',{name:/Use my question only/})).toBeChecked();
+ await page.getByRole('radio',{name:/Use my question and freewrite/}).check();
+ await expect(page.getByRole('checkbox',{name:/I have permission to use this freewrite/})).not.toBeChecked();
+ await page.getByRole('checkbox',{name:/I have permission to use this freewrite/}).check();
  await page.getByRole('button',{name:'Find research directions'}).click();
  await expect(page.getByRole('heading',{name:'Continue independently'})).toBeVisible();
  await page.getByRole('button',{name:'Enter my own search'}).click();
@@ -41,9 +50,12 @@ test('privacy and independence suppress concept suggestions',async({page})=>{
 test('actual interview quote respects permission and ambiguity leads to clarification',async({page})=>{
  await page.getByLabel('Choose a simulated student inquiry').selectOption({label:'Respecting a quoted interview instruction'});
  await page.getByRole('radio',{name:/Use my question and freewrite/}).check();
+ await page.getByRole('checkbox',{name:/I have permission to use this freewrite/}).check();
  await page.getByRole('button',{name:'Find research directions'}).click();
  await expect(page.getByRole('heading',{name:'Your boundary is respected'})).toBeVisible();
  await page.getByLabel('Choose a simulated student inquiry').selectOption({label:'Clarifying an uncertain inquiry'});
+ await page.getByRole('radio',{name:/Use my question and freewrite/}).check();
+ await page.getByRole('checkbox',{name:/I have permission to use this freewrite/}).check();
  await page.getByRole('button',{name:'Find research directions'}).click();
  await expect(page.getByRole('heading',{name:'Clarify your inquiry'})).toBeVisible();
  await expect(page.getByRole('button',{name:'Use these search terms'})).toHaveCount(0);
@@ -54,6 +66,7 @@ test('preview makes no outbound requests and reflows at mobile width',async({pag
  await page.reload();
  await expect(page.getByRole('button',{name:'Find research directions'})).toBeEnabled();
  await page.getByRole('radio',{name:/Use my question and freewrite/}).check();
+ await page.getByRole('checkbox',{name:/I have permission to use this freewrite/}).check();
  await page.getByRole('button',{name:'Find research directions'}).click();
  await expect(page.getByRole('heading',{name:'A possible research direction'})).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
