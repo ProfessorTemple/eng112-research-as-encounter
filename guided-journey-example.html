@@ -1579,7 +1579,7 @@ function contextualDiscovery(question,encounter='',words=[]){
   const age=selected.find(w=>/\b(?:younger|older|aging|ageing|age of \d+)\b/i.test(w)),gratitude=selected.find(w=>/\b(?:gracious|gratitude|grateful|gifts?|appreciat\w*)\b/i.test(w));
   if(age&&gratitude)alternatives.push({label:'Awareness, aging and gratitude',evidence:[age,gratitude],question:'How might growing older change what I notice and appreciate in my everyday life?',terms:'gratitude and aging'});
   const identity=selected.find(w=>/\b(?:identity|individuality|selfhood)\b/i.test(w)),whole=selected.find(w=>/\b(?:vastness|same ocean|interconnect\w*|connectedness|larger world)\b/i.test(w));
-  if(identity&&whole)alternatives.push({label:'Individual identity and a larger whole',evidence:[identity,whole],question:'How might awareness of the larger world shape my understanding of individual identity?',terms:'relational identity and relational ontology'});
+  if(identity&&whole)alternatives.push({label:'Individual identity and a larger whole',evidence:[identity,whole],question:'How can individual identity and interconnectedness coexist in the larger world?',terms:'relational identity and relational ontology'});
   const gift=selected.find(w=>/\b(?:gifts?|receiv\w*)\b/i.test(w)),response=selected.find(w=>/\b(?:sharing back|giving back|reciproc\w*)\b/i.test(w));
   if(gift&&response)alternatives.push({label:'Receiving and responding',evidence:[gift,response],question:'How might receiving gifts and responding to them shape my relationships?',terms:'reciprocity and gift exchange'});
  }
