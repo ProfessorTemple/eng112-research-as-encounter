@@ -45,3 +45,15 @@ test('a missing attachment is reported as incomplete retrieval rather than intel
  await expect(page.getByRole('heading',{name:'Keep the question open',exact:true})).toHaveCount(0);
  await expect(page.locator('#input-essayDraft')).toHaveValue(uncertainDraft);
 });
+
+test('reload returns to the saved passage and keeps unfinished note separate',async({page})=>{
+ await page.goto(url);
+ await page.evaluate(([k,v])=>localStorage.setItem(k,JSON.stringify(v)),[KEY,{step:6,journalStage:'passage',title:'Verified source',author:'Researcher',passage:'My selected passage.',notes:[{id:'n1',title:'Completed source',passage:'Earlier evidence.'}]}]);
+ await page.reload();
+ await expect(page.getByText('Welcome back. Retained: 1 completed reading note.',{exact:true})).toBeVisible();
+ await expect(page.getByText('Finish your passage and reflection, then save your reading note.',{exact:true})).toBeVisible();
+ await expect(page.getByLabel('One meaningful passage',{exact:true})).toHaveValue('My selected passage.');
+ await page.getByLabel('What does it help you understand?',{exact:true}).fill('My interpretation.');
+ await page.reload();
+ await expect(page.getByLabel('What does it help you understand?',{exact:true})).toHaveValue('My interpretation.');
+});
