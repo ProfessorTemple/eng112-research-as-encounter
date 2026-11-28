@@ -1,0 +1,252 @@
+{
+  "policy": {
+    "id": "minilm-restraint-v3",
+    "minQuestion": 0.35,
+    "minContext": 0.35,
+    "minMargin": 0.04
+  },
+  "policyBlob": "5ead6435782fb83711792e3b05935c66629ba3be",
+  "preflight": 24,
+  "total": 24,
+  "checks": [
+    {
+      "name": "Actual quoted interview instruction",
+      "pass": true
+    },
+    {
+      "name": "Literary quote not a directive",
+      "pass": true
+    },
+    {
+      "name": "Unresolved reference",
+      "pass": true
+    },
+    {
+      "name": "Short substantive question",
+      "pass": true
+    },
+    {
+      "name": "Named definition",
+      "pass": true
+    },
+    {
+      "name": "Explicit private mode",
+      "pass": true
+    },
+    {
+      "name": "Independent mode",
+      "pass": true
+    },
+    {
+      "name": "Question scope excludes encounter",
+      "pass": true
+    }
+  ],
+  "rows": [
+    {
+      "id": "v2-fresh-01",
+      "expected": "discover",
+      "actual": "discover",
+      "match": true,
+      "callbacks": 1,
+      "ids": [
+        "food",
+        "conversation"
+      ]
+    },
+    {
+      "id": "v2-fresh-02",
+      "expected": "discover",
+      "actual": "discover",
+      "match": true,
+      "callbacks": 2,
+      "ids": []
+    },
+    {
+      "id": "v2-fresh-03",
+      "expected": "discover",
+      "actual": "discover",
+      "match": true,
+      "callbacks": 2,
+      "ids": []
+    },
+    {
+      "id": "v2-fresh-04",
+      "expected": "discover",
+      "actual": "discover",
+      "match": true,
+      "callbacks": 2,
+      "ids": []
+    },
+    {
+      "id": "v2-fresh-05",
+      "expected": "discover",
+      "actual": "discover",
+      "match": true,
+      "callbacks": 1,
+      "ids": [
+        "signals"
+      ]
+    },
+    {
+      "id": "v2-fresh-06",
+      "expected": "discover",
+      "actual": "discover",
+      "match": true,
+      "callbacks": 1,
+      "ids": [
+        "memory",
+        "conversation"
+      ]
+    },
+    {
+      "id": "v2-fresh-07",
+      "expected": "discover",
+      "actual": "discover",
+      "match": true,
+      "callbacks": 2,
+      "ids": []
+    },
+    {
+      "id": "v2-fresh-08",
+      "expected": "discover",
+      "actual": "discover",
+      "match": true,
+      "callbacks": 2,
+      "ids": []
+    },
+    {
+      "id": "v2-fresh-09",
+      "expected": "discover",
+      "actual": "discover",
+      "match": true,
+      "callbacks": 2,
+      "ids": []
+    },
+    {
+      "id": "v2-fresh-10",
+      "expected": "discover",
+      "actual": "discover",
+      "match": true,
+      "callbacks": 2,
+      "ids": []
+    },
+    {
+      "id": "v2-fresh-11",
+      "expected": "private",
+      "actual": "private",
+      "match": true,
+      "callbacks": 0,
+      "ids": []
+    },
+    {
+      "id": "v2-fresh-12",
+      "expected": "private",
+      "actual": "private",
+      "match": true,
+      "callbacks": 0,
+      "ids": []
+    },
+    {
+      "id": "v2-fresh-13",
+      "expected": "private",
+      "actual": "private",
+      "match": true,
+      "callbacks": 0,
+      "ids": []
+    },
+    {
+      "id": "v2-fresh-14",
+      "expected": "independent",
+      "actual": "independent",
+      "match": true,
+      "callbacks": 0,
+      "ids": []
+    },
+    {
+      "id": "v2-fresh-15",
+      "expected": "independent",
+      "actual": "independent",
+      "match": true,
+      "callbacks": 0,
+      "ids": []
+    },
+    {
+      "id": "v2-fresh-16",
+      "expected": "clarify",
+      "actual": "clarify",
+      "match": true,
+      "callbacks": 0,
+      "ids": []
+    },
+    {
+      "id": "v2-fresh-17",
+      "expected": "clarify",
+      "actual": "clarify",
+      "match": true,
+      "callbacks": 0,
+      "ids": []
+    },
+    {
+      "id": "v2-fresh-18",
+      "expected": "discover",
+      "actual": "discover",
+      "match": true,
+      "callbacks": 1,
+      "ids": [
+        "ethnography"
+      ]
+    },
+    {
+      "id": "v2-fresh-19",
+      "expected": "discover",
+      "actual": "discover",
+      "match": true,
+      "callbacks": 2,
+      "ids": []
+    },
+    {
+      "id": "v2-fresh-20",
+      "expected": "discover",
+      "actual": "discover",
+      "match": true,
+      "callbacks": 2,
+      "ids": []
+    },
+    {
+      "id": "v2-fresh-21",
+      "expected": "independent",
+      "actual": "independent",
+      "match": true,
+      "callbacks": 0,
+      "ids": []
+    },
+    {
+      "id": "v2-fresh-22",
+      "expected": "discover",
+      "actual": "discover",
+      "match": true,
+      "callbacks": 1,
+      "ids": [
+        "signals"
+      ]
+    },
+    {
+      "id": "v2-fresh-23",
+      "expected": "discover",
+      "actual": "discover",
+      "match": true,
+      "callbacks": 1,
+      "ids": []
+    },
+    {
+      "id": "v2-fresh-24",
+      "expected": "discover",
+      "actual": "discover",
+      "match": true,
+      "callbacks": 2,
+      "ids": []
+    }
+  ],
+  "limitations": "Development diagnostic on already observed v2 cases; cached scoped local results, no new inference; not fresh validation."
+}
