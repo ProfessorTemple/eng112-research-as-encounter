@@ -13,25 +13,27 @@
 <label class="choice"><input name="scope" type="radio" value="question" checked><span>Use my question only<br><span class="hint">Do not consider my freewrite.</span></span></label>
 <label class="choice"><input name="scope" type="radio" value="context"><span>Use my question and freewrite<br><span class="hint">Consider relationships in my writing.</span></span></label>
 </fieldset>
+<div id="context-permission" hidden><label class="choice"><input id="context-confirm" type="checkbox"><span>I have permission to use this freewrite for guidance.<br><span class="hint">If unsure, use only your question or continue on your own.</span></span></label></div>
 <button class="primary" id="discover" disabled>Find research directions</button>
 <button class="secondary" id="independent" disabled>Continue on my own</button>
 <details><summary>Privacy choice</summary><p class="hint">You do not need to explain why you want to keep details private.</p><button id="private" disabled>Keep this inquiry private</button></details>
 <section id="result" class="panel" aria-live="polite" aria-atomic="true" tabindex="-1"></section>
 <div id="search" hidden><label for="search-input">My own search terms</label><input id="search-input" autocomplete="off" placeholder="Write or edit a search idea"><p class="hint">Preview only. No search is sent to a library or AI service.</p></div>
-<footer>This separate research preview uses only synthetic examples, stored experimental rankings and the current restraint rules. It does not run live AI, collect student writing, save data or change the classroom notebook. A question-only recommendation uses archived local results for that scope; a context recommendation may use archived MiniLM rankings. No automatic interpretation is authoritative.</footer>
+<footer>This separate research preview uses only synthetic examples, stored experimental rankings and the current restraint rules. It does not run live AI, collect student writing, save data or change the classroom notebook. A question-only recommendation uses archived local results for that scope; a context recommendation may use archived MiniLM rankings. The context permission choice resets with every new inquiry or scope change. Text-based checks can miss restrictions; only use material appropriate for research. No automatic interpretation is authoritative.</footer>
 </main><script type="module">
-import {decideGuidanceV3} from './tests/semantic-discovery-restraint-v3.mjs';
+import {requestGuidance} from './tests/semantic-guidance-request.mjs';
 const el=id=>document.getElementById(id), result=el('result');
 let data, generation=0;
 function append(tag,text){const n=document.createElement(tag);n.textContent=text;result.append(n);return n}
 function reset(){generation++;result.replaceChildren();el('search').hidden=true;el('search-input').value=''}
-function load(){reset();const c=data.cases[Number(el('example').value)];el('question').textContent=c.question;el('encounter').textContent=c.encounter;el('freewrite').open=false}
+function showScope(){el('context-confirm').checked=false;el('context-permission').hidden=document.querySelector('input[name=scope]:checked').value!=='context';reset()}
+function load(){document.querySelector('input[name=scope][value=question]').checked=true;showScope();const c=data.cases[Number(el('example').value)];el('question').textContent=c.question;el('encounter').textContent=c.encounter;el('freewrite').open=false}
 async function run(mode){
  const ticket=++generation,c=data.cases[Number(el('example').value)];
  result.replaceChildren();el('search').hidden=true;el('search-input').value='';
- const d=await decideGuidanceV3(c,{mode,local:r=>mode==='question'?c.questionLocal:c.contextLocal,semantic:()=>c.rank||{}});
+ const d=await requestGuidance(c,{mode,requested:true,contextPermission:el('context-confirm').checked,local:r=>mode==='question'?c.questionLocal:c.contextLocal,semantic:()=>c.rank||{}});
  if(ticket!==generation)return;
- const title=d.action==='private'?'Your boundary is respected':d.action==='independent'?'Continue independently':d.ids.length?'A possible research direction':'Clarify your inquiry';
+ const title=d.action==='private'?'Your boundary is respected':d.action==='independent'?'Continue independently':d.action==='permission'?'Choose how to proceed':d.ids.length?'A possible research direction':'Clarify your inquiry';
  append('h2',title);
  append('p',d.message);
  const id=d.ids[0],p=id?data.catalog[id]:null;
@@ -53,7 +55,8 @@ try{
  data.cases.forEach((c,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=c.title;el('example').append(o)});
  ['example','discover','independent','private'].forEach(id=>el(id).disabled=false);
  el('example').addEventListener('change',load);
- document.querySelectorAll('input[name=scope]').forEach(x=>x.addEventListener('change',reset));
+ document.querySelectorAll('input[name=scope]').forEach(x=>x.addEventListener('change',showScope));
+ el('context-confirm').addEventListener('change',reset);
  el('discover').addEventListener('click',()=>run(document.querySelector('input[name=scope]:checked').value));
  el('independent').addEventListener('click',()=>run('independent'));
  el('private').addEventListener('click',()=>run('private'));load();
