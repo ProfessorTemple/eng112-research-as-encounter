@@ -766,7 +766,7 @@ test('discovery keeps meaningful expressions and student-added phrases through r
  expect(saved.encounter).toBe(encounter);expect(saved.words).toContain('relational awareness');expect(saved.customWords).toContain('relational awareness');expect(saved.words.length).toBe(5);
 });
 test('reflective observation offers an optional inquiry and academic language without imposing a lens',async({page})=>{
- const encounter='The same ocean joins distant shores. My sensory reach is limited. I remember gifts shared with me and sharing back. When I was younger I was less deeply gracious.';
+ const encounter='The same ocean joins distant shores. My sensory reach is limited, and I cannot comprehend the vastness of the atmosphere. I remember gifts shared with me and sharing back. When I was younger I was less deeply gracious.';
  const question='I cannot understand the vastness of the ocean or atmosphere.';
  await seed(page,{...fixture,step:3,encounter,question,words:['ocean','connect','individual'],criticalLens:'',inquiryRevised:false,notes:[]});
  await expect(page.getByRole('heading',{name:'From observation to inquiry'})).toBeVisible();
