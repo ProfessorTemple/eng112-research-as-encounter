@@ -1203,6 +1203,29 @@ async function guideWriting(state,focus,report,isCurrent,readPDF=guidancePDFPage
  if(!isCurrent())return null;
  const candidates=[...bySource.values()].sort((a,b)=>b.score-a.score);return {best:candidates[0]||null,pair:voicePair(candidates,focus),scanned,unavailable,limited,total:pdfs.length,unattached:notes.length-pdfs.length};
 }
+// Recovery describes the limits of retrieval, never the quality of a student's thinking.
+function recoveryModel(focus,response,noteCount,claimId){
+ const text=String(focus||'').trim();
+ if(guidanceTerms(text).length<3)return {id:'short',title:'Choose a little more of your writing',prompt:'Select a sentence or paragraph that expresses what you are trying to understand. You can keep drafting instead.'};
+ const r=response||{},partial=!!(r.failed||r.unavailable||r.limited),hasMatch=!!r.best;
+ if(partial)return {id:'partial',title:'Some evidence could not be checked',prompt:hasMatch?'Use the passage retrieved below as a starting point. Other sources may still be relevant.':'Return to one original source you already have. What does it help you notice about this paragraph?',detail:'The search is incomplete, not a judgment about your evidence.'};
+ if(hasMatch)return {id:'matched'};
+ if(!noteCount)return {id:'no-notes',title:'Begin with what you already know',prompt:'Choose one detail from your own experience or another course material. What question does that detail leave open? Record a published source in the Reading Journal when you find one.',detail:'No published reading notes are saved here yet. This is not a judgment about your other evidence.'};
+ const tentative=claimId==='interpretation'&&/\b(?:I wonder|I am unsure|I do not know|I cannot tell|might|perhaps|could|may)\b/i.test(text);
+ if(tentative)return {id:'uncertainty',title:'Keep the question open',prompt:'What are two possible interpretations of the experience, and what observation or source could help you distinguish them?',detail:'No close wording match was found. Uncertainty may be worth exploring; it is not proof that your idea is weak.'};
+ return {id:'wording-gap',title:'No clear passage match',prompt:'Choose a central idea in this paragraph. How might an author describe that same idea using different words? Revisit one original source before deciding whether more research is needed.',detail:'This search uses shared vocabulary, not a complete assessment of meaning. A relevant source may use different language.'};
+}
+function localEvidenceResponse(state,focus){
+ const candidates=new Map();
+ for(const n of state.notes||[])retainVoiceCandidate(candidates,n,guidanceSnippet(focus,n.passage),'saved passage',n.location);
+ const ranked=[...candidates.values()].sort((a,b)=>b.score-a.score),total=(state.notes||[]).filter(n=>n.pdfId).length;
+ return {best:ranked[0]||null,pair:voicePair(ranked,focus),scanned:0,unavailable:0,limited:total,total,unattached:(state.notes||[]).length-total,failed:true};
+}
+function renderRecovery(root,model,showPrompt=true){
+ root.append(el('h2',model.title));
+ if(model.detail)root.append(el('p',model.detail,'hint'));
+ if(showPrompt&&model.prompt)root.append(el('p',model.prompt),journalTabLink());
+}
 function writingGuidanceControl(root){
  const box=el('section','','callout');box.append(el('h2','One next writing move'),el('p','Place your cursor in a paragraph or highlight a passage in your draft, then ask the notebook to find related evidence and possible connections between sources.','hint'));
  const status=el('p','','hint');status.setAttribute('role','status');const result=el('div');
@@ -1210,25 +1233,27 @@ function writingGuidanceControl(root){
  const action=btn('Find evidence connections for this paragraph',async()=>{
   const editor=document.getElementById('input-essayDraft');
   const focus=draftFocus(editor.value,editor.selectionStart,editor.selectionEnd);
-  if(guidanceTerms(focus).length<3){status.textContent='Write or select a few meaningful words first.';return;}
+  if(guidanceTerms(focus).length<3){result.replaceChildren();const model=recoveryModel(focus,null,0,'');status.textContent=model.title+'. '+model.prompt;return;}
   const token=++run;const current=()=>token===run&&box.isConnected&&state.step===20;
   result.replaceChildren();action.disabled=true;status.textContent='Checking lived materials, saved notes and attached PDFs…';
   try{
-   const response=await guideWriting(state,focus,(name,p,total)=>{if(current())status.textContent='Searching '+(name||'article')+' · page '+p+' of '+total;},current);
+   let response;
+    try{response=await guideWriting(state,focus,(name,p,total)=>{if(current())status.textContent='Searching '+(name||'article')+' · page '+p+' of '+total;},current);}catch(error){if(!current())return;response=localEvidenceResponse(state,focus);}
    if(!current()||!response)return;
-   status.textContent='Checked saved passages and '+response.scanned+' readable PDF(s). '+(response.unavailable?response.unavailable+' PDF(s) could not be checked. ':'')+(response.limited?response.limited+' PDF(s) not checked within the search time. ':'')+(response.unattached?response.unattached+' note(s) have no attached PDF. ':'')+((response.unavailable||response.limited)?'These results are partial; consult the originals for other evidence.':'');
+   status.textContent=(response.failed?'Using saved passages only. ':'Checked saved passages and '+response.scanned+' readable PDF(s). ')+(response.unavailable?response.unavailable+' PDF(s) could not be checked. ':'')+(response.limited?response.limited+' PDF(s) not checked. ':'')+(response.unattached?response.unattached+' note(s) have no attached PDF. ':'');
    const changed=draftFocus(editor.value,editor.selectionStart,editor.selectionEnd)!==focus;
    result.append(el('p',changed?'Suggestion for your earlier selection:':'For this part of your draft:', 'hint'),el('p',focus.slice(0,220)+(focus.length>220?'…':'')));
-   const m=response.best,material=strandGuidance(state,focus)[0],claim=evidenceClaim(focus),checkLimits=['proof','necessary','universal','causal','attribution'].includes(claim.id);
+   const m=response.best,material=strandGuidance(state,focus)[0],claim=evidenceClaim(focus),checkLimits=['proof','necessary','universal','causal','attribution'].includes(claim.id),recovery=recoveryModel(focus,response,(state.notes||[]).length,claim.id);
+    if(recovery.id==='partial'&&(m||material))renderRecovery(result,recovery,false);
    if(material){renderStrandConnection(result,material,m,focus,checkLimits);}
    else if(response.pair){renderVoicePair(result,response.pair,!checkLimits);if(checkLimits)renderEvidenceLimit(result,focus,[response.pair.a,response.pair.b]);}
    else if(m){
     result.append(el('h2','Revisit '+m.title),el('p',m.kind+(m.locator?' · '+m.locator:''),'hint'),el('p',m.excerpt,'query'),el('p','Possible related terms: '+m.matches.slice(0,4).join(', '),'hint'),el('p',m.kind==='saved passage'?'This is your saved note text. Check whether it is a quotation or paraphrase in the original.':'This is extracted PDF text. Verify the quotation, context and printed page number.','hint'),journalTabLink());
-    result.append(el('p','No second distinct passage with enough shared language was found. One source can still be useful; consult your other sources before deciding whether more research is needed.','hint'));renderEvidenceLimit(result,focus,[m]);
+    result.append(el('p',recovery.id==='partial'?'The incomplete search cannot determine whether a second source would help.':'No second distinct passage with enough shared language was found. One source can still be useful; consult your other sources before deciding whether more research is needed.','hint'));renderEvidenceLimit(result,focus,[m]);
    }else{
-    result.append(el('h2','No clear passage match'),el('p','The notebook did not locate a close vocabulary match. Your lived experience may still be meaningful evidence. Revisit a memory, field note, interview or published source; consider whether your claim needs a different kind of evidence.'),journalTabLink());renderEvidenceLimit(result,focus,[]);
+    renderRecovery(result,recovery);if(checkLimits)renderEvidenceLimit(result,focus,[]);
    }
-  }catch(e){if(current())status.textContent='Evidence search unavailable. Your draft is unchanged; consult the Reading Journal.';}
+  }catch(e){if(current()){result.replaceChildren();status.textContent='Evidence guidance is unavailable. Your draft is unchanged.';renderRecovery(result,recoveryModel(focus,{failed:true},(state.notes||[]).length,''));}}
   finally{if(current())action.disabled=false;}
  },'secondary');
  box.append(action,status,result);root.append(box);
