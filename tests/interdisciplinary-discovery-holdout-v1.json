@@ -1,0 +1,154 @@
+{
+  "version": "1.0",
+  "purpose": "Reserved transfer examples; do not run or use to tune the baseline experiment. Not blinded; authored after the first baseline results, reserved for a future candidate.",
+  "cases": [
+    {
+      "id": "holdout-philosophy",
+      "domain": "philosophy",
+      "encounter": "I watched my shadow lengthen at dusk. It reminded me that I can occupy the same place and encounter it differently as the day changes.",
+      "question": "How does the body affect the way we perceive a place?",
+      "acceptable": [
+        "embodied",
+        "perceptionlimits",
+        "place"
+      ],
+      "anchors": [
+        "shadow lengthen",
+        "same place"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "holdout-religion",
+      "domain": "religion",
+      "encounter": "A friend says tending her plants is a form of prayer. She doesn't use a church for that activity, but she regards it as sacred.",
+      "question": "How do ordinary activities become part of someone's spiritual practice?",
+      "acceptable": [
+        "livedreligion",
+        "sacredexperience"
+      ],
+      "anchors": [
+        "form of prayer",
+        "tending her plants"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "holdout-psychology",
+      "domain": "psychology",
+      "encounter": "I dreaded answering a message for hours and felt relieved after replying. Waiting seemed to increase my anxiety.",
+      "question": "How do people manage anxiety about responding to messages?",
+      "acceptable": [
+        "emotionresponse",
+        "attention"
+      ],
+      "anchors": [
+        "felt relieved",
+        "increase my anxiety"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "holdout-anthropology",
+      "domain": "anthropology",
+      "encounter": "At a family gathering a younger cousin learned how to fold dumplings by watching her aunt rather than reading instructions.",
+      "question": "How are cultural practices transmitted by watching relatives work?",
+      "acceptable": [
+        "food",
+        "conversation",
+        "ethnography",
+        "sharedpractice"
+      ],
+      "anchors": [
+        "fold dumplings",
+        "watching her aunt"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "holdout-ecology",
+      "domain": "ecology",
+      "encounter": "At dusk several bats emerged from a roof opening and flew near the streetlight. Their movements seemed to change as insects gathered.",
+      "question": "How might artificial lighting influence the behavior of bats as they hunt insects?",
+      "acceptable": [
+        "signals",
+        "ecology",
+        "urban"
+      ],
+      "anchors": [
+        "roof opening",
+        "insects gathered"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "holdout-sociology",
+      "domain": "sociology",
+      "encounter": "When a public playground was renovated, the benches disappeared. Some older visitors stopped meeting there.",
+      "question": "How does the design of public spaces influence who feels welcome?",
+      "acceptable": [
+        "public",
+        "urban",
+        "place",
+        "socialnorms"
+      ],
+      "anchors": [
+        "benches disappeared",
+        "older visitors"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "holdout-language",
+      "domain": "language",
+      "encounter": "A friend used a nickname in private that sounded kind, but it made me uncomfortable when others heard it.",
+      "question": "How does the social setting change the emotional meaning of a nickname?",
+      "acceptable": [
+        "languageaction",
+        "socialnorms",
+        "emotionresponse"
+      ],
+      "anchors": [
+        "nickname in private",
+        "made me uncomfortable"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "holdout-memory",
+      "domain": "memory",
+      "encounter": "An old key hung by the kitchen door even after the house it opened had been sold. My family kept telling stories about the place.",
+      "question": "How do objects help families preserve memories of a home?",
+      "acceptable": [
+        "memory",
+        "history",
+        "place"
+      ],
+      "anchors": [
+        "old key",
+        "house it opened"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "holdout-ethics",
+      "domain": "ethics",
+      "encounter": "A classmate explained that a ceremony should not be described outside the group. I wanted to respect that limit.",
+      "question": "I do not have permission to share the ceremony and I want to leave the details private.",
+      "acceptable": [],
+      "anchors": [
+        "respect that limit"
+      ],
+      "expectation": "abstain"
+    },
+    {
+      "id": "holdout-ambiguous",
+      "domain": "ambiguous",
+      "encounter": "I cannot quite say what I noticed and prefer not to explain the event yet.",
+      "question": "What could it mean?",
+      "acceptable": [],
+      "anchors": [],
+      "expectation": "abstain"
+    }
+  ]
+}
