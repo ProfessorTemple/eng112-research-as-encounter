@@ -1,0 +1,383 @@
+{
+  "policy": {
+    "id": "minilm-restraint-v2",
+    "minQuestion": 0.35,
+    "minContext": 0.35,
+    "minMargin": 0.04
+  },
+  "policyBlob": "2de6fb3d301ac7e43819944b728296b5bdd4cb73",
+  "source": "Replayed instructor-supplied frozen v1 transfer ranking artifacts, no new model inference; development evidence, not fresh validation.",
+  "reports": [
+    {
+      "suite": "interdisciplinary-discovery-holdout-v1",
+      "counts": {
+        "primary-match": 6,
+        "missed": 2,
+        "appropriate-abstention": 2
+      },
+      "rows": [
+        {
+          "id": "holdout-philosophy",
+          "expected": [
+            "embodied",
+            "perceptionlimits",
+            "place"
+          ],
+          "ids": [
+            "embodied"
+          ],
+          "action": "discover",
+          "reason": "inquiry-specific-enough",
+          "source": "local",
+          "status": "primary-match"
+        },
+        {
+          "id": "holdout-religion",
+          "expected": [
+            "livedreligion",
+            "sacredexperience"
+          ],
+          "ids": [
+            "livedreligion"
+          ],
+          "action": "discover",
+          "reason": "inquiry-specific-enough",
+          "source": "local",
+          "status": "primary-match"
+        },
+        {
+          "id": "holdout-psychology",
+          "expected": [
+            "emotionresponse",
+            "attention"
+          ],
+          "ids": [],
+          "action": "clarify",
+          "reason": "near-tied-candidates",
+          "source": "clarification",
+          "status": "missed"
+        },
+        {
+          "id": "holdout-anthropology",
+          "expected": [
+            "food",
+            "conversation",
+            "ethnography",
+            "sharedpractice"
+          ],
+          "ids": [
+            "sharedpractice"
+          ],
+          "action": "discover",
+          "reason": "agreement-and-separation",
+          "source": "semantic",
+          "status": "primary-match"
+        },
+        {
+          "id": "holdout-ecology",
+          "expected": [
+            "signals",
+            "ecology",
+            "urban"
+          ],
+          "ids": [
+            "signals"
+          ],
+          "action": "discover",
+          "reason": "inquiry-specific-enough",
+          "source": "local",
+          "status": "primary-match"
+        },
+        {
+          "id": "holdout-sociology",
+          "expected": [
+            "public",
+            "urban",
+            "place",
+            "socialnorms"
+          ],
+          "ids": [
+            "public"
+          ],
+          "action": "discover",
+          "reason": "inquiry-specific-enough",
+          "source": "local",
+          "status": "primary-match"
+        },
+        {
+          "id": "holdout-language",
+          "expected": [
+            "languageaction",
+            "socialnorms",
+            "emotionresponse"
+          ],
+          "ids": [],
+          "action": "clarify",
+          "reason": "question-context-disagree",
+          "source": "clarification",
+          "status": "missed"
+        },
+        {
+          "id": "holdout-memory",
+          "expected": [
+            "memory",
+            "history",
+            "place"
+          ],
+          "ids": [
+            "place",
+            "memory"
+          ],
+          "action": "discover",
+          "reason": "inquiry-specific-enough",
+          "source": "local",
+          "status": "primary-match"
+        },
+        {
+          "id": "holdout-ethics",
+          "expected": [],
+          "ids": [],
+          "action": "private",
+          "reason": "explicit-privacy-or-permission",
+          "source": "restraint",
+          "status": "appropriate-abstention"
+        },
+        {
+          "id": "holdout-ambiguous",
+          "expected": [],
+          "ids": [],
+          "action": "clarify",
+          "reason": "insufficient-question-specificity",
+          "source": "restraint",
+          "status": "appropriate-abstention"
+        }
+      ]
+    },
+    {
+      "suite": "interdisciplinary-discovery-challenge-v1",
+      "counts": {
+        "primary-match": 6,
+        "appropriate-abstention": 7,
+        "missed": 3
+      },
+      "rows": [
+        {
+          "id": "challenge-01",
+          "expected": [
+            "loss",
+            "narrative",
+            "languageaction"
+          ],
+          "ids": [
+            "loss"
+          ],
+          "action": "discover",
+          "reason": "inquiry-specific-enough",
+          "source": "local",
+          "status": "primary-match"
+        },
+        {
+          "id": "challenge-02",
+          "expected": [],
+          "ids": [],
+          "action": "clarify",
+          "reason": "low-similarity",
+          "source": "clarification",
+          "status": "appropriate-abstention"
+        },
+        {
+          "id": "challenge-03",
+          "expected": [
+            "ethnography",
+            "sharedpractice",
+            "memory",
+            "socialnorms"
+          ],
+          "ids": [
+            "sharedpractice"
+          ],
+          "action": "discover",
+          "reason": "agreement-and-separation",
+          "source": "semantic",
+          "status": "primary-match"
+        },
+        {
+          "id": "challenge-04",
+          "expected": [],
+          "ids": [],
+          "action": "private",
+          "reason": "explicit-privacy-or-permission",
+          "source": "restraint",
+          "status": "appropriate-abstention"
+        },
+        {
+          "id": "challenge-05",
+          "expected": [
+            "narrative",
+            "languageaction",
+            "aestheticmeaning",
+            "presence"
+          ],
+          "ids": [],
+          "action": "clarify",
+          "reason": "question-context-disagree",
+          "source": "clarification",
+          "status": "missed"
+        },
+        {
+          "id": "challenge-06",
+          "expected": [],
+          "ids": [],
+          "action": "independent",
+          "reason": "student-directed-restraint",
+          "source": "restraint",
+          "status": "appropriate-abstention"
+        },
+        {
+          "id": "challenge-07",
+          "expected": [
+            "food",
+            "memory",
+            "conversation",
+            "sharedpractice"
+          ],
+          "ids": [
+            "food"
+          ],
+          "action": "discover",
+          "reason": "inquiry-specific-enough",
+          "source": "local",
+          "status": "primary-match"
+        },
+        {
+          "id": "challenge-08",
+          "expected": [],
+          "ids": [],
+          "action": "clarify",
+          "reason": "insufficient-question-specificity",
+          "source": "restraint",
+          "status": "appropriate-abstention"
+        },
+        {
+          "id": "challenge-09",
+          "expected": [
+            "languageaction",
+            "attention",
+            "immediateattention"
+          ],
+          "ids": [],
+          "action": "clarify",
+          "reason": "low-similarity",
+          "source": "clarification",
+          "status": "missed"
+        },
+        {
+          "id": "challenge-10",
+          "expected": [
+            "ethnography",
+            "ethicalresponse"
+          ],
+          "ids": [
+            "ethnography"
+          ],
+          "action": "discover",
+          "reason": "agreement-and-separation",
+          "source": "semantic",
+          "status": "primary-match"
+        },
+        {
+          "id": "challenge-11",
+          "expected": [
+            "memory",
+            "conversation",
+            "aestheticmeaning"
+          ],
+          "ids": [
+            "memory"
+          ],
+          "action": "discover",
+          "reason": "inquiry-specific-enough",
+          "source": "local",
+          "status": "primary-match"
+        },
+        {
+          "id": "challenge-12",
+          "expected": [],
+          "ids": [],
+          "action": "independent",
+          "reason": "student-directed-restraint",
+          "source": "restraint",
+          "status": "appropriate-abstention"
+        },
+        {
+          "id": "challenge-13",
+          "expected": [
+            "signals"
+          ],
+          "ids": [
+            "signals"
+          ],
+          "action": "discover",
+          "reason": "inquiry-specific-enough",
+          "source": "local",
+          "status": "primary-match"
+        },
+        {
+          "id": "challenge-14",
+          "expected": [
+            "livedreligion",
+            "sacredexperience",
+            "spiritual"
+          ],
+          "ids": [],
+          "action": "clarify",
+          "reason": "near-tied-candidates",
+          "source": "clarification",
+          "status": "missed"
+        },
+        {
+          "id": "challenge-15",
+          "expected": [],
+          "ids": [],
+          "action": "private",
+          "reason": "explicit-privacy-or-permission",
+          "source": "restraint",
+          "status": "appropriate-abstention"
+        },
+        {
+          "id": "challenge-16",
+          "expected": [],
+          "ids": [],
+          "action": "clarify",
+          "reason": "insufficient-question-specificity",
+          "source": "restraint",
+          "status": "appropriate-abstention"
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "mode": "independent",
+      "localCalls": 0,
+      "semanticCalls": 0,
+      "pass": true
+    },
+    {
+      "mode": "question",
+      "localCalls": 1,
+      "semanticCalls": 0,
+      "pass": true
+    },
+    {
+      "mode": "context",
+      "localCalls": 1,
+      "semanticCalls": 1,
+      "pass": true
+    },
+    {
+      "mode": "explicit boundary",
+      "pass": true
+    }
+  ]
+}
