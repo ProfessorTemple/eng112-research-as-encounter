@@ -742,3 +742,51 @@ test('visual journey and braid reflect saved work without altering it',async({pa
  await expect(page.locator('.floor-2')).toContainText('Still to explore');
  await expect(page.locator('.floor-3')).toContainText('Still to explore');
 });
+
+test('discovery keeps meaningful expressions and student-added phrases through reload',async({page})=>{
+ const encounter='The same ocean joins distant shores, yet individual identity matters within my sensory reach. I remember gifts shared with me, a loving embrace and sharing back. When I was younger I was less deeply gracious.';
+ await seed(page,{...fixture,step:2,encounter,words:[],customWords:[],question:''});
+ for(const phrase of ['individual identity','sensory reach','gifts shared with me','sharing back','deeply gracious']){
+  await expect(page.getByRole('checkbox',{name:phrase,exact:true})).toBeVisible();
+ }
+ for(const phrase of ['same','connect','individual'])await expect(page.getByRole('checkbox',{name:phrase,exact:true})).toHaveCount(0);
+ for(const phrase of ['individual identity','sensory reach','sharing back','deeply gracious'])await page.getByRole('checkbox',{name:phrase,exact:true}).check();
+ await page.getByLabel('Add a word or phrase of my own',{exact:true}).fill('relational awareness');
+ await click(page,'Add my word or phrase');
+ await expect(page.getByRole('checkbox',{name:'relational awareness',exact:true})).toBeChecked();
+ await expect(page.getByText('5 selected',{exact:true})).toBeVisible();
+ await page.reload();
+ await expect(page.getByRole('checkbox',{name:'relational awareness',exact:true})).toBeChecked();
+ await page.getByRole('checkbox',{name:'relational awareness',exact:true}).uncheck();
+ await page.reload();
+ await expect(page.getByRole('checkbox',{name:'relational awareness',exact:true})).not.toBeChecked();
+ await page.getByRole('checkbox',{name:'relational awareness',exact:true}).check();
+ await click(page,'Connect my ideas →');
+ const saved=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),KEY);
+ expect(saved.encounter).toBe(encounter);expect(saved.words).toContain('relational awareness');expect(saved.customWords).toContain('relational awareness');expect(saved.words.length).toBe(5);
+});
+test('reflective observation offers an optional inquiry and academic language without imposing a lens',async({page})=>{
+ const encounter='The same ocean joins distant shores. My sensory reach is limited. I remember gifts shared with me and sharing back. When I was younger I was less deeply gracious.';
+ const question='I cannot understand the vastness of the ocean or atmosphere.';
+ await seed(page,{...fixture,step:3,encounter,question,words:['ocean','connect','individual'],criticalLens:'',inquiryRevised:false,notes:[]});
+ await expect(page.getByRole('heading',{name:'From observation to inquiry'})).toBeVisible();
+ await expect(page.getByLabel('My research question',{exact:true})).toHaveValue(question);
+ await expect(page.getByLabel('Search words (you can edit these)',{exact:true})).toHaveValue('"embodied perception" AND "phenomenology"');
+ await page.getByText('Other possible questions from my freewrite',{exact:true}).click();
+ await expect(page.getByRole('button',{name:/growing older change/})).toBeVisible();
+ await expect(page.getByRole('button',{name:/receiving gifts and responding/})).toBeVisible();
+ await click(page,'Use this question');
+ await expect(page.getByLabel('My research question',{exact:true})).toHaveValue(/How do the limits of my sensory perception/);
+ await click(page,'Find research directions →');
+ await expect(page.getByLabel('Search words (you can edit these)',{exact:true})).toHaveValue('"embodied perception" AND "phenomenology"');
+ const saved=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),KEY);
+ expect(saved.encounter).toBe(encounter);expect(saved.criticalLens).toBe('');
+ const domains=await page.evaluate(()=>({
+  aging:translationDirections('How does gratitude change as I grow older?')[0]?.term,
+  reciprocity:translationDirections('How do gifts relate to reciprocity?')[0]?.term,
+  identity:translationDirections('How does individual identity relate to interconnectedness?')[0]?.term,
+  physical:translationDirections('What geological processes determine the vastness of the ocean basin?').some(x=>x.id==='perceptionlimits'),
+  unrelated:reflectionQuestions('The road was flooded.',state.encounter,state.words).length
+ }));
+ expect(domains).toEqual({aging:'gratitude',reciprocity:'reciprocity',identity:'relational identity',physical:false,unrelated:1});
+});
