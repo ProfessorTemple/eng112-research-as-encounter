@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {POLICY,restrainedHybrid,evidenceHybrid,restraintReason,semanticCandidate} from './semantic-discovery-restraint.mjs';
 const suite=process.env.DISCOVERY_SUITE||'interdisciplinary-discovery-baseline-v1';
-if(!['interdisciplinary-discovery-baseline-v1','interdisciplinary-discovery-holdout-v1'].includes(suite))throw Error('Only frozen synthetic suites allowed');
+if(!['interdisciplinary-discovery-baseline-v1','interdisciplinary-discovery-holdout-v1','interdisciplinary-discovery-challenge-v1'].includes(suite))throw Error('Only frozen synthetic suites allowed');
 const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
 const cases=JSON.parse(read('./'+suite+'.json')).cases;
 const data=JSON.parse(readFileSync(process.argv[2],'utf8'));
