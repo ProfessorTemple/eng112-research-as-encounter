@@ -104,7 +104,7 @@ function storageMessage(){
  if(storageBlock==='conflict')return 'Saving paused: another tab changed the notebook. Download your current work before reloading.';
  if(storageBlock==='invalid')return 'Saved notebook could not be read safely. Original data has not been replaced.';
  if(storageBlock==='unavailable')return 'Browser storage unavailable. Download your current work before leaving.';
- return storageOK?'Saved on this device':'Backup recommended: changes could not be saved.';
+ return storageOK?'Saved on this device':'Changes kept in this session, not confirmed saved. Download a backup.';
 }
 function refreshSaveStatus(){
  const n=document.getElementById('save-state'),panel=document.getElementById('storage-recovery');
@@ -118,10 +118,10 @@ function storageCurrent(){
 }
 function guardedPersist(next){
  if(REFERENCE_VIEW||!storageCurrent())return false;
- try{const raw=JSON.stringify(next);if(raw!==lastSavedRaw)localStorage.setItem(KEY,raw);lastSavedRaw=raw;storageOK=true;refreshSaveStatus();return true;}
+ try{const raw=JSON.stringify(next);if(raw!==lastSavedRaw){localStorage.setItem(KEY,raw);if(localStorage.getItem(KEY)!==raw)throw Error('Save could not be verified');}lastSavedRaw=raw;storageOK=true;refreshSaveStatus();return true;}
  catch(e){storageOK=false;refreshSaveStatus();return false;}
 }
-function save(){if(!REFERENCE_VIEW)guardedPersist(state);}
+function save(){return !REFERENCE_VIEW&&guardedPersist(state);}
 
 const BACKUP_MAX=200*1024*1024,BACKUP_TEXT_MAX=10*1024*1024;
 function notebookSnapshot(st){return JSON.parse(JSON.stringify({...st,prototype:'guided-journey-v1'}));}
@@ -245,6 +245,7 @@ function addStorageRecovery(root,n){
  const panel=el('div','','callout');panel.id='storage-recovery';panel.hidden=storageOK;
  panel.append(el('p','Keep both versions safe. Download your current work before reloading; a text backup does not include attachments.','hint'),btn('Download my current text backup',backup,'secondary'));
  panel.append(btn('Download my complete backup',async()=>{if(backupBusy)return;backupBusy=true;try{await fullBackup(n);}catch(e){n.textContent=e.message||'Complete backup failed. Keep a text backup and original attachments.';}finally{backupBusy=false;}},'secondary'));
+ panel.append(btn('Retry saving my current work',()=>{if(storageBlock){n.textContent=storageMessage();return;}save();},'secondary'));
  panel.append(btn('Reload saved notebook',()=>{if(confirm('Reload discards unsaved changes in this tab. Have you downloaded any work you want to keep?'))location.reload();},'secondary'));
  root.append(panel);
 }
@@ -662,31 +663,32 @@ function mergeCitation(pdf,registry){
 }
 
 const PDF_DB=KEY+'-pdf-shelf',PDF_STORE='files',PDF_MAX=20*1024*1024;
-function pdfDB(){
+function pdfDB(scope){
  return new Promise((resolve,reject)=>{
   if(!window.indexedDB){reject(Error('Browser PDF storage unavailable'));return;}
   const req=indexedDB.open(PDF_DB,1);
   req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(PDF_STORE))req.result.createObjectStore(PDF_STORE,{keyPath:'id'});};
-  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||Error('PDF storage unavailable'));
+  req.onsuccess=()=>{if(scope&&!scope.active()){req.result.close();reject(Error('Attachment opening cancelled'));return;}resolve(req.result);};req.onerror=()=>reject(req.error||Error('PDF storage unavailable'));
   req.onblocked=()=>reject(Error('PDF storage is blocked by another tab'));
  });
 }
-async function pdfTransaction(mode,action){
- const db=await pdfDB();
+async function pdfTransaction(mode,action,scope){
+ const db=await pdfDB(scope);if(scope&&!scope.active()){db.close();throw Error('Attachment operation cancelled');}
  return new Promise((resolve,reject)=>{
   let result,tx;
-  try{tx=db.transaction(PDF_STORE,mode);const req=action(tx.objectStore(PDF_STORE));req.onsuccess=()=>{result=req.result;};}
+  try{tx=db.transaction(PDF_STORE,mode);if(scope)scope.onStop(()=>{try{tx.abort();}catch(e){}});const req=action(tx.objectStore(PDF_STORE));req.onsuccess=()=>{result=req.result;};}
   catch(e){db.close();reject(e);return;}
   tx.oncomplete=()=>{db.close();resolve(mode==='readonly'?storedAttachment(result):result);};
   tx.onabort=()=>{db.close();reject(tx.error||Error('Local attachment storage failed'));};
  });
 }
-async function retainPDF(file){
+async function retainPDF(file){return optionalTask(scope=>retainPDFWithin(file,scope),8000);}
+async function retainPDFWithin(file,scope){
  if(!file||!file.size||file.size>PDF_MAX)throw Error('Choose a PDF up to 20 MB');
  const signature=new Uint8Array(await file.slice(0,5).arrayBuffer());
  if(String.fromCharCode(...signature)!=='%PDF-')throw Error('Not a PDF');
  const id=globalThis.crypto?.randomUUID?.()||'pdf-'+Date.now()+'-'+Math.random().toString(36).slice(2);
- const bytes=await file.arrayBuffer();await pdfTransaction('readwrite',store=>store.put({id,name:file.name,bytes,mime:'application/pdf'}));
+ const bytes=await file.arrayBuffer();assertOptionalCurrent(scope);await pdfTransaction('readwrite',store=>store.put({id,name:file.name,bytes,mime:'application/pdf'}),scope);assertOptionalCurrent(scope);
  return id;
 }
 function openSavedPDF(id,status){
@@ -2927,14 +2929,27 @@ function journeyPosition(step,journalStage='details'){
  if(step>=30&&step<=33)return {name:'Prepare my document',current:step-29,count:4};
  return {name:'My notebook'};
 }
+// A one-time return cue uses stored progress, not inferred completion.
+let resumePending=lastSavedRaw!==null&&storageOK&&!REFERENCE_VIEW;
+function resumeModel(st){
+ const count=(st.notes||[]).length,unfinished=hasUnfinishedArticle(st),parts=[];
+ if(count)parts.push(count+' completed reading note'+(count===1?'':'s'));
+ if(st.essayDraft?.trim())parts.push('essay draft');else if(st.workingThesis?.trim())parts.push('working thesis');else if(st.encounter?.trim())parts.push('freewrite');
+ if(!st.step&&!parts.length&&!unfinished)return null;
+ let next='Continue on this page.';
+ if(st.step===6&&unfinished){next=st.journalStage==='passage'?'Finish your passage and reflection, then save your reading note.':st.pdfImportStatus==='reading'?'Automatic PDF reading was interrupted. Check the citation fields or select the original PDF again.':'Check your source details, then choose a meaningful passage.';}
+ else if(unfinished)next='An unfinished source entry is also retained. Return to it from your research review when you are ready.';
+ return {summary:parts.length?'Retained: '+parts.join(' · ')+'.':'Your last notebook page is restored.',next};
+}
+function addResumeCue(root){if(!resumePending)return;resumePending=false;const model=resumeModel(state);if(!model)return;const p=el('div','','callout');p.append(el('p','Welcome back. '+model.summary),el('p',model.next,'hint'));root.append(p);}
 function render(focus=false){app.replaceChildren();controlSequence=0;if(storageBlock==='invalid-link'){const title=el('h1','Choose a notebook');app.append(title,el('p',storageMessage()));notebookShelf(app,true);if(focus)pageFocus(title);return;}if(storageBlock==='invalid'){const title=el('h1','Recover my notebook');title.tabIndex=-1;app.append(title,el('p','The saved notebook contains data this version cannot safely read. Your original stored data remains in place. Download it before trying recovery; do not clear browser storage.'));const status=el('p',storageMessage(),'hint');status.setAttribute('role','status');app.append(status,btn('Download original saved data',()=>{if(recoveryRaw!==null)deliverBackup(new Blob([recoveryRaw],{type:'text/plain'}),'living-field-notebook-recovery.txt');}),btn('Check saved notebook again',()=>location.reload(),'secondary'),el('p','Keep the recovery file private. Restore an earlier valid backup into a separate notebook below; the original remains untouched.','hint'));notebookShelf(app,true);if(focus)pageFocus(title);return;}const step=state.step;
- if(step===34){const title=el('h1','My annotated bibliography');title.tabIndex=-1;title.prepend(activityIcon('bibliography'));app.append(title);addSaveStatus(app);notebookShelf(app);bibEditor(app);journeyGraphic(app);addNotice(app);backupControls(app);if(focus)pageFocus(title);save();return;}
+ if(step===34){const title=el('h1','My annotated bibliography');title.tabIndex=-1;title.prepend(activityIcon('bibliography'));app.append(title);addSaveStatus(app);addResumeCue(app);notebookShelf(app);bibEditor(app);journeyGraphic(app);addNotice(app);backupControls(app);if(focus)pageFocus(title);save();return;}
  if(step===0){app.append(el('p','MY LIVING FIELD NOTEBOOK','hint'),el('h1','Start here'),el('p','Enter your course section, then begin with something you experienced. Follow one small step at a time.'));const apply=courseEntry(app,true);app.append(btn(state.encounter?'Continue my experience →':'Start with my own experience',()=>{if(!apply())return;go(1);}),btn('Try the holiday miracle example →',()=>{if(state.encounter&&state.encounter!==SAMPLE){alert('Keep your own saved encounter. Start a new notebook from My notebooks to try the example.');return;}if(!state.encounter)state.encounter=SAMPLE;go(1);},'secondary'));addSaveStatus(app);notebookShelf(app);addNotice(app);backupControls(app);if(focus)pageFocus(app.querySelector('h1'));save();return;}
  const position=journeyPosition(step,state.journalStage),top=el('div','','topline');
  top.append(el('span',position.name+(position.count?' · '+position.current+' of '+position.count:'')),el('span',storageOK?'Saved on this device':'Backup recommended'));top.lastChild.id='save-state';top.lastChild.setAttribute('role','status');app.append(top);addStorageRecovery(app,top.lastChild);notebookShelf(app);
  if(position.count){const progress=el('div','','progress');progress.setAttribute('role','progressbar');progress.setAttribute('aria-label',position.name);progress.setAttribute('aria-valuemin','0');progress.setAttribute('aria-valuemax',String(position.count));progress.setAttribute('aria-valuenow',String(position.current));progress.setAttribute('aria-valuetext','Step '+position.current+' of '+position.count);for(let i=1;i<=position.count;i++)progress.append(el('span','',i<position.current?'done':i===position.current?'current':''));app.append(progress);}
 
- const title=el('h1',({1:'My freewrite',2:'Discover my words',3:'Connect my ideas',4:'Search for a source',5:'What did you discover?',6:state.journalStage==='saved'?'Reading note saved':'My Reading Journal',7:'Build my next search',8:'My saved reading notes',9:'Review my research',10:'Connect my sources',11:'My source connection saved',12:'Brainstorm my Three-Story Thesis',13:'Story One · Observation',14:'Story Two · Interpretation',15:'Story Three · Significance',16:'My working thesis',17:'Test my thesis against evidence',18:'Strengthen my working thesis',19:'Do I have enough evidence?',20:'Draft my essay',21:'Reconsider my working thesis',22:'My writing and reflection saved',23:'My Living Braiding Map',24:'Revise for discovery',25:'Revise for structure',26:'Revise for braiding',27:'Revise for voice and expression',28:'Check assignment completeness',29:'My revision review',30:'Prepare my document',31:'Check citations and References',32:'Add and place original visuals',33:'Download my Word document'})[step]);title.tabIndex=-1;title.prepend(activityIcon(visualJourney(state).find(x=>x.current)?.id));app.append(title);
+ const title=el('h1',({1:'My freewrite',2:'Discover my words',3:'Connect my ideas',4:'Search for a source',5:'What did you discover?',6:state.journalStage==='saved'?'Reading note saved':'My Reading Journal',7:'Build my next search',8:'My saved reading notes',9:'Review my research',10:'Connect my sources',11:'My source connection saved',12:'Brainstorm my Three-Story Thesis',13:'Story One · Observation',14:'Story Two · Interpretation',15:'Story Three · Significance',16:'My working thesis',17:'Test my thesis against evidence',18:'Strengthen my working thesis',19:'Do I have enough evidence?',20:'Draft my essay',21:'Reconsider my working thesis',22:'My writing and reflection saved',23:'My Living Braiding Map',24:'Revise for discovery',25:'Revise for structure',26:'Revise for braiding',27:'Revise for voice and expression',28:'Check assignment completeness',29:'My revision review',30:'Prepare my document',31:'Check citations and References',32:'Add and place original visuals',33:'Download my Word document'})[step]);title.tabIndex=-1;title.prepend(activityIcon(visualJourney(state).find(x=>x.current)?.id));app.append(title);addResumeCue(app);
  const body=el('section');app.append(body);
  if(step===1){encounterPage(body);}
  if(step===2){
@@ -3178,7 +3193,7 @@ function render(focus=false){app.replaceChildren();controlSequence=0;if(storageB
  body.append(el('p','Use a credible source from the library, open web, a book or an archive. Enter its details yourself, or select a downloaded PDF for optional citation extraction. Verify every detail.'));
  const label=el('label','Optional: choose a source PDF');label.htmlFor='pdf';
  const file=el('input');file.id='pdf';file.type='file';file.accept='.pdf,application/pdf';
- const fileStatus=el('p',state.pdfName?(state.pdfImportStatus==='reading'?'Import was interrupted. Select the same PDF again to finish reading it.':(state.pdfImportStatus||(!state.title&&!state.author?'No citation was saved. Select the PDF again.':'Citation details saved.'))+' · '+state.pdfName):'Your PDF is read in this browser. Keep your original file.','hint');fileStatus.id='pdf-status';fileStatus.setAttribute('role','status');
+ const fileStatus=el('p',state.pdfName?(state.pdfImportStatus==='reading'?(state.pdfId?'Automatic reading was interrupted. A PDF reference is retained; open the saved file to check it, or select the original again.':'Automatic reading was interrupted. Select the original PDF again or enter details manually.'):(state.pdfImportStatus||(!state.title&&!state.author?'No citation was saved. Select the PDF again.':'Citation details saved.'))+' · '+state.pdfName):'Your PDF is read in this browser. Keep your original file.','hint');fileStatus.id='pdf-status';fileStatus.setAttribute('role','status');
  sourceOriginControl(body);body.append(label,file,fileStatus);if(state.pdfId){const pdfStatus=el('p','','hint');pdfStatus.setAttribute('role','status');body.append(btn('Open saved PDF ↗',()=>openSavedPDF(state.pdfId,pdfStatus),'secondary'),pdfStatus);}body.append(el('h2','1. Check my source details'),field('Source title','title'),field('Author(s)','author'),field('Publication year','year'),field('Journal, website, publisher or organization','publication'),field('DOI or stable source URL','doi'));
  const lookup=btn('Fill missing details from DOI →',async()=>{
   const doi=doiIdentifier(state.doi);if(!doi)return;
@@ -3222,7 +3237,7 @@ function render(focus=false){app.replaceChildren();controlSequence=0;if(storageB
   }catch(e){if(token===pdfRequest&&risFile.isConnected)fileStatus.textContent=e.message||'Citation file could not be read.';}
   finally{if(token===pdfRequest&&risFile.isConnected){next.disabled=false;refreshLookup();}}
  });
- const next=btn('Confirm details and choose a passage →',()=>{if(state.sourceOrigin==='web'&&!safeWebURL(state.doi)){notice('Enter the original web address (https:// or http://).');return;}if(!state.title.trim()||!state.author.trim()){notice(doiIdentifier(state.doi)?'Use Fill missing details from DOI, or enter the title and author.':'Select your PDF again, or enter the title and author from the article.');return;}pdfRequest++;if(state.pdfImportStatus==='reading')state.pdfImportStatus='Automatic reading stopped. Citation details were entered manually.';state.journalStage='passage';save();render(true);});
+ const next=btn('Confirm details and choose a passage →',()=>{if(state.sourceOrigin==='web'&&!safeWebURL(state.doi)){notice('Enter the original web address (https:// or http://).');return;}if(!state.title.trim()||!state.author.trim()){notice(doiIdentifier(state.doi)?'Use Fill missing details from DOI, or enter the title and author.':'Select your PDF again, or enter the title and author from the article.');return;}pdfRequest++;if(state.pdfImportStatus==='reading')state.pdfImportStatus='Automatic reading stopped. Citation details were entered manually. Keep the original file and attach it to your saved note if needed.';state.journalStage='passage';save();render(true);});
  body.append(next,btn('Finish this source later · Review my research',()=>{pdfRequest++;go(9);},'quiet'));
  const passage=el('section');passage.hidden=state.journalStage!=='passage';passage.append(el('h2','2. Notice a meaningful passage'),el('p','Read your original source. Choose a passage or accurate paraphrase that matters to your question.'),field('Page or section','location'),field('One meaningful passage','passage',3),field('What does it help you understand?','reflection',3));if(state.pdfId){const pdfStatus=el('p','','hint');pdfStatus.setAttribute('role','status');passage.append(btn('Open saved PDF ↗',()=>openSavedPDF(state.pdfId,pdfStatus),'secondary'),pdfStatus);}passage.append(btn('Save my reading note →',commitReadingNote));body.append(passage);
  if(state.journalStage==='passage'){for(const n of [...body.children])if(n!==passage)n.hidden=true;body.append(btn('Review my source details',()=>{state.journalStage='details';save();render(true);},'quiet'));}
@@ -3231,20 +3246,18 @@ function render(focus=false){app.replaceChildren();controlSequence=0;if(storageB
   const token=++pdfRequest;
   if(!selected.size||selected.size>20*1024*1024){next.disabled=false;refreshLookup();fileStatus.textContent='Choose a nonempty PDF up to 20 MB, or enter citation details manually.';return;}
   if(state.pdfName&&state.pdfName!==selected.name&&['title','author','year','publication','doi','passage','location','reflection'].some(k=>String(state[k]||'').trim())){next.disabled=false;refreshLookup();file.value='';fileStatus.textContent='This example holds one article at a time. Your existing citation and reading note are unchanged. Save a backup before starting a different example.';return;}
-  state.pdfName=selected.name;state.pdfImportStatus='reading';save();
+  if(!state.pdfId)state.pdfName=selected.name;state.pdfImportStatus='reading';save();
   fileStatus.textContent='Reading citation details from your PDF… You can enter details and continue without waiting.';lookup.disabled=true;
   try{
    const signature=new Uint8Array(await selected.slice(0,5).arrayBuffer());
    if(String.fromCharCode(...signature)!=='%PDF-')throw Error('Not a PDF');
    let retained=false;
-   try{const id=await retainPDF(selected);if(token!==pdfRequest||!file.isConnected)return;state.pdfId=id;retained=true;save();}
-   catch(e){if(token!==pdfRequest||!file.isConnected)return;}
    let found=await optionalTask(scope=>readArticlePDF(selected,(p,total)=>{if(scope.active()&&token===pdfRequest&&file.isConnected)fileStatus.textContent='Reading page '+p+' of '+total+'… You can continue manually.';},()=>token===pdfRequest&&file.isConnected,scope),20000);
    if(token!==pdfRequest||state.step!==6||!file.isConnected)return;
    let registry=null,lookupFailed=false;
    // Save all locally extracted citation fields before attempting a network request.
    const localConflict=['title','author','doi'].some(k=>found[k]&&String(state[k]||'').trim()&&norm(state[k])!==norm(found[k]));
-   if(localConflict){state.pdfImportStatus='The new PDF differs from the existing citation. No fields were changed.';save();fileStatus.textContent=state.pdfImportStatus;return;}
+   if(localConflict){state.pdfImportStatus='The new PDF differs from the existing citation. Existing citation and attachment were kept.';save();fileStatus.textContent=state.pdfImportStatus;return;}
    const localFilled=[];for(const key of ['title','author','year','publication','doi']){if(found[key]&&!String(state[key]||'').trim()){state[key]=found[key];document.getElementById('input-'+key).value=found[key];localFilled.push(key);}}
    state.pdfKeywords=found.keywords||[];renderKeywords();state.pdfImportStatus='PDF read. Check the citation details.';save();
    const extracted=doiIdentifier(found.doi);
@@ -3264,9 +3277,11 @@ function render(focus=false){app.replaceChildren();controlSequence=0;if(storageB
     if(!String(state[key]||'').trim()){state[key]=found[key];if(input)input.value=found[key];filled.push(key);}
     else if(norm(state[key])!==norm(found[key]))existing.push(key);
    }
+   // Publish a new attachment only after citation checks; keep any prior attachment.
+   if(!state.pdfId){try{const id=await retainPDF(selected);if(token!==pdfRequest||!file.isConnected)return;const changed=['title','author','doi'].some(k=>found[k]&&String(state[k]||'').trim()&&norm(state[k])!==norm(found[k]));if(!changed){state.pdfId=id;state.pdfName=selected.name;retained=save();}}catch(e){if(token!==pdfRequest||!file.isConnected)return;}}
    state.pdfKeywords=found.keywords||[];renderKeywords();state.pdfImportStatus='Scanned '+found.scannedPages+' page(s); readable text on '+found.textPages+'. '+(found.title||found.author||found.doi?'Citation read. Check the fields below.':'No reliable citation identified. Import a library citation or enter details manually.');save();
-   fileStatus.textContent=(retained?'PDF saved on this device. ':'PDF could not be stored; keep your original file. ')+'Scanned '+found.scannedPages+' page(s); readable text on '+found.textPages+'. '+(filled.length?'Filled '+filled.length+' empty citation field(s). Check these against the article before continuing. ':'No additional citation fields were filled. Check the existing details and enter anything missing. ')+(existing.length?'Your existing entries were kept. ':'')+(registry?'Citation details retrieved from Crossref. ':lookupFailed?'DOI lookup unavailable; you can retry below. ':!found.doi?'No DOI detected. You can also import a library RIS citation using the option below. ':'')+(found.hasText?'':'This PDF may be scanned or image-based. Automatic text reading is unavailable. ');
-  }catch(error){if(token===pdfRequest&&file.isConnected){state.pdfImportStatus='Automatic PDF reading unavailable. Enter citation details yourself, import a library citation, or retry the PDF.';save();fileStatus.textContent=state.pdfImportStatus;}}
+   fileStatus.textContent=(retained?'PDF saved on this device. ':state.pdfId?'An attachment reference is retained. Check the original using Open saved PDF. ':'PDF not attached; keep your original file and attach it to the saved reading note. ')+'Scanned '+found.scannedPages+' page(s); readable text on '+found.textPages+'. '+(filled.length?'Filled '+filled.length+' empty citation field(s). Check these against the article before continuing. ':'No additional citation fields were filled. Check the existing details and enter anything missing. ')+(existing.length?'Your existing entries were kept. ':'')+(registry?'Citation details retrieved from Crossref. ':lookupFailed?'DOI lookup unavailable; you can retry below. ':!found.doi?'No DOI detected. You can also import a library RIS citation using the option below. ':'')+(found.hasText?'':'This PDF may be scanned or image-based. Automatic text reading is unavailable. ');
+  }catch(error){if(token===pdfRequest&&file.isConnected){state.pdfImportStatus='Automatic PDF reading unavailable. Enter citation details yourself, import a library citation, or retry the PDF. Keep the original file; attach it to your saved note if needed.';save();fileStatus.textContent=state.pdfImportStatus;}}
   finally{if(token===pdfRequest&&file.isConnected){next.disabled=false;refreshLookup();}}
  });
 }
@@ -3296,5 +3311,5 @@ function render(focus=false){app.replaceChildren();controlSequence=0;if(storageB
  },'quiet'));
  if(step!==8&&state.notes?.length)nav.append(btn('My saved notes ('+state.notes.length+')',()=>{state.notesReturn=step;go(8);},'quiet'));if(writingResume(state)&&step<12)nav.append(btn('Return to my writing journey',returnToWriting,'quiet'));app.append(nav);journeyGraphic(app);backupControls(app);if(focus)pageFocus(title);save();
 }
-if(REFERENCE_VIEW){renderJournalReference();window.addEventListener('storage',e=>{if(e.key===KEY||e.key===null)refreshReference();});window.addEventListener('focus',refreshReference);}else{render();window.addEventListener('storage',e=>{if(e.key===KEY||e.key===null)storageCurrent();});window.addEventListener('beforeunload',e=>{if(!storageOK&&!['invalid','invalid-link'].includes(storageBlock)){e.preventDefault();e.returnValue='';}});}
+if(REFERENCE_VIEW){renderJournalReference();window.addEventListener('storage',e=>{if(e.key===KEY||e.key===null)refreshReference();});window.addEventListener('focus',refreshReference);}else{render();window.addEventListener('pagehide',()=>{if(!storageBlock&&!storageOK)save();});window.addEventListener('storage',e=>{if(e.key===KEY||e.key===null)storageCurrent();});window.addEventListener('beforeunload',e=>{if(!storageOK&&!['invalid','invalid-link'].includes(storageBlock)){e.preventDefault();e.returnValue='';}});}
 </script></body></html>
