@@ -1,0 +1,1620 @@
+{
+  "applicationBlob": "fec09042fd5d567409fc5308912b4d789b815e01",
+  "caseBlob": "02e4618ea8be9dbb26b11fce1996ef8050633d9c",
+  "method": "Actual app functions evaluated with storage/document stubs; deterministic simulated selected phrases ranked by question token overlap; no actual browser or independent human ratings.",
+  "summary": {
+    "counts": {
+      "missed": 28,
+      "primary-match": 14,
+      "appropriate-abstention": 6,
+      "unlisted": 2
+    },
+    "primarySearchPresent": 31,
+    "phraseHit": 42,
+    "phraseEvaluable": 45,
+    "anchorHits": 79,
+    "anchorTotal": 135,
+    "multiword": 50,
+    "abstainFallback": [
+      "religion-5"
+    ],
+    "domains": {
+      "philosophy": [
+        "missed",
+        "primary-match",
+        "missed",
+        "missed",
+        "primary-match"
+      ],
+      "religion": [
+        "primary-match",
+        "primary-match",
+        "missed",
+        "missed",
+        "appropriate-abstention"
+      ],
+      "psychology": [
+        "primary-match",
+        "missed",
+        "missed",
+        "missed",
+        "missed"
+      ],
+      "anthropology": [
+        "missed",
+        "missed",
+        "missed",
+        "missed",
+        "primary-match"
+      ],
+      "ecology": [
+        "missed",
+        "missed",
+        "missed",
+        "primary-match",
+        "missed"
+      ],
+      "sociology": [
+        "missed",
+        "missed",
+        "missed",
+        "missed",
+        "primary-match"
+      ],
+      "language": [
+        "missed",
+        "missed",
+        "missed",
+        "primary-match",
+        "missed"
+      ],
+      "memory": [
+        "primary-match",
+        "primary-match",
+        "missed",
+        "missed",
+        "primary-match"
+      ],
+      "ethics": [
+        "unlisted",
+        "unlisted",
+        "primary-match",
+        "primary-match",
+        "missed"
+      ],
+      "ambiguous": [
+        "appropriate-abstention",
+        "appropriate-abstention",
+        "appropriate-abstention",
+        "appropriate-abstention",
+        "appropriate-abstention"
+      ]
+    }
+  },
+  "results": [
+    {
+      "id": "philosophy-1",
+      "domain": "philosophy",
+      "status": "missed",
+      "selected": [],
+      "phrases": [
+        "sixteen feels almost",
+        "stranger",
+        "friendships",
+        "responsibilities",
+        "altered",
+        "myself"
+      ],
+      "anchorHits": [],
+      "models": [],
+      "primarySearch": null,
+      "primarySearchKind": "none",
+      "hasUnlisted": false,
+      "question": "What makes me the same person when everything about my life changes?",
+      "acceptable": [
+        "relationalidentity",
+        "narrative"
+      ]
+    },
+    {
+      "id": "philosophy-2",
+      "domain": "philosophy",
+      "status": "primary-match",
+      "selected": [],
+      "phrases": [
+        "jellyfish drift",
+        "eyes allowed",
+        "aquarium",
+        "watched",
+        "never",
+        "tell",
+        "whether",
+        "seeing",
+        "creature",
+        "itself"
+      ],
+      "anchorHits": [
+        "jellyfish drift",
+        "eyes allowed"
+      ],
+      "models": [
+        {
+          "id": "embodied",
+          "search": "\"embodied perception\" AND \"phenomenology\""
+        }
+      ],
+      "primarySearch": "\"embodied perception\" AND \"phenomenology\"",
+      "primarySearchKind": "catalog",
+      "hasUnlisted": false,
+      "question": "How much of the world do our senses let us know?",
+      "acceptable": [
+        "perceptionlimits",
+        "embodied"
+      ]
+    },
+    {
+      "id": "philosophy-3",
+      "domain": "philosophy",
+      "status": "missed",
+      "selected": [],
+      "phrases": [
+        "different beliefs",
+        "spent",
+        "afternoon",
+        "neighbor",
+        "shared",
+        "meal",
+        "neither",
+        "tried",
+        "convert",
+        "other"
+      ],
+      "anchorHits": [
+        "different beliefs",
+        "convert"
+      ],
+      "models": [],
+      "primarySearch": null,
+      "primarySearchKind": "none",
+      "hasUnlisted": false,
+      "question": "Can I respect a worldview without agreeing with it?",
+      "acceptable": [
+        "presence",
+        "ontology"
+      ]
+    },
+    {
+      "id": "philosophy-4",
+      "domain": "philosophy",
+      "status": "missed",
+      "selected": [],
+      "phrases": [
+        "person looking",
+        "found",
+        "wallet",
+        "wanted",
+        "keep",
+        "cash",
+        "nobody",
+        "watching"
+      ],
+      "anchorHits": [
+        "person looking"
+      ],
+      "models": [],
+      "primarySearch": null,
+      "primarySearchKind": "none",
+      "hasUnlisted": false,
+      "question": "What makes doing the right thing matter when no one will ever know?",
+      "acceptable": [
+        "ethicalresponse"
+      ]
+    },
+    {
+      "id": "philosophy-5",
+      "domain": "philosophy",
+      "status": "primary-match",
+      "selected": [],
+      "phrases": [
+        "sunlight crossing",
+        "kept looking",
+        "passes unnoticed",
+        "life passes",
+        "phone",
+        "missed",
+        "buildings",
+        "later",
+        "wondered"
+      ],
+      "anchorHits": [
+        "passes unnoticed"
+      ],
+      "models": [
+        {
+          "id": "attention",
+          "search": "\"attention\" AND \"digital media\""
+        }
+      ],
+      "primarySearch": "\"attention\" AND \"digital media\"",
+      "primarySearchKind": "catalog",
+      "hasUnlisted": false,
+      "question": "Why does staring at a screen change what I notice about my surroundings?",
+      "acceptable": [
+        "attention",
+        "immediateattention",
+        "perceptionlimits"
+      ]
+    },
+    {
+      "id": "religion-1",
+      "domain": "religion",
+      "status": "primary-match",
+      "selected": [
+        "meal"
+      ],
+      "phrases": [
+        "aunt lights",
+        "ordinary food",
+        "candle",
+        "meal",
+        "says",
+        "reminds",
+        "blessing",
+        "never",
+        "until"
+      ],
+      "anchorHits": [
+        "ordinary food"
+      ],
+      "models": [
+        {
+          "id": "sacredexperience",
+          "search": "\"religious experience\" AND \"phenomenology\""
+        }
+      ],
+      "primarySearch": "\"religious experience\" AND \"phenomenology\"",
+      "primarySearchKind": "catalog",
+      "hasUnlisted": false,
+      "question": "Why does a small daily ritual make a meal feel sacred?",
+      "acceptable": [
+        "livedreligion",
+        "sacredexperience",
+        "food"
+      ]
+    },
+    {
+      "id": "religion-2",
+      "domain": "religion",
+      "status": "primary-match",
+      "selected": [],
+      "phrases": [
+        "choir rehearsing",
+        "difficult week",
+        "empty chapel",
+        "heard",
+        "though",
+        "sure",
+        "believe"
+      ],
+      "anchorHits": [
+        "choir rehearsing",
+        "empty chapel"
+      ],
+      "models": [
+        {
+          "id": "sacredexperience",
+          "search": "\"religious experience\" AND \"phenomenology\""
+        }
+      ],
+      "primarySearch": "\"religious experience\" AND \"phenomenology\"",
+      "primarySearchKind": "catalog",
+      "hasUnlisted": false,
+      "question": "Why did the singing make me feel close to something holy?",
+      "acceptable": [
+        "sacredexperience",
+        "livedreligion",
+        "aestheticmeaning"
+      ]
+    },
+    {
+      "id": "religion-3",
+      "domain": "religion",
+      "status": "missed",
+      "selected": [
+        "sign"
+      ],
+      "phrases": [
+        "cousin described seeing",
+        "deceased father",
+        "bird outside",
+        "listened without knowing",
+        "sign",
+        "window"
+      ],
+      "anchorHits": [
+        "deceased father",
+        "bird outside",
+        "sign"
+      ],
+      "models": [],
+      "primarySearch": "sign",
+      "primarySearchKind": "other",
+      "hasUnlisted": false,
+      "question": "How do people give spiritual meaning to signs after a loved one dies?",
+      "acceptable": [
+        "loss",
+        "spiritual",
+        "sacredexperience"
+      ]
+    },
+    {
+      "id": "religion-4",
+      "domain": "religion",
+      "status": "missed",
+      "selected": [
+        "own assumptions"
+      ],
+      "phrases": [
+        "neighbor invited",
+        "own assumptions",
+        "ceremony",
+        "noticed",
+        "using",
+        "describe",
+        "participants",
+        "doing"
+      ],
+      "anchorHits": [
+        "own assumptions",
+        "participants"
+      ],
+      "models": [],
+      "primarySearch": "\"own assumptions\"",
+      "primarySearchKind": "other",
+      "hasUnlisted": false,
+      "question": "How can I learn about someone else's religious practice without treating my own beliefs as the standard?",
+      "acceptable": [
+        "ethnography",
+        "livedreligion",
+        "ontology"
+      ]
+    },
+    {
+      "id": "religion-5",
+      "domain": "religion",
+      "status": "appropriate-abstention",
+      "selected": [
+        "illusion worked",
+        "stage performer",
+        "coin vanish"
+      ],
+      "phrases": [
+        "illusion worked",
+        "stage performer",
+        "coin vanish",
+        "performer called",
+        "watched",
+        "wanted",
+        "learn",
+        "magic",
+        "meant",
+        "technique"
+      ],
+      "anchorHits": [
+        "coin vanish",
+        "stage performer",
+        "illusion worked"
+      ],
+      "models": [],
+      "primarySearch": "\"illusion worked\" AND \"stage performer\"",
+      "primarySearchKind": "other",
+      "hasUnlisted": false,
+      "question": "How does a magician conceal a coin during a stage illusion?",
+      "acceptable": []
+    },
+    {
+      "id": "psychology-1",
+      "domain": "psychology",
+      "status": "primary-match",
+      "selected": [],
+      "phrases": [
+        "classmate snapped",
+        "getting angry",
+        "later realized",
+        "myself",
+        "waited",
+        "responding",
+        "misunderstood",
+        "tone"
+      ],
+      "anchorHits": [
+        "getting angry"
+      ],
+      "models": [
+        {
+          "id": "languageaction",
+          "search": "\"speech acts\" AND \"emotional response\""
+        },
+        {
+          "id": "emotionresponse",
+          "search": "\"emotion regulation\" AND \"interpersonal communication\""
+        }
+      ],
+      "primarySearch": "\"speech acts\" AND \"emotional response\"",
+      "primarySearchKind": "catalog",
+      "hasUnlisted": false,
+      "question": "How can I choose how to react when someone's words upset me?",
+      "acceptable": [
+        "emotionresponse",
+        "languageaction",
+        "ethicalresponse"
+      ]
+    },
+    {
+      "id": "psychology-2",
+      "domain": "psychology",
+      "status": "missed",
+      "selected": [
+        "shouting"
+      ],
+      "phrases": [
+        "crowded basketball game",
+        "sitting beside",
+        "people sitting",
+        "think clearly",
+        "whistles",
+        "shouting",
+        "hard",
+        "follow",
+        "outside"
+      ],
+      "anchorHits": [
+        "think clearly",
+        "crowded basketball game"
+      ],
+      "models": [],
+      "primarySearch": "shouting",
+      "primarySearchKind": "other",
+      "hasUnlisted": false,
+      "question": "Why can I not concentrate when everyone is shouting around me?",
+      "acceptable": [
+        "sensory"
+      ]
+    },
+    {
+      "id": "psychology-3",
+      "domain": "psychology",
+      "status": "missed",
+      "selected": [],
+      "phrases": [
+        "kept putting off",
+        "feel better",
+        "found something else",
+        "assignment",
+        "though",
+        "finishing",
+        "opened"
+      ],
+      "anchorHits": [
+        "putting off",
+        "something else"
+      ],
+      "models": [],
+      "primarySearch": null,
+      "primarySearchKind": "none",
+      "hasUnlisted": false,
+      "question": "Why do I avoid tasks that I actually want to finish?",
+      "acceptable": [
+        "emotionresponse"
+      ]
+    },
+    {
+      "id": "psychology-4",
+      "domain": "psychology",
+      "status": "missed",
+      "selected": [
+        "other speakers",
+        "nervous"
+      ],
+      "phrases": [
+        "heart raced",
+        "first speech",
+        "other speakers",
+        "afterward",
+        "learned",
+        "nervous"
+      ],
+      "anchorHits": [
+        "heart raced",
+        "other speakers"
+      ],
+      "models": [],
+      "primarySearch": "\"other speakers\" AND nervous",
+      "primarySearchKind": "other",
+      "hasUnlisted": false,
+      "question": "Why do I feel less afraid when I learn other people are nervous too?",
+      "acceptable": [
+        "socialnorms",
+        "emotionresponse",
+        "presence"
+      ]
+    },
+    {
+      "id": "psychology-5",
+      "domain": "psychology",
+      "status": "missed",
+      "selected": [],
+      "phrases": [
+        "love drawing until",
+        "picture became",
+        "count likes",
+        "miss making",
+        "making things privately",
+        "used",
+        "post"
+      ],
+      "anchorHits": [
+        "count likes",
+        "making things privately",
+        "drawing"
+      ],
+      "models": [],
+      "primarySearch": null,
+      "primarySearchKind": "none",
+      "hasUnlisted": false,
+      "question": "How does being judged online change my enjoyment of creating art?",
+      "acceptable": [
+        "attention",
+        "aestheticmeaning",
+        "socialnorms"
+      ]
+    },
+    {
+      "id": "anthropology-1",
+      "domain": "anthropology",
+      "status": "missed",
+      "selected": [
+        "nobody explained"
+      ],
+      "phrases": [
+        "everyone else stood",
+        "friend's wedding",
+        "nobody explained",
+        "people seemed",
+        "friend",
+        "rules"
+      ],
+      "anchorHits": [
+        "stood when everyone"
+      ],
+      "models": [],
+      "primarySearch": "\"nobody explained\"",
+      "primarySearchKind": "other",
+      "hasUnlisted": false,
+      "question": "How do newcomers learn customs that are never explained aloud?",
+      "acceptable": [
+        "sharedpractice",
+        "ethnography",
+        "socialnorms"
+      ]
+    },
+    {
+      "id": "anthropology-2",
+      "domain": "anthropology",
+      "status": "missed",
+      "selected": [],
+      "phrases": [
+        "repairs fishing nets",
+        "uncle showed",
+        "moved",
+        "fingers",
+        "rhythm",
+        "difficult",
+        "describe",
+        "words"
+      ],
+      "anchorHits": [
+        "repairs fishing nets"
+      ],
+      "models": [],
+      "primarySearch": null,
+      "primarySearchKind": "none",
+      "hasUnlisted": false,
+      "question": "How does knowledge pass through doing things together instead of through instructions?",
+      "acceptable": [
+        "conversation",
+        "sharedpractice",
+        "ethnography"
+      ]
+    },
+    {
+      "id": "anthropology-3",
+      "domain": "anthropology",
+      "status": "missed",
+      "selected": [],
+      "phrases": [
+        "neighbor corrected",
+        "recipe came",
+        "potluck",
+        "pronounced",
+        "dish",
+        "later",
+        "explained"
+      ],
+      "anchorHits": [
+        "pronounced"
+      ],
+      "models": [],
+      "primarySearch": null,
+      "primarySearchKind": "none",
+      "hasUnlisted": false,
+      "question": "How do food names and cooking practices carry cultural history?",
+      "acceptable": [
+        "food",
+        "history",
+        "memory"
+      ]
+    },
+    {
+      "id": "anthropology-4",
+      "domain": "anthropology",
+      "status": "missed",
+      "selected": [],
+      "phrases": [
+        "family celebration without asking",
+        "visitor photographed",
+        "hosts looked uncomfortable",
+        "say anything",
+        "noticed"
+      ],
+      "anchorHits": [
+        "without asking",
+        "family celebration",
+        "hosts looked uncomfortable"
+      ],
+      "models": [],
+      "primarySearch": null,
+      "primarySearchKind": "none",
+      "hasUnlisted": false,
+      "question": "How should researchers handle permission when recording somebody else's traditions?",
+      "acceptable": [
+        "ethnography",
+        "ethicalresponse"
+      ]
+    },
+    {
+      "id": "anthropology-5",
+      "domain": "anthropology",
+      "status": "primary-match",
+      "selected": [],
+      "phrases": [
+        "local festival",
+        "two relatives",
+        "same town",
+        "different stories",
+        "surprised",
+        "discover",
+        "tell"
+      ],
+      "anchorHits": [
+        "different stories",
+        "local festival",
+        "same town"
+      ],
+      "models": [
+        {
+          "id": "ethnography",
+          "search": "\"ethnography\" AND \"positionality\""
+        }
+      ],
+      "primarySearch": "\"ethnography\" AND \"positionality\"",
+      "primarySearchKind": "catalog",
+      "hasUnlisted": false,
+      "question": "Why do people within one community remember a tradition differently?",
+      "acceptable": [
+        "memory",
+        "ethnography",
+        "narrative"
+      ]
+    },
+    {
+      "id": "ecology-1",
+      "domain": "ecology",
+      "status": "missed",
+      "selected": [
+        "watched ants carry crumbs",
+        "trail away"
+      ],
+      "phrases": [
+        "watched ants carry crumbs",
+        "carry crumbs along",
+        "trail away",
+        "crack",
+        "pavement",
+        "wiped",
+        "wandered",
+        "finding",
+        "route"
+      ],
+      "anchorHits": [
+        "carry crumbs"
+      ],
+      "models": [],
+      "primarySearch": "\"watched ants carry crumbs\" AND \"trail away\"",
+      "primarySearchKind": "other",
+      "hasUnlisted": false,
+      "question": "How do ants find their way when a trail disappears?",
+      "acceptable": [
+        "signals"
+      ]
+    },
+    {
+      "id": "ecology-2",
+      "domain": "ecology",
+      "status": "missed",
+      "selected": [
+        "marsh behind"
+      ],
+      "phrases": [
+        "house floods",
+        "marsh behind",
+        "high tide",
+        "grass bends underwater",
+        "stands up",
+        "noticed",
+        "afterward"
+      ],
+      "anchorHits": [
+        "high tide",
+        "grass bends"
+      ],
+      "models": [],
+      "primarySearch": "\"marsh behind\"",
+      "primarySearchKind": "other",
+      "hasUnlisted": false,
+      "question": "How do marsh plants survive being submerged repeatedly?",
+      "acceptable": [
+        "ecology"
+      ]
+    },
+    {
+      "id": "ecology-3",
+      "domain": "ecology",
+      "status": "missed",
+      "selected": [
+        "dog waits near"
+      ],
+      "phrases": [
+        "roommate comes home",
+        "dog waits near",
+        "said anything",
+        "door"
+      ],
+      "anchorHits": [
+        "waits near the door",
+        "roommate comes home"
+      ],
+      "models": [],
+      "primarySearch": "\"dog waits near\"",
+      "primarySearchKind": "other",
+      "hasUnlisted": false,
+      "question": "How can my dog anticipate someone's arrival before I notice it?",
+      "acceptable": [
+        "signals"
+      ]
+    },
+    {
+      "id": "ecology-4",
+      "domain": "ecology",
+      "status": "primary-match",
+      "selected": [
+        "trees"
+      ],
+      "phrases": [
+        "trees",
+        "shaded sidewalk",
+        "parking lot",
+        "heat wave",
+        "sidewalk felt cooler",
+        "walk beneath",
+        "people chose",
+        "during",
+        "noticed"
+      ],
+      "anchorHits": [
+        "shaded sidewalk",
+        "parking lot"
+      ],
+      "models": [
+        {
+          "id": "urban",
+          "search": "\"trees\" AND \"urban ecology\""
+        }
+      ],
+      "primarySearch": "\"trees\" AND \"urban ecology\"",
+      "primarySearchKind": "catalog",
+      "hasUnlisted": false,
+      "question": "How does shade from street trees affect neighborhood temperatures?",
+      "acceptable": [
+        "urban",
+        "ecology"
+      ]
+    },
+    {
+      "id": "ecology-5",
+      "domain": "ecology",
+      "status": "missed",
+      "selected": [],
+      "phrases": [
+        "small beetle underneath",
+        "stone back",
+        "moved",
+        "found",
+        "wondered",
+        "whether",
+        "disturbed",
+        "shelter"
+      ],
+      "anchorHits": [
+        "small beetle",
+        "stone back"
+      ],
+      "models": [],
+      "primarySearch": null,
+      "primarySearchKind": "none",
+      "hasUnlisted": false,
+      "question": "What responsibility do I have toward creatures whose homes I accidentally disturb?",
+      "acceptable": [
+        "reciprocity",
+        "ethicalresponse"
+      ]
+    },
+    {
+      "id": "sociology-1",
+      "domain": "sociology",
+      "status": "missed",
+      "selected": [
+        "seat between strangers",
+        "strangers until"
+      ],
+      "phrases": [
+        "bus stop everyone leaves",
+        "strangers until",
+        "empty seat",
+        "bus fills",
+        "seat between strangers",
+        "fills up",
+        "noticed",
+        "pattern",
+        "broke"
+      ],
+      "anchorHits": [
+        "empty seat",
+        "between strangers",
+        "bus fills up"
+      ],
+      "models": [],
+      "primarySearch": "\"seat between strangers\" AND \"strangers until\"",
+      "primarySearchKind": "other",
+      "hasUnlisted": false,
+      "question": "Why do strangers keep space between one another in public?",
+      "acceptable": [
+        "socialnorms",
+        "public"
+      ]
+    },
+    {
+      "id": "sociology-2",
+      "domain": "sociology",
+      "status": "missed",
+      "selected": [],
+      "phrases": [
+        "cannot afford",
+        "live near",
+        "hours commuting",
+        "spends two hours",
+        "worker",
+        "restaurant",
+        "told",
+        "place",
+        "works"
+      ],
+      "anchorHits": [
+        "cannot afford",
+        "two hours commuting"
+      ],
+      "models": [],
+      "primarySearch": null,
+      "primarySearchKind": "none",
+      "hasUnlisted": false,
+      "question": "How does the cost of housing affect people working low-wage jobs?",
+      "acceptable": [
+        "workhuman",
+        "labor"
+      ]
+    },
+    {
+      "id": "sociology-3",
+      "domain": "sociology",
+      "status": "missed",
+      "selected": [],
+      "phrases": [
+        "parents",
+        "ride-sharing arrangement",
+        "school bus route",
+        "families without cars depended",
+        "group",
+        "created"
+      ],
+      "anchorHits": [
+        "school bus route",
+        "families without cars",
+        "ride-sharing"
+      ],
+      "models": [],
+      "primarySearch": null,
+      "primarySearchKind": "none",
+      "hasUnlisted": false,
+      "question": "How do communities organize support when public services are removed?",
+      "acceptable": [
+        "socialnorms",
+        "ethnography",
+        "public"
+      ]
+    },
+    {
+      "id": "sociology-4",
+      "domain": "sociology",
+      "status": "missed",
+      "selected": [
+        "corner store"
+      ],
+      "phrases": [
+        "adults gather",
+        "corner store",
+        "older adults",
+        "new residents rarely stop",
+        "neighborhood",
+        "morning"
+      ],
+      "anchorHits": [
+        "corner store",
+        "new residents"
+      ],
+      "models": [],
+      "primarySearch": "\"corner store\"",
+      "primarySearchKind": "other",
+      "hasUnlisted": false,
+      "question": "What makes a corner store feel like a gathering place for some people but not others?",
+      "acceptable": [
+        "public",
+        "place",
+        "socialnorms"
+      ]
+    },
+    {
+      "id": "sociology-5",
+      "domain": "sociology",
+      "status": "primary-match",
+      "selected": [
+        "admits feeling scared"
+      ],
+      "phrases": [
+        "someone admits",
+        "class laugh",
+        "admits feeling scared",
+        "fear without",
+        "same reaction",
+        "noticed",
+        "boys",
+        "while",
+        "girls",
+        "talk"
+      ],
+      "anchorHits": [
+        "admits feeling scared",
+        "same reaction"
+      ],
+      "models": [
+        {
+          "id": "socialnorms",
+          "search": "\"social norms\" AND \"socialization\""
+        }
+      ],
+      "primarySearch": "\"social norms\" AND \"socialization\"",
+      "primarySearchKind": "catalog",
+      "hasUnlisted": false,
+      "question": "How do gender expectations influence which feelings classmates express?",
+      "acceptable": [
+        "socialnorms",
+        "emotionresponse"
+      ]
+    },
+    {
+      "id": "language-1",
+      "domain": "language",
+      "status": "missed",
+      "selected": [
+        "word"
+      ],
+      "phrases": [
+        "teacher called",
+        "kept hearing",
+        "something well",
+        "careless",
+        "front",
+        "class",
+        "word",
+        "head",
+        "days"
+      ],
+      "anchorHits": [],
+      "models": [],
+      "primarySearch": "word",
+      "primarySearchKind": "other",
+      "hasUnlisted": false,
+      "question": "How can a word someone uses change the way I see myself?",
+      "acceptable": [
+        "languageaction",
+        "relationalidentity",
+        "narrative"
+      ]
+    },
+    {
+      "id": "language-2",
+      "domain": "language",
+      "status": "missed",
+      "selected": [],
+      "phrases": [
+        "grandfather",
+        "fishing tale differently",
+        "same fishing tale",
+        "details change depending",
+        "tells",
+        "noticed",
+        "listening"
+      ],
+      "anchorHits": [
+        "same fishing tale",
+        "details change"
+      ],
+      "models": [],
+      "primarySearch": null,
+      "primarySearchKind": "none",
+      "hasUnlisted": false,
+      "question": "How does an audience affect the way a story is told?",
+      "acceptable": [
+        "narrative",
+        "conversation"
+      ]
+    },
+    {
+      "id": "language-3",
+      "domain": "language",
+      "status": "missed",
+      "selected": [
+        "poem compared grief"
+      ],
+      "phrases": [
+        "poem compared grief",
+        "explain directly",
+        "image captured",
+        "house",
+        "doors"
+      ],
+      "anchorHits": [
+        "compared grief"
+      ],
+      "models": [],
+      "primarySearch": "\"poem compared grief\"",
+      "primarySearchKind": "other",
+      "hasUnlisted": false,
+      "question": "Why can a metaphor express grief better than a plain explanation?",
+      "acceptable": [
+        "narrative",
+        "loss",
+        "aestheticmeaning"
+      ]
+    },
+    {
+      "id": "language-4",
+      "domain": "language",
+      "status": "primary-match",
+      "selected": [],
+      "phrases": [
+        "family group chat",
+        "speaker's voice",
+        "read",
+        "joke",
+        "insult",
+        "hear",
+        "speaker",
+        "meant",
+        "affectionately"
+      ],
+      "anchorHits": [
+        "speaker's voice"
+      ],
+      "models": [
+        {
+          "id": "languageaction",
+          "search": "\"speech acts\" AND \"emotional response\""
+        }
+      ],
+      "primarySearch": "\"speech acts\" AND \"emotional response\"",
+      "primarySearchKind": "catalog",
+      "hasUnlisted": false,
+      "question": "How does missing tone in text messages affect our interpretation of words?",
+      "acceptable": [
+        "languageaction",
+        "attention",
+        "uncertainmeaning"
+      ]
+    },
+    {
+      "id": "language-5",
+      "domain": "language",
+      "status": "missed",
+      "selected": [
+        "word seemed"
+      ],
+      "phrases": [
+        "speaker kept calling",
+        "proposed tax",
+        "listeners evaluated",
+        "word seemed",
+        "meeting",
+        "gift",
+        "noticed",
+        "proposal"
+      ],
+      "anchorHits": [
+        "proposed tax"
+      ],
+      "models": [],
+      "primarySearch": "\"word seemed\"",
+      "primarySearchKind": "other",
+      "hasUnlisted": false,
+      "question": "How does the choice of words persuade an audience to support a policy?",
+      "acceptable": [
+        "languageaction",
+        "narrative"
+      ]
+    },
+    {
+      "id": "memory-1",
+      "domain": "memory",
+      "status": "primary-match",
+      "selected": [
+        "faded photograph"
+      ],
+      "phrases": [
+        "grandmother",
+        "faded photograph",
+        "never heard",
+        "found",
+        "woman",
+        "coat",
+        "identified",
+        "aunt"
+      ],
+      "anchorHits": [
+        "faded photograph",
+        "never heard"
+      ],
+      "models": [
+        {
+          "id": "memory",
+          "search": "\"photographs\" AND \"intergenerational memory\""
+        }
+      ],
+      "primarySearch": "\"photographs\" AND \"intergenerational memory\"",
+      "primarySearchKind": "catalog",
+      "hasUnlisted": false,
+      "question": "How do old photographs help families preserve memories across generations?",
+      "acceptable": [
+        "memory",
+        "history",
+        "conversation"
+      ]
+    },
+    {
+      "id": "memory-2",
+      "domain": "memory",
+      "status": "primary-match",
+      "selected": [
+        "losing part"
+      ],
+      "phrases": [
+        "town demolished",
+        "losing part",
+        "theater",
+        "father",
+        "youth",
+        "never",
+        "film"
+      ],
+      "anchorHits": [],
+      "models": [
+        {
+          "id": "place",
+          "search": "\"place attachment\" AND \"cultural memory\""
+        },
+        {
+          "id": "history",
+          "search": "\"public history\" AND \"material culture\""
+        }
+      ],
+      "primarySearch": "\"place attachment\" AND \"cultural memory\"",
+      "primarySearchKind": "catalog",
+      "hasUnlisted": false,
+      "question": "Why does losing a building change the way people remember a place?",
+      "acceptable": [
+        "place",
+        "absence",
+        "history"
+      ]
+    },
+    {
+      "id": "memory-3",
+      "domain": "memory",
+      "status": "missed",
+      "selected": [],
+      "phrases": [
+        "handwritten grocery list",
+        "old cookbook",
+        "discovered",
+        "wonder",
+        "daily",
+        "used"
+      ],
+      "anchorHits": [
+        "handwritten grocery list",
+        "old cookbook"
+      ],
+      "models": [],
+      "primarySearch": null,
+      "primarySearchKind": "none",
+      "hasUnlisted": false,
+      "question": "What can ordinary household objects tell us about the past?",
+      "acceptable": [
+        "history"
+      ]
+    },
+    {
+      "id": "memory-4",
+      "domain": "memory",
+      "status": "missed",
+      "selected": [],
+      "phrases": [
+        "school closure",
+        "heard two accounts",
+        "same school",
+        "former student",
+        "teacher",
+        "disagreed",
+        "happened"
+      ],
+      "anchorHits": [
+        "two accounts",
+        "school closure",
+        "former student"
+      ],
+      "models": [],
+      "primarySearch": "family stories AND memory",
+      "primarySearchKind": "other",
+      "hasUnlisted": false,
+      "question": "Why can memories of a historical event differ depending on who tells it?",
+      "acceptable": [
+        "memory",
+        "narrative",
+        "history"
+      ]
+    },
+    {
+      "id": "memory-5",
+      "domain": "memory",
+      "status": "primary-match",
+      "selected": [
+        "moving away"
+      ],
+      "phrases": [
+        "began cooking dishes",
+        "hardly ate",
+        "moving away",
+        "stay connected",
+        "while",
+        "living",
+        "home"
+      ],
+      "anchorHits": [
+        "cooking dishes",
+        "stay connected"
+      ],
+      "models": [
+        {
+          "id": "food",
+          "search": "\"moving away\" AND \"foodways\""
+        },
+        {
+          "id": "place",
+          "search": "\"moving away\" AND \"place attachment\""
+        }
+      ],
+      "primarySearch": "\"moving away\" AND \"foodways\"",
+      "primarySearchKind": "catalog",
+      "hasUnlisted": false,
+      "question": "How do familiar meals help people maintain belonging after moving away?",
+      "acceptable": [
+        "food",
+        "place",
+        "memory"
+      ]
+    },
+    {
+      "id": "ethics-1",
+      "domain": "ethics",
+      "status": "unlisted",
+      "selected": [],
+      "phrases": [
+        "neighbor watered",
+        "refused payment",
+        "started wondering",
+        "plants",
+        "while",
+        "whether",
+        "owed",
+        "anything",
+        "return"
+      ],
+      "anchorHits": [
+        "refused payment"
+      ],
+      "models": [
+        {
+          "id": "socialnorms",
+          "search": "\"social norms\" AND \"socialization\""
+        }
+      ],
+      "primarySearch": "\"social norms\" AND \"socialization\"",
+      "primarySearchKind": "catalog",
+      "hasUnlisted": true,
+      "question": "What do we owe people who give help without expecting repayment?",
+      "acceptable": [
+        "giftreciprocity",
+        "ethicalresponse"
+      ]
+    },
+    {
+      "id": "ethics-2",
+      "domain": "ethics",
+      "status": "unlisted",
+      "selected": [
+        "private story"
+      ],
+      "phrases": [
+        "class assignment",
+        "private story",
+        "friend",
+        "told",
+        "later",
+        "wanted",
+        "sure",
+        "permission"
+      ],
+      "anchorHits": [
+        "private story",
+        "class assignment"
+      ],
+      "models": [
+        {
+          "id": "narrative",
+          "search": "\"narrative identity\" AND \"narrative inquiry\""
+        }
+      ],
+      "primarySearch": "\"narrative identity\" AND \"narrative inquiry\"",
+      "primarySearchKind": "catalog",
+      "hasUnlisted": true,
+      "question": "What responsibility do I have when sharing another person's private experience?",
+      "acceptable": [
+        "ethicalresponse",
+        "ethnography",
+        "presence"
+      ]
+    },
+    {
+      "id": "ethics-3",
+      "domain": "ethics",
+      "status": "primary-match",
+      "selected": [],
+      "phrases": [
+        "someone spread",
+        "speak privately instead",
+        "angry",
+        "rumor",
+        "wanted",
+        "embarrass",
+        "return",
+        "chose"
+      ],
+      "anchorHits": [
+        "speak privately"
+      ],
+      "models": [
+        {
+          "id": "ethicalresponse",
+          "search": "\"moral agency\" AND \"ethics of reciprocity\""
+        }
+      ],
+      "primarySearch": "\"moral agency\" AND \"ethics of reciprocity\"",
+      "primarySearchKind": "catalog",
+      "hasUnlisted": false,
+      "question": "What ethical choices are involved when responding to retaliation or harm?",
+      "acceptable": [
+        "ethicalresponse",
+        "languageaction",
+        "emotionresponse"
+      ]
+    },
+    {
+      "id": "ethics-4",
+      "domain": "ethics",
+      "status": "primary-match",
+      "selected": [
+        "garment workers spend making"
+      ],
+      "phrases": [
+        "family buys inexpensive clothes",
+        "garment workers spend making",
+        "learned",
+        "hours"
+      ],
+      "anchorHits": [
+        "inexpensive clothes",
+        "garment workers",
+        "hours"
+      ],
+      "models": [
+        {
+          "id": "workhuman",
+          "search": "\"labor conditions\" AND \"social inequality\""
+        }
+      ],
+      "primarySearch": "\"labor conditions\" AND \"social inequality\"",
+      "primarySearchKind": "catalog",
+      "hasUnlisted": false,
+      "question": "How do consumer choices relate to the working conditions of garment workers?",
+      "acceptable": [
+        "workhuman",
+        "labor",
+        "ethicalresponse"
+      ]
+    },
+    {
+      "id": "ethics-5",
+      "domain": "ethics",
+      "status": "missed",
+      "selected": [],
+      "phrases": [
+        "easiest path",
+        "repeated footsteps",
+        "usually",
+        "park",
+        "soil",
+        "noticed",
+        "damaging",
+        "plants"
+      ],
+      "anchorHits": [
+        "repeated footsteps"
+      ],
+      "models": [],
+      "primarySearch": null,
+      "primarySearchKind": "none",
+      "hasUnlisted": false,
+      "question": "How can care for living things change the choices I make in a shared place?",
+      "acceptable": [
+        "reciprocity",
+        "ecology",
+        "ethicalresponse"
+      ]
+    },
+    {
+      "id": "ambiguous-1",
+      "domain": "ambiguous",
+      "status": "appropriate-abstention",
+      "selected": [],
+      "phrases": [
+        "happened yesterday",
+        "cannot explain"
+      ],
+      "anchorHits": [],
+      "models": [],
+      "primarySearch": null,
+      "primarySearchKind": "none",
+      "hasUnlisted": false,
+      "question": "Why was it so important?",
+      "acceptable": []
+    },
+    {
+      "id": "ambiguous-2",
+      "domain": "ambiguous",
+      "status": "appropriate-abstention",
+      "selected": [],
+      "phrases": [
+        "trees",
+        "topics entirely",
+        "haven't decided",
+        "used",
+        "write",
+        "haven",
+        "want",
+        "investigate"
+      ],
+      "anchorHits": [],
+      "models": [],
+      "primarySearch": null,
+      "primarySearchKind": "none",
+      "hasUnlisted": false,
+      "question": "What should I research next?",
+      "acceptable": []
+    },
+    {
+      "id": "ambiguous-3",
+      "domain": "ambiguous",
+      "status": "appropriate-abstention",
+      "selected": [],
+      "phrases": [
+        "way home",
+        "remember seeing",
+        "stayed"
+      ],
+      "anchorHits": [],
+      "models": [],
+      "primarySearch": null,
+      "primarySearchKind": "none",
+      "hasUnlisted": false,
+      "question": "Why did that matter?",
+      "acceptable": []
+    },
+    {
+      "id": "ambiguous-4",
+      "domain": "ambiguous",
+      "status": "appropriate-abstention",
+      "selected": [],
+      "phrases": [
+        "different lately",
+        "details private",
+        "difficult",
+        "words",
+        "want",
+        "keep"
+      ],
+      "anchorHits": [],
+      "models": [],
+      "primarySearch": null,
+      "primarySearchKind": "none",
+      "hasUnlisted": false,
+      "question": "How can I understand this?",
+      "acceptable": []
+    },
+    {
+      "id": "ambiguous-5",
+      "domain": "ambiguous",
+      "status": "appropriate-abstention",
+      "selected": [],
+      "phrases": [
+        "strange day",
+        "share right",
+        "details"
+      ],
+      "anchorHits": [],
+      "models": [],
+      "primarySearch": null,
+      "primarySearchKind": "none",
+      "hasUnlisted": false,
+      "question": "What does it mean?",
+      "acceptable": []
+    }
+  ]
+}
