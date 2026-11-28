@@ -57,3 +57,27 @@ test('reload returns to the saved passage and keeps unfinished note separate',as
  await page.reload();
  await expect(page.getByLabel('What does it help you understand?',{exact:true})).toHaveValue('My interpretation.');
 });
+
+test('edited search language and unconfirmed keywords survive a reload',async({page})=>{
+ await page.goto(url);
+ await page.evaluate(([k,v])=>localStorage.setItem(k,JSON.stringify(v)),[KEY,{step:3,encounter:'I listened to my grandfather at a diner.',question:'How does listening shape family relationships?',words:['listening','family']}]);
+ await page.reload();
+ const search=page.getByLabel('Search words (you can edit these)',{exact:true});
+ await search.fill('listening AND intergenerational learning');await page.reload();
+ await expect(search).toHaveValue('listening AND intergenerational learning');
+ await page.getByRole('button',{name:'Use this search →',exact:true}).click();
+ await expect(page.getByRole('button',{name:'I copied it myself →',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'I copied it myself →',exact:true}).click();
+ await page.getByRole('button',{name:'Already searched? Continue',exact:true}).click();
+ await page.getByRole('button',{name:/I found new keywords/}).click();
+ const keywords=page.getByLabel('New keywords',{exact:true});await keywords.fill('oral history; relational ethics');
+ await page.reload();await expect(keywords).toHaveValue('oral history; relational ethics');
+ const saved=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),KEY);expect(saved.keywords).toEqual([]);expect(saved.search).toBe('listening AND intergenerational learning');
+});
+test('unfinished first source is the primary action on research review',async({page})=>{
+ await page.goto(url);
+ await page.evaluate(([k,v])=>localStorage.setItem(k,JSON.stringify(v)),[KEY,{step:9,journalStage:'details',title:'My unfinished source',sourceOrigin:'database',notes:[]}]);
+ await page.reload();
+ const resume=page.getByRole('button',{name:'Resume my unfinished source',exact:true});await expect(resume).toHaveClass('primary');await resume.click();
+ await expect(page.getByLabel('Source title',{exact:true})).toHaveValue('My unfinished source');
+});
