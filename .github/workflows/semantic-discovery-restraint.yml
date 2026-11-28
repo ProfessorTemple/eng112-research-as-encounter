@@ -1,0 +1,31 @@
+name: Semantic discovery restraint evaluation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/semantic-discovery-restraint.yml
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Retrieve frozen MiniLM baseline result
+        uses: actions/download-artifact@v4
+        with:
+          name: discovery-minilm
+          run-id: 46182150253
+          github-token: ${{ github.token }}
+          path: frozen-results
+      - name: Evaluate fixed restraint rules on saved rankings
+        run: node tests/evaluate-semantic-discovery-restraint.mjs frozen-results/discovery-semantic.json > restraint-development.json
+      - run: node -e 'console.log(JSON.stringify(require("./restraint-development.json").reports,null,2))'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: restraint-development
+          path: restraint-development.json
