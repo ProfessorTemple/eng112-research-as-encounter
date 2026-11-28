@@ -790,3 +790,48 @@ test('reflective observation offers an optional inquiry and academic language wi
  }));
  expect(domains).toEqual({aging:'gratitude',reciprocity:'reciprocity',identity:'relational identity',physical:false,unrelated:1});
 });
+
+test('metaphorical inquiry connects ordinary language to research without imposing a conclusion',async({page})=>{
+ const encounter='The same sea joins distant shores. My sensory reach is limited, and I have an individual identity within the vastness of the atmosphere. When I was younger, I was less deeply gracious.';
+ const words=['vastness of the atmosphere','individual identity','when i was younger','deeply gracious'];
+ const question='Why do I only notice what is right in front of me in the sea of my life?';
+ await seed(page,{...fixture,step:3,encounter,question,words,customWords:[words[0]],criticalLens:'',notes:[],inquiryRevised:true});
+ await expect(page.getByLabel('My research question',{exact:true})).toHaveValue(question);
+ await expect(page.getByLabel('Search words (you can edit these)',{exact:true})).toHaveValue('"embodied perception" AND "phenomenology"');
+ await expect(page.getByText(/may point toward the relationship between immediate awareness and a wider lived experience/).first()).toBeVisible();
+ const alternatives=page.getByText('Explore other search combinations',{exact:true});
+ await alternatives.click();
+ await expect(page.getByRole('button',{name:/"selective attention" AND "awareness"/})).toBeVisible();
+ const other=page.getByText('Explore other possible connections in my freewrite',{exact:true});
+ await expect(other.locator('..')).not.toHaveAttribute('open','');
+ await other.click();
+ await expect(page.getByRole('heading',{name:'Awareness, aging and gratitude',exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Individual identity and a larger whole',exact:true})).toBeVisible();
+ let saved=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),KEY);
+ expect(saved.question).toBe(question);expect(saved.encounter).toBe(encounter);expect(saved.words).toEqual(words);expect(saved.criticalLens).toBe('');
+ await page.getByRole('heading',{name:'Individual identity and a larger whole',exact:true}).locator('..').getByRole('button',{name:'Explore this question',exact:true}).click();
+ await click(page,'Find research directions →');
+ await expect(page.getByLabel('Search words (you can edit these)',{exact:true})).toHaveValue('"relational identity" AND "relational ontology"');
+ saved=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),KEY);
+ expect(saved.encounter).toBe(encounter);expect(saved.criticalLens).toBe('');
+ const distinctions=await page.evaluate(()=>({
+  literal:contextualDiscovery('Why can I only see what is in front of me when swimming in the ocean?',state.encounter,state.words),
+  unrelated:contextualDiscovery('How does flood insurance work?',state.encounter,state.words),
+  physical:translationDirections('What geological processes determine the vastness of the ocean basin?',state.encounter,state.words).some(x=>x.id==='perceptionlimits'),
+  other:translationDirections('Why do I only notice what is right in front of me when there is a wider world?')[0]?.term
+ }));
+ expect(distinctions).toEqual({literal:null,unrelated:null,physical:false,other:'embodied perception'});
+});
+test('unmatched inquiry offers actionable clarification while leaving search and writing under student control',async({page})=>{
+ const question='Why did this matter to me?';
+ await seed(page,{...fixture,step:3,question,words:['urban trees','shade'],keywords:[],notes:[],inquiryRevised:true,criticalLens:''});
+ await expect(page.getByRole('heading',{name:'Let’s narrow the inquiry',exact:true})).toBeVisible();
+ await expect(page.getByLabel('Search words (you can edit these)',{exact:true})).toHaveValue('');
+ await click(page,'Refine my question');
+ await expect(page.getByLabel('My research question',{exact:true})).toBeFocused();
+ await expect(page.getByLabel('My research question',{exact:true})).toHaveValue(question);
+ await page.getByLabel('Search words (you can edit these)',{exact:true}).fill('family conversations AND listening');
+ await expect(page.getByLabel('Search words (you can edit these)',{exact:true})).toHaveValue('family conversations AND listening');
+ const saved=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),KEY);
+ expect(saved.question).toBe(question);expect(saved.essayDraft).toBe(essay);expect(saved.criticalLens).toBe('');
+});
