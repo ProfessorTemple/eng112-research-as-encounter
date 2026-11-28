@@ -1,0 +1,56 @@
+name: Independent semantic transfer evaluation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/semantic-discovery-transfer.yml
+permissions:
+  contents: read
+  actions: read
+jobs:
+  transfer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: interdisciplinary-discovery-holdout-v1
+            blob: c6779b401ab3a49e097d13d21395770c3e1c16c2
+            name: reserved
+          - suite: interdisciplinary-discovery-challenge-v1
+            blob: 605dc4ce1553259c3a2fd109da549f9a816e5230
+            name: challenge
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify frozen application, policy and synthetic suite
+        env:
+          SUITE: ${{ matrix.suite }}
+          SUITE_BLOB: ${{ matrix.blob }}
+        run: |
+          test "$(git hash-object guided-journey-example.html)" = fec09042fd5d567409fc5308912b4d789b815e01
+          test "$(git hash-object tests/semantic-discovery-restraint.mjs)" = 4d5aef40c86a05922e6020115ef9daedaa4d414e
+          test "$(git hash-object tests/$SUITE.json)" = "$SUITE_BLOB"
+      - name: Install CPU-only runtime
+        env:
+          ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+        run: npm install --no-save --package-lock=false --onnxruntime-node-install-cuda=skip @huggingface/transformers@3.7.2
+      - name: Execute new MiniLM synthetic rankings and frozen policy
+        env:
+          DISCOVERY_SUITE: ${{ matrix.suite }}
+          EMBEDDING_MODEL: Xenova/all-MiniLM-L6-v2
+        run: |
+          node tests/interdisciplinary-discovery-experiment.mjs > transfer-rankings.json
+          node tests/evaluate-semantic-discovery-restraint.mjs transfer-rankings.json > transfer-policy.json
+      - name: Report complete counts and case-level decisions
+        run: |
+          node -e 'const r=require("./transfer-policy.json"); console.log(JSON.stringify({suite:r.suite,policy:r.policy,reports:r.reports,checks:r.checks,rows:r.rows.map(x=>({id:x.id,expected:x.expected,local:x.original,localStatus:x.originalStatus,hybrid:x.restrained,evidence:x.evidence}))},null,2))'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: semantic-transfer-${{ matrix.name }}
+          path: |
+            transfer-rankings.json
+            transfer-policy.json
