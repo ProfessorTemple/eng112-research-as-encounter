@@ -26,10 +26,40 @@ h1:focus,h2:focus,.notice:focus{outline:2px solid #80551e;outline-offset:4px}
 const KEY='eng112-guided-journey-example-v1', SAMPLE="I remember getting caught in a traffic jam on the way to a holiday visit to my parents. I am always late, and it looked like I'd be late again. I didn't want to call and let them know to go ahead with the holiday dinner without me. I was waiting for a holiday miracle to happen.";
 const REFERENCE_VIEW=new URLSearchParams(location.search).get('view')==='journal';
 const blank=()=>({step:0,encounter:'',words:[],customWords:[],question:'',search:'',history:[],library:'copy',outcome:'',keywords:[],title:'',author:'',passage:'',location:'',reflection:'',pdfName:'',year:'',publication:'',doi:'',pdfKeywords:[],journalStage:'details',notes:[],activeNoteId:'',nextNoteId:1,nextSearch:'',notesReturn:6,articleReturnId:'',pdfImportStatus:'',pdfId:'',connectionLeft:'',connectionRight:'',connectionKind:'',connectionReflection:'',connectionComplete:false,connections:[],storyOne:'',storyTwo:'',storyThree:'',workingThesis:'',thesisSaved:false,thesisStep:0,evidencePlan:'',assumptionPlan:'',alternativePlan:'',inquiryReviewed:false,initialThesis:'',strengthenedThesis:'',evidenceReadiness:'',writingEvidenceNote:'',researchReturn:0,essayTitle:'',essayDraft:'',reconsideredThesis:'',thesisReflection:'',writingComplete:false,strands:[],sourceOrigin:'',braidSections:[],braidActive:'',draftBraidId:'',revisionStarted:false,revisionOriginal:'',revisionPasses:{},revisionChecks:{},revisionFinished:false,revisionThesisReturn:false,paperName:'',paperCourse:'',paperDate:'',paperAbstract:'',paperKeywords:'',paperReferences:'',paperDisclosure:'',figures:[],essayReview:{},courseSection:'',firstEncounter:'',firstEncounterRecovered:false,criticalLens:'',lensNeedsReview:false,inquiryRevised:false,reciprocityReflection:'',agencyDecisions:[],quietRevision:false,independentRevision:false,noteEditReturn:0,bibInitialized:false,bibReturn:9,bibPhase:0,bibActive:'',bibEntries:[],bibCarry:[],bibLens:'',bibThesis:'',bibOverview:'',bibKeywords:'',bibState:'',bibQuestion:'',bibDate:'',bibDisclosure:''});
-let state=blank(),storageOK=true;try{const saved=localStorage.getItem(KEY);if(saved)state={...blank(),...JSON.parse(saved)};}catch(e){storageOK=false;}
+let state=blank(),storageOK=true,lastSavedRaw=null,storageBlock='',recoveryRaw=null;
+function parseStoredNotebook(raw){
+ if(raw===null)return blank();
+ const parsed=JSON.parse(raw);
+ if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw Error('Invalid stored notebook.');
+ // Older on-device state has no format marker; imported backups still require it.
+ return validateNotebook(Object.prototype.hasOwnProperty.call(parsed,'prototype')?parsed:{...parsed,prototype:'guided-journey-v1'});
+}
+try{lastSavedRaw=localStorage.getItem(KEY);recoveryRaw=lastSavedRaw;state=parseStoredNotebook(lastSavedRaw);recoveryRaw=null;}
+catch(e){storageOK=false;storageBlock=lastSavedRaw!==null?'invalid':'unavailable';}
 const app=document.getElementById('app');
 const el=(tag,txt='',cls='')=>{const n=document.createElement(tag);n.textContent=txt;if(cls)n.className=cls;return n;};
-function save(){if(REFERENCE_VIEW)return;try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true;}catch(e){storageOK=false;}const n=document.getElementById('save-state');const message=storageOK?'Saved on this device':'Backup recommended';if(n&&n.textContent!==message)n.textContent=message;}
+function storageMessage(){
+ if(storageBlock==='conflict')return 'Saving paused: another tab changed the notebook. Download your current work before reloading.';
+ if(storageBlock==='invalid')return 'Saved notebook could not be read safely. Original data has not been replaced.';
+ if(storageBlock==='unavailable')return 'Browser storage unavailable. Download your current work before leaving.';
+ return storageOK?'Saved on this device':'Backup recommended: changes could not be saved.';
+}
+function refreshSaveStatus(){
+ const n=document.getElementById('save-state'),panel=document.getElementById('storage-recovery');
+ if(n&&n.textContent!==storageMessage())n.textContent=storageMessage();
+ if(panel)panel.hidden=storageOK;
+}
+function storageCurrent(){
+ if(storageBlock)return false;
+ try{if(localStorage.getItem(KEY)!==lastSavedRaw){storageBlock='conflict';storageOK=false;refreshSaveStatus();return false;}return true;}
+ catch(e){storageOK=false;refreshSaveStatus();return false;}
+}
+function guardedPersist(next){
+ if(REFERENCE_VIEW||!storageCurrent())return false;
+ try{const raw=JSON.stringify(next);if(raw!==lastSavedRaw)localStorage.setItem(KEY,raw);lastSavedRaw=raw;storageOK=true;refreshSaveStatus();return true;}
+ catch(e){storageOK=false;refreshSaveStatus();return false;}
+}
+function save(){if(!REFERENCE_VIEW)guardedPersist(state);}
 
 const BACKUP_MAX=200*1024*1024,BACKUP_TEXT_MAX=10*1024*1024;
 function notebookSnapshot(st){return JSON.parse(JSON.stringify({...st,prototype:'guided-journey-v1'}));}
@@ -119,14 +149,15 @@ async function restoreNotebook(file,status){
  if(!file||file.size>BACKUP_MAX)throw Error('Choose a notebook backup up to 200 MB.');
  const b=new Uint8Array(await file.arrayBuffer()),isZIP=b[0]===80&&b[1]===75;let st,records=[];
  if(isZIP){({st,records}=readBackupPackage(b));}else{if(b.length>BACKUP_TEXT_MAX)throw Error('Text backup is too large.');st=validateNotebook(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(b)));}
- const current=JSON.stringify(state),savedAtStart=localStorage.getItem(KEY);
+ if(!storageCurrent())throw Error('Saving is paused. Download your current work and resolve the storage warning before restoring.');
+ const current=JSON.stringify(state),savedAtStart=lastSavedRaw;
  const note=isZIP?'This complete backup contains '+records.length+' attachment(s).':'This text-only backup does not contain PDF or image files. Existing links may work on the original device only.';
  if(!confirm(note+' Restore this notebook and replace the current notebook text? Cancel and back up your current work first if needed.')){status.textContent='Restore canceled. Current notebook unchanged.';return;}
  const staged=remapBackup(st,records,r=>(r.kind==='pdf'?'pdf-':'visual-')+(globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2))),written=[];
  try{
   for(const r of staged.records){status.textContent='Restoring attachment '+(written.length+1)+' of '+staged.records.length+'…';await pdfTransaction('readwrite',store=>store.put({id:r.id,name:r.name,bytes:r.bytes.slice().buffer,mime:backupMime(r.kind)}));written.push(r.id);}
   if(JSON.stringify(state)!==current||localStorage.getItem(KEY)!==savedAtStart)throw Error('Your notebook changed while restoring. Try again.');
-  localStorage.setItem(KEY,JSON.stringify(staged.next));
+  if(!guardedPersist(staged.next))throw Error('Restore could not be saved safely. Current notebook unchanged.');
  }catch(e){for(const id of written)await pdfTransaction('readwrite',store=>store.delete(id)).catch(()=>{});throw e;}
  pdfRequest++;state=staged.next;storageOK=true;render(true);notice(isZIP?'Notebook and attachments restored.':'Notebook text restored. Reattach original files if needed.');
 }
@@ -144,7 +175,15 @@ let controlSequence=0;
 function uniqueControlId(prefix){return prefix+'-'+(++controlSequence);}
 function pageFocus(title){if(!title)return;title.tabIndex=-1;title.focus({preventScroll:true});window.scrollTo({top:0,behavior:'auto'});}
 function addNotice(root){const message=el('p','','notice');message.id='notice';message.setAttribute('role','status');message.setAttribute('aria-atomic','true');message.tabIndex=-1;root.append(message);return message;}
-function addSaveStatus(root){const n=el('p',storageOK?'Saved on this device':'Backup recommended','hint');n.id='save-state';n.setAttribute('role','status');root.append(n);}
+function addSaveStatus(root){
+ const n=el('p',storageMessage(),'hint');n.id='save-state';n.setAttribute('role','status');root.append(n);
+ if(REFERENCE_VIEW)return;
+ const panel=el('div','','callout');panel.id='storage-recovery';panel.hidden=storageOK;
+ panel.append(el('p','Keep both versions safe. Download your current work before reloading; a text backup does not include attachments.','hint'),btn('Download my current text backup',backup,'secondary'));
+ panel.append(btn('Download my complete backup',async()=>{if(backupBusy)return;backupBusy=true;try{await fullBackup(n);}catch(e){n.textContent=e.message||'Complete backup failed. Keep a text backup and original attachments.';}finally{backupBusy=false;}},'secondary'));
+ panel.append(btn('Reload saved notebook',()=>{if(confirm('Reload discards unsaved changes in this tab. Have you downloaded any work you want to keep?'))location.reload();},'secondary'));
+ root.append(panel);
+}
 
 function btn(label,fn,cls='primary'){const b=el('button',label,cls);b.type='button';b.addEventListener('click',fn);return b;}
 function go(step){if(REFERENCE_VIEW)return;state.step=step;if(step>=12&&step<=33)state.thesisStep=step;save();render(true);}
@@ -652,7 +691,7 @@ function renderJournalReference(){
  app.append(el('p','This tab is for reading only. Edit notes or attach missing PDFs in the original notebook.','hint'));
 }
 function refreshReference(){
- try{const raw=localStorage.getItem(KEY);const next=raw?{...blank(),...JSON.parse(raw)}:blank();
+ try{const raw=localStorage.getItem(KEY);const next=parseStoredNotebook(raw);
   const changed=JSON.stringify([next.notes,next.question,next.encounter,next.strands])!==JSON.stringify([state.notes,state.question,state.encounter,state.strands])||!storageOK;
   state=next;storageOK=true;if(changed)renderJournalReference();
  }catch(e){storageOK=false;renderJournalReference();}
@@ -2772,7 +2811,7 @@ function journeyPosition(step,journalStage='details'){
  if(step>=30&&step<=33)return {name:'Prepare my document',current:step-29,count:4};
  return {name:'My notebook'};
 }
-function render(focus=false){app.replaceChildren();controlSequence=0;const step=state.step;
+function render(focus=false){app.replaceChildren();controlSequence=0;if(storageBlock==='invalid'){const title=el('h1','Recover my notebook');title.tabIndex=-1;app.append(title,el('p','The saved notebook contains data this version cannot safely read. Your original stored data remains in place. Download it before trying recovery; do not clear browser storage.'));const status=el('p',storageMessage(),'hint');status.setAttribute('role','status');app.append(status,btn('Download original saved data',()=>{if(recoveryRaw!==null)deliverBackup(new Blob([recoveryRaw],{type:'text/plain'}),'living-field-notebook-recovery.txt');}),btn('Check saved notebook again',()=>location.reload(),'secondary'),el('p','Keep the recovery file private. If you have a valid earlier backup, use a separate browser profile to restore it while keeping this original.','hint'));if(focus)pageFocus(title);return;}const step=state.step;
  if(step===34){const title=el('h1','My annotated bibliography');title.tabIndex=-1;title.prepend(activityIcon('bibliography'));app.append(title);addSaveStatus(app);bibEditor(app);journeyGraphic(app);addNotice(app);backupControls(app);if(focus)pageFocus(title);save();return;}
  if(step===0){app.append(el('p','MY LIVING FIELD NOTEBOOK','hint'),el('h1','Start here'),el('p','Enter your course section, then begin with something you experienced. Follow one small step at a time.'));const apply=courseEntry(app,true);app.append(btn(state.encounter?'Continue my experience →':'Start with my own experience',()=>{if(!apply())return;go(1);}),btn('Try the holiday miracle example →',()=>{if(state.encounter&&state.encounter!==SAMPLE){alert('Keep your own saved encounter. Use a separate browser profile to try the example.');return;}if(!state.encounter)state.encounter=SAMPLE;go(1);},'secondary'));addSaveStatus(app);addNotice(app);backupControls(app);if(focus)pageFocus(app.querySelector('h1'));save();return;}
  const position=journeyPosition(step,state.journalStage),top=el('div','','topline');
@@ -3141,5 +3180,5 @@ function render(focus=false){app.replaceChildren();controlSequence=0;const step=
  },'quiet'));
  if(step!==8&&state.notes?.length)nav.append(btn('My saved notes ('+state.notes.length+')',()=>{state.notesReturn=step;go(8);},'quiet'));if(writingResume(state)&&step<12)nav.append(btn('Return to my writing journey',returnToWriting,'quiet'));app.append(nav);journeyGraphic(app);backupControls(app);if(focus)pageFocus(title);save();
 }
-if(REFERENCE_VIEW){renderJournalReference();window.addEventListener('storage',e=>{if(e.key===KEY||e.key===null)refreshReference();});window.addEventListener('focus',refreshReference);}else render();
+if(REFERENCE_VIEW){renderJournalReference();window.addEventListener('storage',e=>{if(e.key===KEY||e.key===null)refreshReference();});window.addEventListener('focus',refreshReference);}else{render();window.addEventListener('storage',e=>{if(e.key===KEY||e.key===null)storageCurrent();});window.addEventListener('beforeunload',e=>{if(!storageOK&&storageBlock!=='invalid'){e.preventDefault();e.returnValue='';}});}
 </script></body></html>
