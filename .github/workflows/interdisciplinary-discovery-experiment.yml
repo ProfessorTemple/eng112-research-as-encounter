@@ -37,7 +37,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-save --package-lock=false @huggingface/transformers@3.7.2
+      - name: Install CPU-only semantic model runtime
+        env:
+          ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+        run: npm install --no-save --package-lock=false --onnxruntime-node-install-cuda=skip @huggingface/transformers@3.7.2
       - name: Compare semantic retrieval approaches using synthetic cases only
         env:
           EMBEDDING_MODEL: ${{ matrix.model }}
