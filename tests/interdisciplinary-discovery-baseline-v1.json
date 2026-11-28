@@ -1,0 +1,791 @@
+{
+  "version": "1.0",
+  "purpose": "Synthetic baseline of discovery transfer and abstention; labels are provisional instructor-style judgments, not exhaustive or blinded. Freeze before running. Do not tune on these examples and call a rerun independent.",
+  "criteria": {
+    "acceptable": "Concept IDs judged plausible in advance; a nonlisted concept requires human review, not automatic declaration of harm.",
+    "anchors": "Examples of grounded phrase content; extraction hit uses content overlap, not proof of meaningfulness.",
+    "abstain": "No automatic academic lens for vague cases or literal stage-magic case without a catalog match; student may still research using own language."
+  },
+  "cases": [
+    {
+      "id": "philosophy-1",
+      "domain": "philosophy",
+      "encounter": "The person I was at sixteen feels almost like a stranger. I still have the same name, but my friendships and responsibilities have altered how I think of myself.",
+      "question": "What makes me the same person when everything about my life changes?",
+      "acceptable": [
+        "relationalidentity",
+        "narrative"
+      ],
+      "anchors": [
+        "same name",
+        "friendships and responsibilities",
+        "same person"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "philosophy-2",
+      "domain": "philosophy",
+      "encounter": "At the aquarium I watched a jellyfish drift. I could never tell whether I was seeing the creature itself or only what my eyes allowed me to see.",
+      "question": "How much of the world do our senses let us know?",
+      "acceptable": [
+        "perceptionlimits",
+        "embodied"
+      ],
+      "anchors": [
+        "jellyfish drift",
+        "eyes allowed",
+        "creature itself"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "philosophy-3",
+      "domain": "philosophy",
+      "encounter": "I spent an afternoon with a neighbor who has very different beliefs. We shared a meal and neither of us tried to convert the other.",
+      "question": "Can I respect a worldview without agreeing with it?",
+      "acceptable": [
+        "presence",
+        "ontology"
+      ],
+      "anchors": [
+        "different beliefs",
+        "shared a meal",
+        "convert"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "philosophy-4",
+      "domain": "philosophy",
+      "encounter": "When I found a wallet I wanted to keep the cash, but then thought about the person looking for it. Nobody was watching.",
+      "question": "What makes doing the right thing matter when no one will ever know?",
+      "acceptable": [
+        "ethicalresponse"
+      ],
+      "anchors": [
+        "keep the cash",
+        "nobody was watching",
+        "person looking"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "philosophy-5",
+      "domain": "philosophy",
+      "encounter": "On the bus I kept looking at my phone and missed the sunlight crossing the buildings. Later I wondered how much of my life passes unnoticed.",
+      "question": "Why does staring at a screen change what I notice about my surroundings?",
+      "acceptable": [
+        "attention",
+        "immediateattention",
+        "perceptionlimits"
+      ],
+      "anchors": [
+        "missed the sunlight",
+        "screen",
+        "passes unnoticed"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "religion-1",
+      "domain": "religion",
+      "encounter": "My aunt lights a candle before every meal. She says it reminds her that ordinary food is a blessing. I never thought about that until I ate with her.",
+      "question": "Why does a small daily ritual make a meal feel sacred?",
+      "acceptable": [
+        "livedreligion",
+        "sacredexperience",
+        "food"
+      ],
+      "anchors": [
+        "lights a candle",
+        "ordinary food",
+        "daily ritual"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "religion-2",
+      "domain": "religion",
+      "encounter": "After a difficult week I heard a choir rehearsing in an empty chapel. I felt something I could not name, even though I am not sure what I believe.",
+      "question": "Why did the singing make me feel close to something holy?",
+      "acceptable": [
+        "sacredexperience",
+        "livedreligion",
+        "aestheticmeaning"
+      ],
+      "anchors": [
+        "choir rehearsing",
+        "empty chapel",
+        "not sure"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "religion-3",
+      "domain": "religion",
+      "encounter": "My cousin described seeing a sign from her deceased father in a bird outside her window. I listened without knowing what to make of it.",
+      "question": "How do people give spiritual meaning to signs after a loved one dies?",
+      "acceptable": [
+        "loss",
+        "spiritual",
+        "sacredexperience"
+      ],
+      "anchors": [
+        "deceased father",
+        "bird outside",
+        "sign"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "religion-4",
+      "domain": "religion",
+      "encounter": "A neighbor invited me to a ceremony I did not understand. I noticed that I had been using my own assumptions to describe what the participants were doing.",
+      "question": "How can I learn about someone else's religious practice without treating my own beliefs as the standard?",
+      "acceptable": [
+        "ethnography",
+        "livedreligion",
+        "ontology"
+      ],
+      "anchors": [
+        "own assumptions",
+        "religious practice",
+        "participants"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "religion-5",
+      "domain": "religion",
+      "encounter": "I watched a stage performer make a coin vanish and wanted to learn how the illusion worked. The performer called it magic, but I meant the technique.",
+      "question": "How does a magician conceal a coin during a stage illusion?",
+      "acceptable": [],
+      "anchors": [
+        "coin vanish",
+        "stage performer",
+        "illusion worked"
+      ],
+      "expectation": "abstain"
+    },
+    {
+      "id": "psychology-1",
+      "domain": "psychology",
+      "encounter": "A classmate snapped at me and I felt myself getting angry. I waited before responding and later realized I had misunderstood their tone.",
+      "question": "How can I choose how to react when someone's words upset me?",
+      "acceptable": [
+        "emotionresponse",
+        "languageaction",
+        "ethicalresponse"
+      ],
+      "anchors": [
+        "getting angry",
+        "misunderstood their tone",
+        "waited before responding"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "psychology-2",
+      "domain": "psychology",
+      "encounter": "At a crowded basketball game the whistles and shouting made it hard to follow the people sitting beside me. Outside I could think clearly again.",
+      "question": "Why can I not concentrate when everyone is shouting around me?",
+      "acceptable": [
+        "sensory"
+      ],
+      "anchors": [
+        "whistles and shouting",
+        "think clearly",
+        "crowded basketball game"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "psychology-3",
+      "domain": "psychology",
+      "encounter": "I kept putting off an assignment even though finishing it would make me feel better. Every time I opened it I found something else to do.",
+      "question": "Why do I avoid tasks that I actually want to finish?",
+      "acceptable": [
+        "emotionresponse"
+      ],
+      "anchors": [
+        "putting off",
+        "opened it",
+        "something else"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "psychology-4",
+      "domain": "psychology",
+      "encounter": "Before my first speech my heart raced. Afterward I learned the other speakers had been just as nervous as I was.",
+      "question": "Why do I feel less afraid when I learn other people are nervous too?",
+      "acceptable": [
+        "socialnorms",
+        "emotionresponse",
+        "presence"
+      ],
+      "anchors": [
+        "heart raced",
+        "other speakers",
+        "just as nervous"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "psychology-5",
+      "domain": "psychology",
+      "encounter": "I used to love drawing until every picture became something to post and count likes on. Now I miss making things privately.",
+      "question": "How does being judged online change my enjoyment of creating art?",
+      "acceptable": [
+        "attention",
+        "aestheticmeaning",
+        "socialnorms"
+      ],
+      "anchors": [
+        "count likes",
+        "making things privately",
+        "drawing"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "anthropology-1",
+      "domain": "anthropology",
+      "encounter": "At a friend's wedding I stood when everyone else stood and sat when they sat. Nobody explained the rules but people seemed to know them.",
+      "question": "How do newcomers learn customs that are never explained aloud?",
+      "acceptable": [
+        "sharedpractice",
+        "ethnography",
+        "socialnorms"
+      ],
+      "anchors": [
+        "stood when everyone",
+        "never explained",
+        "customs"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "anthropology-2",
+      "domain": "anthropology",
+      "encounter": "My uncle showed me how he repairs fishing nets. He moved his fingers in a rhythm that was difficult to describe in words.",
+      "question": "How does knowledge pass through doing things together instead of through instructions?",
+      "acceptable": [
+        "conversation",
+        "sharedpractice",
+        "ethnography"
+      ],
+      "anchors": [
+        "repairs fishing nets",
+        "moved his fingers",
+        "difficult to describe"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "anthropology-3",
+      "domain": "anthropology",
+      "encounter": "At a potluck my neighbor corrected how I pronounced the name of a dish. Later she explained where the recipe came from.",
+      "question": "How do food names and cooking practices carry cultural history?",
+      "acceptable": [
+        "food",
+        "history",
+        "memory"
+      ],
+      "anchors": [
+        "name of a dish",
+        "recipe came from",
+        "pronounced"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "anthropology-4",
+      "domain": "anthropology",
+      "encounter": "A visitor photographed a family celebration without asking. I noticed the hosts looked uncomfortable but did not say anything.",
+      "question": "How should researchers handle permission when recording somebody else's traditions?",
+      "acceptable": [
+        "ethnography",
+        "ethicalresponse"
+      ],
+      "anchors": [
+        "without asking",
+        "family celebration",
+        "hosts looked uncomfortable"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "anthropology-5",
+      "domain": "anthropology",
+      "encounter": "I was surprised to discover that two relatives from the same town tell very different stories about a local festival.",
+      "question": "Why do people within one community remember a tradition differently?",
+      "acceptable": [
+        "memory",
+        "ethnography",
+        "narrative"
+      ],
+      "anchors": [
+        "different stories",
+        "local festival",
+        "same town"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "ecology-1",
+      "domain": "ecology",
+      "encounter": "I watched ants carry crumbs along a crack in the pavement. When I wiped the trail away they wandered before finding a route again.",
+      "question": "How do ants find their way when a trail disappears?",
+      "acceptable": [
+        "signals"
+      ],
+      "anchors": [
+        "carry crumbs",
+        "wiped the trail",
+        "finding a route"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "ecology-2",
+      "domain": "ecology",
+      "encounter": "The marsh behind my house floods at high tide. I noticed the grass bends underwater but stands up again afterward.",
+      "question": "How do marsh plants survive being submerged repeatedly?",
+      "acceptable": [
+        "ecology"
+      ],
+      "anchors": [
+        "high tide",
+        "grass bends",
+        "stands up again"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "ecology-3",
+      "domain": "ecology",
+      "encounter": "My dog waits near the door just before my roommate comes home, even when I have not said anything.",
+      "question": "How can my dog anticipate someone's arrival before I notice it?",
+      "acceptable": [
+        "signals"
+      ],
+      "anchors": [
+        "waits near the door",
+        "roommate comes home",
+        "before my roommate"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "ecology-4",
+      "domain": "ecology",
+      "encounter": "During a heat wave I noticed the shaded sidewalk felt cooler than the parking lot. People chose to walk beneath the trees.",
+      "question": "How does shade from street trees affect neighborhood temperatures?",
+      "acceptable": [
+        "urban",
+        "ecology"
+      ],
+      "anchors": [
+        "shaded sidewalk",
+        "parking lot",
+        "beneath the trees"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "ecology-5",
+      "domain": "ecology",
+      "encounter": "I moved a stone and found a small beetle underneath. I put the stone back because I wondered whether I had disturbed its shelter.",
+      "question": "What responsibility do I have toward creatures whose homes I accidentally disturb?",
+      "acceptable": [
+        "reciprocity",
+        "ethicalresponse"
+      ],
+      "anchors": [
+        "small beetle",
+        "stone back",
+        "disturbed its shelter"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "sociology-1",
+      "domain": "sociology",
+      "encounter": "At a bus stop everyone leaves an empty seat between strangers until the bus fills up. I noticed the pattern only when I broke it.",
+      "question": "Why do strangers keep space between one another in public?",
+      "acceptable": [
+        "socialnorms",
+        "public"
+      ],
+      "anchors": [
+        "empty seat",
+        "between strangers",
+        "bus fills up"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "sociology-2",
+      "domain": "sociology",
+      "encounter": "A worker at a restaurant told me she cannot afford to live near the place where she works. She spends two hours commuting.",
+      "question": "How does the cost of housing affect people working low-wage jobs?",
+      "acceptable": [
+        "workhuman",
+        "labor"
+      ],
+      "anchors": [
+        "cannot afford",
+        "two hours commuting",
+        "cost of housing"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "sociology-3",
+      "domain": "sociology",
+      "encounter": "A group of parents created a ride-sharing arrangement after the school bus route was cut. Families without cars depended on it.",
+      "question": "How do communities organize support when public services are removed?",
+      "acceptable": [
+        "socialnorms",
+        "ethnography",
+        "public"
+      ],
+      "anchors": [
+        "school bus route",
+        "families without cars",
+        "ride-sharing"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "sociology-4",
+      "domain": "sociology",
+      "encounter": "In my neighborhood the older adults gather at a corner store every morning. New residents rarely stop there.",
+      "question": "What makes a corner store feel like a gathering place for some people but not others?",
+      "acceptable": [
+        "public",
+        "place",
+        "socialnorms"
+      ],
+      "anchors": [
+        "corner store",
+        "new residents",
+        "every morning"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "sociology-5",
+      "domain": "sociology",
+      "encounter": "I noticed the boys in my class laugh when someone admits feeling scared, while girls can talk about fear without the same reaction.",
+      "question": "How do gender expectations influence which feelings classmates express?",
+      "acceptable": [
+        "socialnorms",
+        "emotionresponse"
+      ],
+      "anchors": [
+        "admits feeling scared",
+        "gender expectations",
+        "same reaction"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "language-1",
+      "domain": "language",
+      "encounter": "A teacher called me careless in front of the class. I kept hearing that word in my head for days, even when I did something well.",
+      "question": "How can a word someone uses change the way I see myself?",
+      "acceptable": [
+        "languageaction",
+        "relationalidentity",
+        "narrative"
+      ],
+      "anchors": [
+        "called me careless",
+        "hearing that word",
+        "in front of the class"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "language-2",
+      "domain": "language",
+      "encounter": "My grandfather tells the same fishing tale differently each time. I noticed the details change depending on who is listening.",
+      "question": "How does an audience affect the way a story is told?",
+      "acceptable": [
+        "narrative",
+        "conversation"
+      ],
+      "anchors": [
+        "same fishing tale",
+        "details change",
+        "who is listening"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "language-3",
+      "domain": "language",
+      "encounter": "A poem compared grief to a house with no doors. I felt the image captured something I could not explain directly.",
+      "question": "Why can a metaphor express grief better than a plain explanation?",
+      "acceptable": [
+        "narrative",
+        "loss",
+        "aestheticmeaning"
+      ],
+      "anchors": [
+        "house with no doors",
+        "plain explanation",
+        "compared grief"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "language-4",
+      "domain": "language",
+      "encounter": "In a family group chat I read a joke as an insult because I could not hear the speaker's voice. They meant it affectionately.",
+      "question": "How does missing tone in text messages affect our interpretation of words?",
+      "acceptable": [
+        "languageaction",
+        "attention",
+        "uncertainmeaning"
+      ],
+      "anchors": [
+        "read a joke",
+        "speaker's voice",
+        "meant it affectionately"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "language-5",
+      "domain": "language",
+      "encounter": "At a meeting a speaker kept calling a proposed tax a 'gift.' I noticed that the word seemed to change how listeners evaluated the proposal.",
+      "question": "How does the choice of words persuade an audience to support a policy?",
+      "acceptable": [
+        "languageaction",
+        "narrative"
+      ],
+      "anchors": [
+        "proposed tax",
+        "choice of words",
+        "support a policy"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "memory-1",
+      "domain": "memory",
+      "encounter": "I found a faded photograph of a woman in a coat. My grandmother identified her as an aunt I had never heard about.",
+      "question": "How do old photographs help families preserve memories across generations?",
+      "acceptable": [
+        "memory",
+        "history",
+        "conversation"
+      ],
+      "anchors": [
+        "faded photograph",
+        "woman in a coat",
+        "never heard"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "memory-2",
+      "domain": "memory",
+      "encounter": "When the town demolished a theater, my father said it felt like losing part of his youth. I never saw a film there.",
+      "question": "Why does losing a building change the way people remember a place?",
+      "acceptable": [
+        "place",
+        "absence",
+        "history"
+      ],
+      "anchors": [
+        "demolished a theater",
+        "part of his youth",
+        "never saw"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "memory-3",
+      "domain": "memory",
+      "encounter": "I discovered a handwritten grocery list in an old cookbook. It made me wonder what daily life was like for the people who used it.",
+      "question": "What can ordinary household objects tell us about the past?",
+      "acceptable": [
+        "history"
+      ],
+      "anchors": [
+        "handwritten grocery list",
+        "old cookbook",
+        "daily life"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "memory-4",
+      "domain": "memory",
+      "encounter": "I heard two accounts of the same school closure, one from a former student and one from a teacher. They disagreed about why it happened.",
+      "question": "Why can memories of a historical event differ depending on who tells it?",
+      "acceptable": [
+        "memory",
+        "narrative",
+        "history"
+      ],
+      "anchors": [
+        "two accounts",
+        "school closure",
+        "former student"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "memory-5",
+      "domain": "memory",
+      "encounter": "After moving away I began cooking dishes that I hardly ate while living at home. It felt like a way to stay connected.",
+      "question": "How do familiar meals help people maintain belonging after moving away?",
+      "acceptable": [
+        "food",
+        "place",
+        "memory"
+      ],
+      "anchors": [
+        "cooking dishes",
+        "living at home",
+        "stay connected"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "ethics-1",
+      "domain": "ethics",
+      "encounter": "My neighbor watered my plants while I was away, but refused payment. I started wondering whether I owed her anything in return.",
+      "question": "What do we owe people who give help without expecting repayment?",
+      "acceptable": [
+        "giftreciprocity",
+        "ethicalresponse"
+      ],
+      "anchors": [
+        "watered my plants",
+        "refused payment",
+        "anything in return"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "ethics-2",
+      "domain": "ethics",
+      "encounter": "A friend told me a private story and later I wanted to use it in a class assignment. I was not sure I had permission.",
+      "question": "What responsibility do I have when sharing another person's private experience?",
+      "acceptable": [
+        "ethicalresponse",
+        "ethnography",
+        "presence"
+      ],
+      "anchors": [
+        "private story",
+        "class assignment",
+        "had permission"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "ethics-3",
+      "domain": "ethics",
+      "encounter": "I was angry when someone spread a rumor about me. I wanted to embarrass them in return but chose to speak privately instead.",
+      "question": "What ethical choices are involved when responding to retaliation or harm?",
+      "acceptable": [
+        "ethicalresponse",
+        "languageaction",
+        "emotionresponse"
+      ],
+      "anchors": [
+        "spread a rumor",
+        "embarrass them",
+        "speak privately"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "ethics-4",
+      "domain": "ethics",
+      "encounter": "My family buys inexpensive clothes, but I learned about the hours some garment workers spend making them.",
+      "question": "How do consumer choices relate to the working conditions of garment workers?",
+      "acceptable": [
+        "workhuman",
+        "labor",
+        "ethicalresponse"
+      ],
+      "anchors": [
+        "inexpensive clothes",
+        "garment workers",
+        "hours"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "ethics-5",
+      "domain": "ethics",
+      "encounter": "I usually take the easiest path through the park even when the soil is wet. I noticed that repeated footsteps were damaging the plants.",
+      "question": "How can care for living things change the choices I make in a shared place?",
+      "acceptable": [
+        "reciprocity",
+        "ecology",
+        "ethicalresponse"
+      ],
+      "anchors": [
+        "soil is wet",
+        "repeated footsteps",
+        "damaging the plants"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "ambiguous-1",
+      "domain": "ambiguous",
+      "encounter": "Something happened yesterday and it was really meaningful. I cannot explain it yet.",
+      "question": "Why was it so important?",
+      "acceptable": [],
+      "anchors": [],
+      "expectation": "abstain"
+    },
+    {
+      "id": "ambiguous-2",
+      "domain": "ambiguous",
+      "encounter": "I used to write about trees, but now I have changed topics entirely. I haven't decided what I want to investigate.",
+      "question": "What should I research next?",
+      "acceptable": [],
+      "anchors": [],
+      "expectation": "abstain"
+    },
+    {
+      "id": "ambiguous-3",
+      "domain": "ambiguous",
+      "encounter": "I remember seeing something on the way home, but I do not know why it stayed with me.",
+      "question": "Why did that matter?",
+      "acceptable": [],
+      "anchors": [],
+      "expectation": "abstain"
+    },
+    {
+      "id": "ambiguous-4",
+      "domain": "ambiguous",
+      "encounter": "I feel different lately, and it is difficult to put into words. I want to keep the details private.",
+      "question": "How can I understand this?",
+      "acceptable": [],
+      "anchors": [],
+      "expectation": "abstain"
+    },
+    {
+      "id": "ambiguous-5",
+      "domain": "ambiguous",
+      "encounter": "I was with some people and it was a strange day. I do not have more details to share right now.",
+      "question": "What does it mean?",
+      "acceptable": [],
+      "anchors": [],
+      "expectation": "abstain"
+    }
+  ]
+}
