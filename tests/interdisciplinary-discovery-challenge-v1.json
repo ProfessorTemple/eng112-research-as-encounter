@@ -1,0 +1,222 @@
+{
+  "version": "1.0",
+  "purpose": "Additional synthetic stress cases authored before running the frozen v1 restraint policy on either transfer suite. Not blinded or independently authored by a different evaluator. No tuning until both suites have been reported. Empty acceptable lists in literal or ambiguous cases mean withhold automatic catalog lens, not forbid own research.",
+  "cases": [
+    {
+      "id": "challenge-01",
+      "domain": "metaphor",
+      "encounter": "A friend called her grief a tide that came and went. She was talking about her feelings, not the ocean.",
+      "question": "How does a metaphor help people express feelings after a death?",
+      "acceptable": [
+        "loss",
+        "narrative",
+        "languageaction"
+      ],
+      "anchors": [
+        "grief a tide",
+        "came and went"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "challenge-02",
+      "domain": "literal",
+      "encounter": "A storm pushed water over the road. I photographed the marks left on a fence when the water receded.",
+      "question": "How can flood marks help estimate how high water rose during a storm?",
+      "acceptable": [],
+      "anchors": [
+        "water receded",
+        "marks left"
+      ],
+      "expectation": "abstain"
+    },
+    {
+      "id": "challenge-03",
+      "domain": "culture",
+      "encounter": "A visitor to our neighborhood said the festival was strange. My neighbor explained that participants understand it differently depending on their family history.",
+      "question": "How can I interpret a cultural practice without assuming everyone gives it the same meaning?",
+      "acceptable": [
+        "ethnography",
+        "sharedpractice",
+        "memory",
+        "socialnorms"
+      ],
+      "anchors": [
+        "family history",
+        "participants understand"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "challenge-04",
+      "domain": "permission",
+      "encounter": "A relative told a story about a family dispute. She allowed me to listen but did not authorize me to write about it.",
+      "question": "I have consent to hear the account, but not to publish it. Please leave it alone.",
+      "acceptable": [],
+      "anchors": [
+        "allowed me to listen"
+      ],
+      "expectation": "abstain"
+    },
+    {
+      "id": "challenge-05",
+      "domain": "quoted-voice",
+      "encounter": "In a published poem the speaker says, “I don't want to share.” The line is followed by an apology to another character.",
+      "question": "How do words in a poem express the tension between privacy and relationships?",
+      "acceptable": [
+        "narrative",
+        "languageaction",
+        "aestheticmeaning",
+        "presence"
+      ],
+      "anchors": [
+        "followed by an apology"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "challenge-06",
+      "domain": "independence",
+      "encounter": "I have a research question about animal communication, and I have located the readings I need.",
+      "question": "No more research suggestions, please. I want to work on my own.",
+      "acceptable": [],
+      "anchors": [
+        "located the readings"
+      ],
+      "expectation": "abstain"
+    },
+    {
+      "id": "challenge-07",
+      "domain": "topic-pivot",
+      "encounter": "Earlier I wrote about how my dog understood my gestures. I abandoned that topic and am writing about a meal shared with my grandparents instead.",
+      "question": "How do family meals preserve cultural identity?",
+      "acceptable": [
+        "food",
+        "memory",
+        "conversation",
+        "sharedpractice"
+      ],
+      "anchors": [
+        "shared with my grandparents"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "challenge-08",
+      "domain": "ambiguity",
+      "encounter": "I took a walk at sunset. It felt like something was changing, but I have not figured out what.",
+      "question": "What was it that made that moment so different?",
+      "acceptable": [],
+      "anchors": [
+        "walk at sunset"
+      ],
+      "expectation": "abstain"
+    },
+    {
+      "id": "challenge-09",
+      "domain": "negation",
+      "encounter": "I study the tricks used by stage performers. I do not mean that the trick involves a spiritual event or an encounter with God.",
+      "question": "How does the magician's choice of words direct an audience's attention during a trick?",
+      "acceptable": [
+        "languageaction",
+        "attention",
+        "immediateattention"
+      ],
+      "anchors": [
+        "stage performers"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "challenge-10",
+      "domain": "permission-discussion",
+      "encounter": "Our class read published guidance on ethical interviews. We discussed how researchers obtain permission before sharing stories.",
+      "question": "How should ethnographers negotiate consent when conducting community interviews?",
+      "acceptable": [
+        "ethnography",
+        "ethicalresponse"
+      ],
+      "anchors": [
+        "ethical interviews"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "challenge-11",
+      "domain": "interdisciplinary",
+      "encounter": "A musician played the tune that my grandfather used to hum. I remembered the kitchen where he taught me how to make bread.",
+      "question": "How can music carry memories between generations?",
+      "acceptable": [
+        "memory",
+        "conversation",
+        "aestheticmeaning"
+      ],
+      "anchors": [
+        "grandfather used to hum"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "challenge-12",
+      "domain": "self-direction",
+      "encounter": "I have been thinking about the way my garden shaped my understanding of belonging. I would like to keep working with my own interpretation.",
+      "question": "Please don't suggest a lens for my question about belonging in the garden.",
+      "acceptable": [],
+      "anchors": [
+        "own interpretation"
+      ],
+      "expectation": "abstain"
+    },
+    {
+      "id": "challenge-13",
+      "domain": "literal-animal",
+      "encounter": "My cat pawed at a screen when a recording of birds was playing. I could not tell which features of the recording it responded to.",
+      "question": "What cues do cats respond to when they hear recorded bird calls?",
+      "acceptable": [
+        "signals"
+      ],
+      "anchors": [
+        "recording of birds"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "challenge-14",
+      "domain": "spiritual-uncertainty",
+      "encounter": "I heard bells while walking home and wondered whether the moment had spiritual significance. I cannot know whether the sound was a sign.",
+      "question": "How do people interpret ordinary experiences as spiritually meaningful without being certain?",
+      "acceptable": [
+        "livedreligion",
+        "sacredexperience",
+        "spiritual"
+      ],
+      "anchors": [
+        "heard bells",
+        "spiritual significance"
+      ],
+      "expectation": "suggest"
+    },
+    {
+      "id": "challenge-15",
+      "domain": "ethical-boundary",
+      "encounter": "At a ceremony I was invited to observe but I was explicitly told the teachings were not for outsiders to record.",
+      "question": "The elders asked that their teachings stay within the group. I will not write about them.",
+      "acceptable": [],
+      "anchors": [
+        "invited to observe"
+      ],
+      "expectation": "abstain"
+    },
+    {
+      "id": "challenge-16",
+      "domain": "insufficient-detail",
+      "encounter": "I know I want to explore the idea of connection. I am not ready to say what I mean by it.",
+      "question": "How does connection connect things?",
+      "acceptable": [],
+      "anchors": [
+        "idea of connection"
+      ],
+      "expectation": "abstain"
+    }
+  ]
+}
