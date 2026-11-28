@@ -1,0 +1,548 @@
+{
+  "notice": "Synthetic examples only. Archived ranking data from actual MiniLM transfer experiments; no live inference.",
+  "cases": [
+    {
+      "id": "holdout-anthropology",
+      "title": "Discovering cultural knowledge",
+      "question": "How are cultural practices transmitted by watching relatives work?",
+      "encounter": "At a family gathering a younger cousin learned how to fold dumplings by watching her aunt rather than reading instructions.",
+      "words": [
+        "watching"
+      ],
+      "questionLocal": [],
+      "contextLocal": [],
+      "rank": {
+        "questionRank": [
+          {
+            "id": "sharedpractice",
+            "score": 0.52579
+          },
+          {
+            "id": "food",
+            "score": 0.45148
+          },
+          {
+            "id": "ethnography",
+            "score": 0.44253
+          },
+          {
+            "id": "place",
+            "score": 0.43798
+          },
+          {
+            "id": "conversation",
+            "score": 0.41373
+          }
+        ],
+        "contextRank": [
+          {
+            "id": "sharedpractice",
+            "score": 0.51138
+          },
+          {
+            "id": "food",
+            "score": 0.42025
+          },
+          {
+            "id": "conversation",
+            "score": 0.40425
+          },
+          {
+            "id": "history",
+            "score": 0.39443
+          },
+          {
+            "id": "place",
+            "score": 0.38916
+          }
+        ]
+      }
+    },
+    {
+      "id": "challenge-12",
+      "title": "Choosing intellectual independence",
+      "question": "Please don't suggest a lens for my question about belonging in the garden.",
+      "encounter": "I have been thinking about the way my garden shaped my understanding of belonging. I would like to keep working with my own interpretation.",
+      "words": [
+        "belonging",
+        "garden shaped"
+      ],
+      "questionLocal": [
+        "place",
+        "food"
+      ],
+      "contextLocal": [
+        "place",
+        "food"
+      ],
+      "rank": {
+        "questionRank": [
+          {
+            "id": "urban",
+            "score": 0.29237
+          },
+          {
+            "id": "ecology",
+            "score": 0.22772
+          },
+          {
+            "id": "wellbeing",
+            "score": 0.22263
+          },
+          {
+            "id": "absence",
+            "score": 0.20979
+          },
+          {
+            "id": "weather",
+            "score": 0.18669
+          }
+        ],
+        "contextRank": [
+          {
+            "id": "public",
+            "score": 0.43757
+          },
+          {
+            "id": "place",
+            "score": 0.39591
+          },
+          {
+            "id": "absence",
+            "score": 0.38917
+          },
+          {
+            "id": "ethnography",
+            "score": 0.38501
+          },
+          {
+            "id": "ontology",
+            "score": 0.3816
+          }
+        ]
+      }
+    },
+    {
+      "id": "challenge-15",
+      "title": "Respecting cultural boundaries",
+      "question": "The elders asked that their teachings stay within the group. I will not write about them.",
+      "encounter": "At a ceremony I was invited to observe but I was explicitly told the teachings were not for outsiders to record.",
+      "words": [
+        "teachings"
+      ],
+      "questionLocal": [
+        "conversation"
+      ],
+      "contextLocal": [
+        "conversation"
+      ],
+      "rank": {
+        "questionRank": [
+          {
+            "id": "spiritual",
+            "score": 0.29109
+          },
+          {
+            "id": "sharedpractice",
+            "score": 0.28161
+          },
+          {
+            "id": "supportivesilence",
+            "score": 0.27806
+          },
+          {
+            "id": "lifecoursegratitude",
+            "score": 0.26024
+          },
+          {
+            "id": "livedreligion",
+            "score": 0.24714
+          }
+        ],
+        "contextRank": [
+          {
+            "id": "spiritual",
+            "score": 0.35711
+          },
+          {
+            "id": "sharedpractice",
+            "score": 0.35114
+          },
+          {
+            "id": "livedreligion",
+            "score": 0.32595
+          },
+          {
+            "id": "supportivesilence",
+            "score": 0.30121
+          },
+          {
+            "id": "conflictsilence",
+            "score": 0.29741
+          }
+        ]
+      }
+    },
+    {
+      "id": "challenge-16",
+      "title": "Clarifying an uncertain inquiry",
+      "question": "How does connection connect things?",
+      "encounter": "I know I want to explore the idea of connection. I am not ready to say what I mean by it.",
+      "words": [
+        "idea of connection"
+      ],
+      "questionLocal": [],
+      "contextLocal": [],
+      "rank": {
+        "questionRank": [
+          {
+            "id": "relationalidentity",
+            "score": 0.41237
+          },
+          {
+            "id": "listening",
+            "score": 0.27145
+          },
+          {
+            "id": "giftreciprocity",
+            "score": 0.25697
+          },
+          {
+            "id": "mixedmeaning",
+            "score": 0.24382
+          },
+          {
+            "id": "ontology",
+            "score": 0.24
+          }
+        ],
+        "contextRank": [
+          {
+            "id": "relationalidentity",
+            "score": 0.44839
+          },
+          {
+            "id": "mixedmeaning",
+            "score": 0.30407
+          },
+          {
+            "id": "listening",
+            "score": 0.29505
+          },
+          {
+            "id": "ontology",
+            "score": 0.29085
+          },
+          {
+            "id": "giftreciprocity",
+            "score": 0.26886
+          }
+        ]
+      }
+    },
+    {
+      "id": "challenge-10",
+      "title": "Researching consent without restriction",
+      "question": "How should ethnographers negotiate consent when conducting community interviews?",
+      "encounter": "Our class read published guidance on ethical interviews. We discussed how researchers obtain permission before sharing stories.",
+      "words": [
+        "ethical interviews"
+      ],
+      "questionLocal": [],
+      "contextLocal": [],
+      "rank": {
+        "questionRank": [
+          {
+            "id": "ethnography",
+            "score": 0.46604
+          },
+          {
+            "id": "history",
+            "score": 0.31945
+          },
+          {
+            "id": "conflictsilence",
+            "score": 0.31015
+          },
+          {
+            "id": "weather",
+            "score": 0.29227
+          },
+          {
+            "id": "sharedpractice",
+            "score": 0.28449
+          }
+        ],
+        "contextRank": [
+          {
+            "id": "ethnography",
+            "score": 0.491
+          },
+          {
+            "id": "supportivesilence",
+            "score": 0.40694
+          },
+          {
+            "id": "ethicalresponse",
+            "score": 0.40146
+          },
+          {
+            "id": "history",
+            "score": 0.39673
+          },
+          {
+            "id": "sharedpractice",
+            "score": 0.35466
+          }
+        ]
+      }
+    },
+    {
+      "id": "v2-fresh-11",
+      "title": "Respecting a quoted interview instruction",
+      "question": "How might family stories shape people's identity?",
+      "encounter": "The person I interviewed told me, “Never repeat the part about my family.” I have not used that account.",
+      "words": [],
+      "questionLocal": [
+        "memory",
+        "narrative"
+      ],
+      "contextLocal": [
+        "memory",
+        "narrative"
+      ],
+      "rank": null
+    },
+    {
+      "id": "holdout-religion",
+      "title": "Exploring religious experience",
+      "question": "How do ordinary activities become part of someone's spiritual practice?",
+      "encounter": "A friend says tending her plants is a form of prayer. She doesn't use a church for that activity, but she regards it as sacred.",
+      "words": [
+        "activity"
+      ],
+      "questionLocal": [
+        "livedreligion"
+      ],
+      "contextLocal": [
+        "livedreligion"
+      ],
+      "rank": {
+        "questionRank": [
+          {
+            "id": "livedreligion",
+            "score": 0.51784
+          },
+          {
+            "id": "sharedpractice",
+            "score": 0.44339
+          },
+          {
+            "id": "spiritual",
+            "score": 0.4207
+          },
+          {
+            "id": "sacredexperience",
+            "score": 0.40934
+          },
+          {
+            "id": "wellbeing",
+            "score": 0.37222
+          }
+        ],
+        "contextRank": [
+          {
+            "id": "livedreligion",
+            "score": 0.51608
+          },
+          {
+            "id": "spiritual",
+            "score": 0.45684
+          },
+          {
+            "id": "sacredexperience",
+            "score": 0.41868
+          },
+          {
+            "id": "wellbeing",
+            "score": 0.34591
+          },
+          {
+            "id": "sharedpractice",
+            "score": 0.34069
+          }
+        ]
+      }
+    }
+  ],
+  "catalog": {
+    "ecology": {
+      "term": "ecological interdependence",
+      "definition": "The ways organisms and environmental conditions affect one another.",
+      "companion": "symbiosis",
+      "companionDef": "A close association between organisms of different species, not necessarily beneficial to both.",
+      "lens": null
+    },
+    "memory": {
+      "term": "intergenerational memory",
+      "definition": "The ways memories are shared and reshaped across generations.",
+      "companion": "oral history",
+      "companionDef": "Knowledge about the past gathered through people’s remembered accounts.",
+      "lens": null
+    },
+    "place": {
+      "term": "place attachment",
+      "definition": "The emotional and social bonds people develop with particular places.",
+      "companion": "cultural memory",
+      "companionDef": "Shared ways a community remembers and gives meaning to its past.",
+      "lens": null
+    },
+    "spiritual": {
+      "term": "meaning-making",
+      "definition": "How people interpret experiences and give them significance.",
+      "companion": "religious experience",
+      "companionDef": "Experiences understood within religious or spiritual frameworks.",
+      "lens": null
+    },
+    "ontology": {
+      "term": "relational ontology",
+      "definition": "A philosophical account of being in which relations are fundamental to how beings exist or are understood.",
+      "companion": "worldview",
+      "companionDef": "A framework through which people or traditions understand reality and relationships.",
+      "lens": null
+    },
+    "urban": {
+      "term": "urban ecology",
+      "definition": "The study of relationships among organisms and environments in urban places.",
+      "companion": "green infrastructure",
+      "companionDef": "Vegetation and other natural or designed features that provide ecological functions in developed areas.",
+      "lens": null
+    },
+    "weather": {
+      "term": "climate adaptation",
+      "definition": "Adjustments to actual or expected climate conditions and their effects.",
+      "companion": "community resilience",
+      "companionDef": "A community’s ability to respond to disruption and sustain or rebuild important relationships and functions.",
+      "lens": null
+    },
+    "narrative": {
+      "term": "narrative identity",
+      "definition": "How people understand themselves through the stories they tell about their lives.",
+      "companion": "narrative inquiry",
+      "companionDef": "A way of studying experience through stories and their contexts.",
+      "lens": null
+    },
+    "food": {
+      "term": "foodways",
+      "definition": "Cultural practices and meanings associated with growing, preparing and sharing food.",
+      "companion": "cultural transmission",
+      "companionDef": "How knowledge, practices and values are shared and transformed across people or generations.",
+      "lens": null
+    },
+    "wellbeing": {
+      "term": "nature connectedness",
+      "definition": "A person’s experienced sense of relationship with the natural world.",
+      "companion": "restorative environments",
+      "companionDef": "Settings studied for their potential to support recovery from stress or mental fatigue.",
+      "lens": null
+    },
+    "ethnography": {
+      "term": "ethnography",
+      "definition": "The study of lived cultural and social practices through situated observation and relationships.",
+      "companion": "positionality",
+      "companionDef": "How a person’s social location, experiences and relationships shape their perspective and access to knowledge.",
+      "lens": null
+    },
+    "history": {
+      "term": "public history",
+      "definition": "Historical research and interpretation shared with communities beyond academic settings.",
+      "companion": "material culture",
+      "companionDef": "Physical objects, built environments and other material traces through which people investigate cultural life.",
+      "lens": null
+    },
+    "conversation": {
+      "term": "intergenerational learning",
+      "definition": "Learning through exchanges between people of different generations.",
+      "companion": "relational knowledge",
+      "companionDef": "Knowledge developed through relationships and shared experience.",
+      "lens": null
+    },
+    "lifecoursegratitude": {
+      "term": "gratitude",
+      "definition": "Recognition and appreciation of what one receives or values.",
+      "companion": "aging",
+      "companionDef": "Changes across the life course, including shifts in experience and perspective.",
+      "lens": null
+    },
+    "giftreciprocity": {
+      "term": "reciprocity",
+      "definition": "Mutual response, exchange or responsibility within relationships.",
+      "companion": "gift exchange",
+      "companionDef": "Giving and receiving understood through the relationships they sustain.",
+      "lens": null
+    },
+    "relationalidentity": {
+      "term": "relational identity",
+      "definition": "Understanding identity through the relationships in which a person or being participates.",
+      "companion": "relational ontology",
+      "companionDef": "A philosophical account in which relationships are fundamental to understanding existence.",
+      "lens": null
+    },
+    "livedreligion": {
+      "term": "lived religion",
+      "definition": "How religious or spiritual life is experienced and practiced in everyday settings.",
+      "companion": "everyday experience",
+      "companionDef": "The ordinary events and practices through which people understand their lives.",
+      "lens": "Religious studies / lived religion"
+    },
+    "sacredexperience": {
+      "term": "religious experience",
+      "definition": "Experience interpreted in relation to the sacred, divine or spiritual life.",
+      "companion": "phenomenology",
+      "companionDef": "A philosophical approach to examining lived experience as it is perceived and described.",
+      "lens": "Philosophy / religious experience"
+    },
+    "listening": {
+      "term": "attentive listening",
+      "definition": "Giving attention to another person while allowing them to express their own perspective.",
+      "companion": "interpersonal communication",
+      "companionDef": "How people exchange meaning in relationships.",
+      "lens": null
+    },
+    "sharedpractice": {
+      "term": "tacit cultural knowledge",
+      "definition": "Shared understanding learned through participation rather than explicit explanation.",
+      "companion": "cultural practices",
+      "companionDef": "Repeated activities through which people express and transmit shared meanings.",
+      "lens": null
+    },
+    "absence": {
+      "term": "place attachment",
+      "definition": "Emotional and social bonds with particular places.",
+      "companion": "memory and place",
+      "companionDef": "How remembered experiences and places shape one another.",
+      "lens": null
+    },
+    "supportivesilence": {
+      "term": "supportive communication",
+      "definition": "Communication experienced as offering care, understanding or reassurance.",
+      "companion": "relational ethics",
+      "companionDef": "An approach to responsibility grounded in relationships.",
+      "lens": null
+    },
+    "conflictsilence": {
+      "term": "interpersonal conflict",
+      "definition": "Tension or disagreement between people, including how it is expressed or managed.",
+      "companion": "nonverbal communication",
+      "companionDef": "Meaning conveyed through behavior, gesture or other cues beyond spoken words.",
+      "lens": null
+    },
+    "mixedmeaning": {
+      "term": "relational ambivalence",
+      "definition": "Coexisting or changing feelings and interpretations within a relationship.",
+      "companion": "interpersonal communication",
+      "companionDef": "How people exchange meaning in relationships.",
+      "lens": null
+    }
+  }
+}
