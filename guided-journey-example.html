@@ -584,15 +584,32 @@ function scanCitationEvidence(pages){
  const repeating=[...repeated.values()].filter(x=>x.pages.size>=2&&x.pages.has(1));
  return {doi:explicitUnique.length===1?explicit[0]:explicitUnique.length===0&&repeating.length===1?repeating[0].id:'',textPages,pages:pages.length};
 }
-async function readArticlePDF(file,onProgress=()=>{},isCurrent=()=>true){
+// Optional processing returns control even if a dependency ignores cancellation.
+function optionalTask(work,ms){
+ return new Promise((resolve,reject)=>{
+  let settled=false,stopped=false;const cleanups=[];
+  const scope={active:()=>!stopped,onStop(fn){if(stopped){try{fn();}catch(e){}}else cleanups.push(fn);}};
+  const finish=(ok,value)=>{if(settled)return;settled=true;clearTimeout(timer);cleanups.length=0;ok?resolve(value):reject(value);};
+  const timer=setTimeout(()=>{if(settled)return;stopped=true;for(const fn of cleanups){try{fn();}catch(e){}}finish(false,Error('Optional processing timed out'));},Math.max(1,ms));
+  Promise.resolve().then(()=>work(scope)).then(v=>finish(true,v),e=>finish(false,e));
+ });
+}
+function stopPDFOnTimeout(task,scope){
+ if(scope)scope.onStop(()=>{try{Promise.resolve(task.destroy()).catch(()=>{});}catch(e){}});
+}
+function assertOptionalCurrent(scope,isCurrent=()=>true){
+ if((scope&&!scope.active())||!isCurrent())throw Error('Optional processing cancelled');
+}
+async function readArticlePDF(file,onProgress=()=>{},isCurrent=()=>true,scope){
  // PDF bytes are passed to the reader in this browser, not to a citation or AI service.
  if(!pdfLibrary){pdfLibrary=import(pdfBase+'pdf.min.mjs').catch(e=>{pdfLibrary=null;throw e;});}
- const lib=await pdfLibrary;lib.GlobalWorkerOptions.workerSrc=pdfBase+'pdf.worker.min.mjs';
- const task=lib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,enableXfa:false});
+ const lib=await pdfLibrary;assertOptionalCurrent(scope,isCurrent);lib.GlobalWorkerOptions.workerSrc=pdfBase+'pdf.worker.min.mjs';
+ const bytes=new Uint8Array(await file.arrayBuffer());assertOptionalCurrent(scope,isCurrent);
+ const task=lib.getDocument({data:bytes,isEvalSupported:false,enableXfa:false});stopPDFOnTimeout(task,scope);
  try{
   const pdf=await task.promise,meta=await pdf.getMetadata().catch(()=>({})),lines=[],links=[],pages=[];let layout={};
   for(let p=1;p<=pdf.numPages;p++){
-   if(!isCurrent())throw Error('Import cancelled');
+   assertOptionalCurrent(scope,isCurrent);
    onProgress(p,pdf.numPages);
    const page=await pdf.getPage(p),content=await page.getTextContent();
    const pageLines=[];
@@ -605,6 +622,7 @@ async function readArticlePDF(file,onProgress=()=>{},isCurrent=()=>true){
    pages.push({number:p,lines:pageLines.filter(Boolean)});
    page.cleanup();
   }
+  assertOptionalCurrent(scope,isCurrent);
   const xmp={title:meta.metadata?.get('dc:title'),author:meta.metadata?.get('dc:creator'),doi:meta.metadata?.get('prism:doi')||meta.metadata?.get('doi:doi')};
   const extracted=extractArticleCitation(meta.info||{},lines.filter(Boolean),xmp,links);
   // First-page header is stronger evidence than generic document metadata.
@@ -628,13 +646,13 @@ function crossrefCitation(record,requested){
 }
 async function resolveDOI(value){
  const doi=doiIdentifier(value);if(!doi)return null;
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
- try{
+ return optionalTask(async scope=>{
+  const controller=new AbortController();scope.onStop(()=>controller.abort());
   // Only the public DOI is sent; no PDF or notebook contents.
   const response=await fetch('https://api.crossref.org/works/'+encodeURIComponent(doi),{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',headers:{Accept:'application/json'}});
   if(!response.ok)throw Error('Citation service unavailable');
-  const data=await response.json();return crossrefCitation(data.message,doi);
- }finally{clearTimeout(timer);}
+  const data=await response.json();assertOptionalCurrent(scope);return crossrefCitation(data.message,doi);
+ },8000);
 }
 function mergeCitation(pdf,registry){
  if(!registry)return pdf;
@@ -986,17 +1004,18 @@ function downloadWriting(){
  const a=el('a');const text=[state.essayTitle||'My interpretive synthesis','',state.essayDraft||'','','Initial working thesis:',state.initialThesis||state.workingThesis,'','Strengthened working thesis:',state.strengthenedThesis,'','Reconsidered thesis:',state.reconsideredThesis,'','Reflection:',state.thesisReflection,'','Opening encounter (if saved separately):',state.firstEncounter||'Not separately retained.','','Saved freewrite:',state.encounter].join('\n');
  a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download='my-interpretive-synthesis.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
-async function searchStoredPDF(id,query,report){
+async function searchStoredPDF(id,query,report,scope){
  const record=await pdfTransaction('readonly',store=>store.get(id));if(!record?.blob)throw Error('PDF not available. Attach the original in the main notebook.');
  if(!pdfLibrary)pdfLibrary=import(pdfBase+'pdf.min.mjs').catch(e=>{pdfLibrary=null;throw e;});
- const lib=await pdfLibrary;lib.GlobalWorkerOptions.workerSrc=pdfBase+'pdf.worker.min.mjs';
- const task=lib.getDocument({data:new Uint8Array(await record.blob.arrayBuffer()),isEvalSupported:false,enableXfa:false});
+ const lib=await pdfLibrary;assertOptionalCurrent(scope);lib.GlobalWorkerOptions.workerSrc=pdfBase+'pdf.worker.min.mjs';
+ const bytes=new Uint8Array(await record.blob.arrayBuffer());assertOptionalCurrent(scope);
+ const task=lib.getDocument({data:bytes,isEvalSupported:false,enableXfa:false});stopPDFOnTimeout(task,scope);
  const hits=[];let readable=0;
  try{const pdf=await task.promise;for(let p=1;p<=pdf.numPages;p++){
-  report(p,pdf.numPages);const page=await pdf.getPage(p),content=await page.getTextContent();
+  assertOptionalCurrent(scope);report(p,pdf.numPages);const page=await pdf.getPage(p),content=await page.getTextContent();
   const text=content.items.map(i=>i.str||'').join(' ');if(text.trim().length>20)readable++;
   const excerpt=findPageExcerpt(text,query);if(excerpt&&hits.length<12)hits.push({page:p,excerpt});page.cleanup();
- }return {hits,readable,total:pdf.numPages};}finally{await task.destroy().catch(()=>{});}
+ }assertOptionalCurrent(scope);return {hits,readable,total:pdf.numPages};}finally{await task.destroy().catch(()=>{});}
 }
 function pdfSearchControl(root,n){
  if(!n.pdfId)return;
@@ -1004,7 +1023,7 @@ function pdfSearchControl(root,n){
  const label=el('label','Search inside this article'),input=el('input');input.type='text';input.id=uniqueControlId('pdf-search');label.htmlFor=input.id;
  const status=el('p','','hint');status.setAttribute('role','status');const results=el('div');
  const search=btn('Find in PDF',async()=>{const q=input.value.trim();if(!q){status.textContent='Enter a word or phrase.';return;}
-  search.disabled=true;results.replaceChildren();try{const result=await searchStoredPDF(n.pdfId,q,(p,total)=>{status.textContent='Reading page '+p+' of '+total+'…';});
+  search.disabled=true;results.replaceChildren();try{const result=await optionalTask(scope=>searchStoredPDF(n.pdfId,q,(p,total)=>{if(scope.active()&&d.isConnected)status.textContent='Reading page '+p+' of '+total+'…';},scope),15000);
   status.textContent=result.hits.length?'Showing '+result.hits.length+' matching PDF page(s), up to 12. Verify the printed page number in the original.':result.readable?'No exact text match. Try a shorter term or read the original.':'No readable text found. Open the original PDF.';
   for(const h of result.hits)results.append(el('p','PDF page '+h.page+': '+h.excerpt,'callout'));
   }catch(e){status.textContent=e.message||'Unable to search this PDF.';}finally{search.disabled=false;}
@@ -1056,22 +1075,24 @@ function thesisShiftCue(state){
  return emerging.length?emerging.slice(0,3):null;
 }
 const guidancePageCache=new Map();
-async function guidancePDFPages(id,report,isCurrent){
+async function guidancePDFPages(id,report,isCurrent,scope){
+ assertOptionalCurrent(scope,isCurrent);
  if(guidancePageCache.has(id))return guidancePageCache.get(id);
  const record=await pdfTransaction('readonly',store=>store.get(id));if(!record?.blob)throw Error('PDF unavailable');
  if(!pdfLibrary)pdfLibrary=import(pdfBase+'pdf.min.mjs').catch(e=>{pdfLibrary=null;throw e;});
- const lib=await pdfLibrary;lib.GlobalWorkerOptions.workerSrc=pdfBase+'pdf.worker.min.mjs';
- const task=lib.getDocument({data:new Uint8Array(await record.blob.arrayBuffer()),isEvalSupported:false,enableXfa:false});
+ const lib=await pdfLibrary;assertOptionalCurrent(scope,isCurrent);lib.GlobalWorkerOptions.workerSrc=pdfBase+'pdf.worker.min.mjs';
+ const bytes=new Uint8Array(await record.blob.arrayBuffer());assertOptionalCurrent(scope,isCurrent);
+ const task=lib.getDocument({data:bytes,isEvalSupported:false,enableXfa:false});stopPDFOnTimeout(task,scope);
  const pages=[];let stopped=false,readable=0;
  try{const pdf=await task.promise;for(let p=1;p<=pdf.numPages;p++){
-  if(!isCurrent())throw Error('Cancelled');
+  assertOptionalCurrent(scope,isCurrent);
   report(p,pdf.numPages);
   const page=await pdf.getPage(p),content=await page.getTextContent();let text='',line='';
   for(const item of content.items){if(typeof item.str!=='string')continue;line+=(line?' ':'')+item.str;if(item.hasEOL){if(/^(?:references|bibliography|works cited|literature cited|references and notes)\s*[:.]?$/i.test(line.trim())){stopped=true;break;}text+=line+' ';line='';}}
   if(!stopped&&line)text+=line;
   if(text.trim().length>25){pages.push({page:p,text});readable++;}
   page.cleanup();if(stopped)break;
- }const result={pages,readable};if(guidancePageCache.size>=8)guidancePageCache.delete(guidancePageCache.keys().next().value);guidancePageCache.set(id,result);return result;}finally{await task.destroy().catch(()=>{});}
+ }assertOptionalCurrent(scope,isCurrent);const result={pages,readable};if(guidancePageCache.size>=8)guidancePageCache.delete(guidancePageCache.keys().next().value);guidancePageCache.set(id,result);return result;}finally{await task.destroy().catch(()=>{});}
 }
 function sourceIdentity(note){
  const doi=doiIdentifier(note.doi);
@@ -1163,19 +1184,24 @@ function renderVoicePair(root,pair,showQuestion=true){
  if(showQuestion)root.append(el('h3',pair.question.label),el('p',pair.question.text));root.append(el('p','These are possible connections based on vocabulary and wording cues, not a determination that the authors agree or disagree.','hint'),journalTabLink());
 }
 
-async function guideWriting(state,focus,report,isCurrent){
- const bySource=new Map();let scanned=0,unavailable=0;
- for(const n of state.notes||[])retainVoiceCandidate(bySource,n,guidanceSnippet(focus,n.passage),'saved passage',n.location);
- const pdfs=(state.notes||[]).filter(n=>n.pdfId);
+async function guideWriting(state,focus,report,isCurrent,readPDF=guidancePDFPages,limits={total:12000,perSource:5000}){
+ const notes=(state.notes||[]).map(n=>({...n})),bySource=new Map();let scanned=0,unavailable=0,limited=0;
+ for(const n of notes)retainVoiceCandidate(bySource,n,guidanceSnippet(focus,n.passage),'saved passage',n.location);
+ const pdfs=notes.filter(n=>n.pdfId),deadline=Date.now()+limits.total;
  for(const n of pdfs){
   if(!isCurrent())return null;
+  const remaining=deadline-Date.now();
+  if(remaining<=0){limited++;continue;}
   try{
-   const data=await guidancePDFPages(n.pdfId,(p,total)=>report(n.title,p,total),isCurrent);if(!isCurrent())return null;
-   if(!data.readable){unavailable++;continue;}scanned++;
+   const data=await optionalTask(scope=>readPDF(n.pdfId,(p,total)=>{if(scope.active()&&isCurrent())report(n.title,p,total);},()=>scope.active()&&isCurrent(),scope),Math.min(remaining,limits.perSource));
+   if(!isCurrent())return null;
+   if(!data||!Number.isInteger(data.readable)||data.readable<=0||!Array.isArray(data.pages)||!data.pages.length||data.pages.some(p=>!p||!Number.isInteger(p.page)||p.page<1||typeof p.text!=='string'||!p.text.trim())){unavailable++;continue;}
+   scanned++;
    for(const page of data.pages)retainVoiceCandidate(bySource,n,guidanceSnippet(focus,page.text),'PDF text','PDF page '+page.page);
   }catch(e){if(!isCurrent())return null;unavailable++;}
  }
- const candidates=[...bySource.values()].sort((a,b)=>b.score-a.score);return {best:candidates[0]||null,pair:voicePair(candidates,focus),scanned,unavailable,total:pdfs.length,unattached:(state.notes||[]).length-pdfs.length};
+ if(!isCurrent())return null;
+ const candidates=[...bySource.values()].sort((a,b)=>b.score-a.score);return {best:candidates[0]||null,pair:voicePair(candidates,focus),scanned,unavailable,limited,total:pdfs.length,unattached:notes.length-pdfs.length};
 }
 function writingGuidanceControl(root){
  const box=el('section','','callout');box.append(el('h2','One next writing move'),el('p','Place your cursor in a paragraph or highlight a passage in your draft, then ask the notebook to find related evidence and possible connections between sources.','hint'));
@@ -1190,7 +1216,7 @@ function writingGuidanceControl(root){
   try{
    const response=await guideWriting(state,focus,(name,p,total)=>{if(current())status.textContent='Searching '+(name||'article')+' · page '+p+' of '+total;},current);
    if(!current()||!response)return;
-   status.textContent='Checked saved passages and '+response.scanned+' readable PDF(s). '+(response.unavailable?response.unavailable+' PDF(s) unavailable or unreadable. ':'')+(response.unattached?response.unattached+' note(s) have no attached PDF. ':'');
+   status.textContent='Checked saved passages and '+response.scanned+' readable PDF(s). '+(response.unavailable?response.unavailable+' PDF(s) could not be checked. ':'')+(response.limited?response.limited+' PDF(s) not checked within the search time. ':'')+(response.unattached?response.unattached+' note(s) have no attached PDF. ':'')+((response.unavailable||response.limited)?'These results are partial; consult the originals for other evidence.':'');
    const changed=draftFocus(editor.value,editor.selectionStart,editor.selectionEnd)!==focus;
    result.append(el('p',changed?'Suggestion for your earlier selection:':'For this part of your draft:', 'hint'),el('p',focus.slice(0,220)+(focus.length>220?'…':'')));
    const m=response.best,material=strandGuidance(state,focus)[0],claim=evidenceClaim(focus),checkLimits=['proof','necessary','universal','causal','attribution'].includes(claim.id);
@@ -3131,7 +3157,7 @@ function render(focus=false){app.replaceChildren();controlSequence=0;if(storageB
  sourceOriginControl(body);body.append(label,file,fileStatus);if(state.pdfId){const pdfStatus=el('p','','hint');pdfStatus.setAttribute('role','status');body.append(btn('Open saved PDF ↗',()=>openSavedPDF(state.pdfId,pdfStatus),'secondary'),pdfStatus);}body.append(el('h2','1. Check my source details'),field('Source title','title'),field('Author(s)','author'),field('Publication year','year'),field('Journal, website, publisher or organization','publication'),field('DOI or stable source URL','doi'));
  const lookup=btn('Fill missing details from DOI →',async()=>{
   const doi=doiIdentifier(state.doi);if(!doi)return;
-  const token=++pdfRequest;lookup.disabled=true;next.disabled=true;fileStatus.textContent='Looking up citation details…';
+  const token=++pdfRequest;lookup.disabled=true;fileStatus.textContent='Looking up citation details… You can enter details and continue without waiting.';
   try{
    const record=await resolveDOI(doi);
    if(token!==pdfRequest||!file.isConnected||doiIdentifier(state.doi).toLowerCase()!==doi.toLowerCase())return;
@@ -3160,7 +3186,7 @@ function render(focus=false){app.replaceChildren();controlSequence=0;if(storageB
  risFile.addEventListener('change',async()=>{
   const chosen=risFile.files?.[0];if(!chosen)return;
   if(chosen.size>256*1024){fileStatus.textContent='Choose a single small RIS citation file.';return;}
-  const token=++pdfRequest;next.disabled=true;lookup.disabled=true;
+  const token=++pdfRequest;lookup.disabled=true;
   try{
    const record=parseRIS(await chosen.text());if(token!==pdfRequest||!risFile.isConnected)return;
    const conflict=['title','author','doi'].some(k=>record[k]&&state[k]&&norm(record[k])!==norm(state[k]));
@@ -3171,7 +3197,7 @@ function render(focus=false){app.replaceChildren();controlSequence=0;if(storageB
   }catch(e){if(token===pdfRequest&&risFile.isConnected)fileStatus.textContent=e.message||'Citation file could not be read.';}
   finally{if(token===pdfRequest&&risFile.isConnected){next.disabled=false;refreshLookup();}}
  });
- const next=btn('Confirm details and choose a passage →',()=>{if(state.sourceOrigin==='web'&&!safeWebURL(state.doi)){notice('Enter the original web address (https:// or http://).');return;}if(!state.title.trim()||!state.author.trim()){notice(doiIdentifier(state.doi)?'Use Fill missing details from DOI, or enter the title and author.':'Select your PDF again, or enter the title and author from the article.');return;}state.journalStage='passage';save();render(true);});
+ const next=btn('Confirm details and choose a passage →',()=>{if(state.sourceOrigin==='web'&&!safeWebURL(state.doi)){notice('Enter the original web address (https:// or http://).');return;}if(!state.title.trim()||!state.author.trim()){notice(doiIdentifier(state.doi)?'Use Fill missing details from DOI, or enter the title and author.':'Select your PDF again, or enter the title and author from the article.');return;}pdfRequest++;if(state.pdfImportStatus==='reading')state.pdfImportStatus='Automatic reading stopped. Citation details were entered manually.';state.journalStage='passage';save();render(true);});
  body.append(next,btn('Finish this source later · Review my research',()=>{pdfRequest++;go(9);},'quiet'));
  const passage=el('section');passage.hidden=state.journalStage!=='passage';passage.append(el('h2','2. Notice a meaningful passage'),el('p','Read your original source. Choose a passage or accurate paraphrase that matters to your question.'),field('Page or section','location'),field('One meaningful passage','passage',3),field('What does it help you understand?','reflection',3));if(state.pdfId){const pdfStatus=el('p','','hint');pdfStatus.setAttribute('role','status');passage.append(btn('Open saved PDF ↗',()=>openSavedPDF(state.pdfId,pdfStatus),'secondary'),pdfStatus);}passage.append(btn('Save my reading note →',commitReadingNote));body.append(passage);
  if(state.journalStage==='passage'){for(const n of [...body.children])if(n!==passage)n.hidden=true;body.append(btn('Review my source details',()=>{state.journalStage='details';save();render(true);},'quiet'));}
@@ -3181,14 +3207,14 @@ function render(focus=false){app.replaceChildren();controlSequence=0;if(storageB
   if(!selected.size||selected.size>20*1024*1024){next.disabled=false;refreshLookup();fileStatus.textContent='Choose a nonempty PDF up to 20 MB, or enter citation details manually.';return;}
   if(state.pdfName&&state.pdfName!==selected.name&&['title','author','year','publication','doi','passage','location','reflection'].some(k=>String(state[k]||'').trim())){next.disabled=false;refreshLookup();file.value='';fileStatus.textContent='This example holds one article at a time. Your existing citation and reading note are unchanged. Save a backup before starting a different example.';return;}
   state.pdfName=selected.name;state.pdfImportStatus='reading';save();
-  fileStatus.textContent='Reading citation details from your PDF…';next.disabled=true;lookup.disabled=true;
+  fileStatus.textContent='Reading citation details from your PDF… You can enter details and continue without waiting.';lookup.disabled=true;
   try{
    const signature=new Uint8Array(await selected.slice(0,5).arrayBuffer());
    if(String.fromCharCode(...signature)!=='%PDF-')throw Error('Not a PDF');
    let retained=false;
    try{const id=await retainPDF(selected);if(token!==pdfRequest||!file.isConnected)return;state.pdfId=id;retained=true;save();}
    catch(e){if(token!==pdfRequest||!file.isConnected)return;}
-   let found=await readArticlePDF(selected,(p,total)=>{if(token===pdfRequest&&file.isConnected)fileStatus.textContent='Reading page '+p+' of '+total+'…';},()=>token===pdfRequest&&file.isConnected);
+   let found=await optionalTask(scope=>readArticlePDF(selected,(p,total)=>{if(scope.active()&&token===pdfRequest&&file.isConnected)fileStatus.textContent='Reading page '+p+' of '+total+'… You can continue manually.';},()=>token===pdfRequest&&file.isConnected,scope),20000);
    if(token!==pdfRequest||state.step!==6||!file.isConnected)return;
    let registry=null,lookupFailed=false;
    // Save all locally extracted citation fields before attempting a network request.
@@ -3215,7 +3241,7 @@ function render(focus=false){app.replaceChildren();controlSequence=0;if(storageB
    }
    state.pdfKeywords=found.keywords||[];renderKeywords();state.pdfImportStatus='Scanned '+found.scannedPages+' page(s); readable text on '+found.textPages+'. '+(found.title||found.author||found.doi?'Citation read. Check the fields below.':'No reliable citation identified. Import a library citation or enter details manually.');save();
    fileStatus.textContent=(retained?'PDF saved on this device. ':'PDF could not be stored; keep your original file. ')+'Scanned '+found.scannedPages+' page(s); readable text on '+found.textPages+'. '+(filled.length?'Filled '+filled.length+' empty citation field(s). Check these against the article before continuing. ':'No additional citation fields were filled. Check the existing details and enter anything missing. ')+(existing.length?'Your existing entries were kept. ':'')+(registry?'Citation details retrieved from Crossref. ':lookupFailed?'DOI lookup unavailable; you can retry below. ':!found.doi?'No DOI detected. You can also import a library RIS citation using the option below. ':'')+(found.hasText?'':'This PDF may be scanned or image-based. Automatic text reading is unavailable. ');
-  }catch(error){if(token===pdfRequest&&file.isConnected){state.pdfImportStatus='PDF reading failed. Select the file again or paste its DOI below.';save();fileStatus.textContent=state.pdfImportStatus;}}
+  }catch(error){if(token===pdfRequest&&file.isConnected){state.pdfImportStatus='Automatic PDF reading unavailable. Enter citation details yourself, import a library citation, or retry the PDF.';save();fileStatus.textContent=state.pdfImportStatus;}}
   finally{if(token===pdfRequest&&file.isConnected){next.disabled=false;refreshLookup();}}
  });
 }
