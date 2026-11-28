@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 const read=name=>readFileSync(new URL(name,import.meta.url),'utf8');
 const suite=process.env.DISCOVERY_SUITE||'interdisciplinary-discovery-baseline-v1';
-if(!['interdisciplinary-discovery-baseline-v1','interdisciplinary-discovery-holdout-v1'].includes(suite))throw Error('Only frozen synthetic suites are permitted.');
+if(!['interdisciplinary-discovery-baseline-v1','interdisciplinary-discovery-holdout-v1','interdisciplinary-discovery-challenge-v1'].includes(suite))throw Error('Only frozen synthetic suites are permitted.');
 const cases=JSON.parse(read('./'+suite+'.json')).cases;
 const html=read('../guided-journey-example.html');
 const sha=createHash('sha256').update(html).digest('hex');
