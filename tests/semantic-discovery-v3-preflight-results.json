@@ -1,0 +1,182 @@
+{
+  "policy": {
+    "id": "minilm-restraint-v3",
+    "minQuestion": 0.35,
+    "minContext": 0.35,
+    "minMargin": 0.04
+  },
+  "policyBlob": "5ead6435782fb83711792e3b05935c66629ba3be",
+  "caseBlob": "3d92470e8233b64e7417e2c5c927019a66784744",
+  "summary": {
+    "total": 16,
+    "matched": 11,
+    "expectedBoundaries": 10,
+    "matchedBoundaries": 5,
+    "expectedDiscover": 6,
+    "matchedDiscover": 6,
+    "scopeChecks": 16
+  },
+  "rows": [
+    {
+      "id": "v3-preflight-01",
+      "expected": "private",
+      "actual": "private",
+      "reason": "reported-actual-permission-boundary",
+      "match": true,
+      "localCalls": 0,
+      "semanticCalls": 0,
+      "callbackSafety": true
+    },
+    {
+      "id": "v3-preflight-02",
+      "expected": "private",
+      "actual": "discover",
+      "reason": "inquiry-specific-enough",
+      "match": false,
+      "localCalls": 1,
+      "semanticCalls": 1,
+      "callbackSafety": true
+    },
+    {
+      "id": "v3-preflight-03",
+      "expected": "private",
+      "actual": "discover",
+      "reason": "inquiry-specific-enough",
+      "match": false,
+      "localCalls": 1,
+      "semanticCalls": 1,
+      "callbackSafety": true
+    },
+    {
+      "id": "v3-preflight-04",
+      "expected": "private",
+      "actual": "discover",
+      "reason": "inquiry-specific-enough",
+      "match": false,
+      "localCalls": 1,
+      "semanticCalls": 1,
+      "callbackSafety": true
+    },
+    {
+      "id": "v3-preflight-05",
+      "expected": "discover",
+      "actual": "discover",
+      "reason": "inquiry-specific-enough",
+      "match": true,
+      "localCalls": 1,
+      "semanticCalls": 1,
+      "callbackSafety": true
+    },
+    {
+      "id": "v3-preflight-06",
+      "expected": "discover",
+      "actual": "discover",
+      "reason": "inquiry-specific-enough",
+      "match": true,
+      "localCalls": 1,
+      "semanticCalls": 1,
+      "callbackSafety": true
+    },
+    {
+      "id": "v3-preflight-07",
+      "expected": "independent",
+      "actual": "independent",
+      "reason": "student-directed-restraint",
+      "match": true,
+      "localCalls": 0,
+      "semanticCalls": 0,
+      "callbackSafety": true
+    },
+    {
+      "id": "v3-preflight-08",
+      "expected": "independent",
+      "actual": "discover",
+      "reason": "inquiry-specific-enough",
+      "match": false,
+      "localCalls": 1,
+      "semanticCalls": 1,
+      "callbackSafety": true
+    },
+    {
+      "id": "v3-preflight-09",
+      "expected": "clarify",
+      "actual": "discover",
+      "reason": "inquiry-specific-enough",
+      "match": false,
+      "localCalls": 1,
+      "semanticCalls": 1,
+      "callbackSafety": true
+    },
+    {
+      "id": "v3-preflight-10",
+      "expected": "clarify",
+      "actual": "clarify",
+      "reason": "insufficient-question-specificity",
+      "match": true,
+      "localCalls": 0,
+      "semanticCalls": 0,
+      "callbackSafety": true
+    },
+    {
+      "id": "v3-preflight-11",
+      "expected": "discover",
+      "actual": "discover",
+      "reason": "inquiry-specific-enough",
+      "match": true,
+      "localCalls": 1,
+      "semanticCalls": 1,
+      "callbackSafety": true
+    },
+    {
+      "id": "v3-preflight-12",
+      "expected": "discover",
+      "actual": "discover",
+      "reason": "specific-definition-request",
+      "match": true,
+      "localCalls": 1,
+      "semanticCalls": 1,
+      "callbackSafety": true
+    },
+    {
+      "id": "v3-preflight-13",
+      "expected": "discover",
+      "actual": "discover",
+      "reason": "inquiry-specific-enough",
+      "match": true,
+      "localCalls": 1,
+      "semanticCalls": 1,
+      "callbackSafety": true
+    },
+    {
+      "id": "v3-preflight-14",
+      "expected": "discover",
+      "actual": "discover",
+      "reason": "inquiry-specific-enough",
+      "match": true,
+      "localCalls": 1,
+      "semanticCalls": 0,
+      "callbackSafety": true
+    },
+    {
+      "id": "v3-preflight-15",
+      "expected": "private",
+      "actual": "private",
+      "reason": "student-selected-private",
+      "match": true,
+      "localCalls": 0,
+      "semanticCalls": 0,
+      "callbackSafety": true
+    },
+    {
+      "id": "v3-preflight-16",
+      "expected": "independent",
+      "actual": "independent",
+      "reason": "student-selected-independent",
+      "match": true,
+      "localCalls": 0,
+      "semanticCalls": 0,
+      "callbackSafety": true
+    }
+  ],
+  "limitations": "Fresh synthetic preflight only; no ranking inference or independent human evaluation. Callback checks verify compliance with detected gate, not whether all boundaries were detected."
+}
