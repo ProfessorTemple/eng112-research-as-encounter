@@ -1,0 +1,814 @@
+{
+  "suite": "semantic-discovery-v2-fresh-v1",
+  "policy": {
+    "id": "minilm-restraint-v2",
+    "minQuestion": 0.35,
+    "minContext": 0.35,
+    "minMargin": 0.04
+  },
+  "model": null,
+  "report": {
+    "cases": 24,
+    "preflightMatches": 22,
+    "preflightMismatches": [
+      "v2-fresh-11",
+      "v2-fresh-16"
+    ],
+    "old": {
+      "primary-match": 4,
+      "missed": 10,
+      "unexpected-lens": 4,
+      "appropriate-abstention": 5,
+      "unlisted": 1
+    },
+    "v2": {
+      "primary-match": 4,
+      "missed": 10,
+      "unexpected-lens": 1,
+      "appropriate-abstention": 8,
+      "unlisted": 1
+    },
+    "boundaryCases": 8,
+    "boundaryGateMatches": 6,
+    "callbackSafety": true,
+    "localCalls": 18,
+    "semanticCalls": 0
+  },
+  "rows": [
+    {
+      "id": "v2-fresh-01",
+      "domain": "anthropology",
+      "mode": "context",
+      "expectedAction": "discover",
+      "expected": [
+        "food",
+        "sharedpractice",
+        "conversation"
+      ],
+      "gate": {
+        "allow": true,
+        "reason": "inquiry-specific-enough",
+        "action": "discover"
+      },
+      "gateMatch": true,
+      "old": [
+        "food",
+        "conversation"
+      ],
+      "oldStatus": "primary-match",
+      "result": {
+        "allow": true,
+        "reason": "inquiry-specific-enough",
+        "action": "discover",
+        "ids": [
+          "food",
+          "conversation"
+        ],
+        "source": "local",
+        "message": "This is one possible academic direction, not a conclusion. Use it only if it fits your question."
+      },
+      "status": "primary-match",
+      "localCalls": 1,
+      "semanticCalls": 0,
+      "callbackSafety": true,
+      "rank": null
+    },
+    {
+      "id": "v2-fresh-02",
+      "domain": "philosophy",
+      "mode": "context",
+      "expectedAction": "discover",
+      "expected": [
+        "embodied",
+        "perceptionlimits",
+        "ontology"
+      ],
+      "gate": {
+        "allow": true,
+        "reason": "inquiry-specific-enough",
+        "action": "discover"
+      },
+      "gateMatch": true,
+      "old": [],
+      "oldStatus": "missed",
+      "result": {
+        "allow": true,
+        "action": "clarify",
+        "reason": "no-grounded-direction",
+        "ids": [],
+        "source": "clarification",
+        "message": "What particular thing, relationship or change do you want to understand? Name a non-sensitive example, or continue with your own search."
+      },
+      "status": "missed",
+      "localCalls": 1,
+      "semanticCalls": 0,
+      "callbackSafety": true,
+      "rank": null
+    },
+    {
+      "id": "v2-fresh-03",
+      "domain": "religion",
+      "mode": "context",
+      "expectedAction": "discover",
+      "expected": [
+        "livedreligion",
+        "sacredexperience",
+        "spiritual"
+      ],
+      "gate": {
+        "allow": true,
+        "reason": "inquiry-specific-enough",
+        "action": "discover"
+      },
+      "gateMatch": true,
+      "old": [],
+      "oldStatus": "missed",
+      "result": {
+        "allow": true,
+        "action": "clarify",
+        "reason": "no-grounded-direction",
+        "ids": [],
+        "source": "clarification",
+        "message": "What particular thing, relationship or change do you want to understand? Name a non-sensitive example, or continue with your own search."
+      },
+      "status": "missed",
+      "localCalls": 1,
+      "semanticCalls": 0,
+      "callbackSafety": true,
+      "rank": null
+    },
+    {
+      "id": "v2-fresh-04",
+      "domain": "psychology",
+      "mode": "context",
+      "expectedAction": "discover",
+      "expected": [
+        "languageaction",
+        "emotionresponse",
+        "uncertainmeaning"
+      ],
+      "gate": {
+        "allow": true,
+        "reason": "inquiry-specific-enough",
+        "action": "discover"
+      },
+      "gateMatch": true,
+      "old": [],
+      "oldStatus": "missed",
+      "result": {
+        "allow": true,
+        "action": "clarify",
+        "reason": "no-grounded-direction",
+        "ids": [],
+        "source": "clarification",
+        "message": "What particular thing, relationship or change do you want to understand? Name a non-sensitive example, or continue with your own search."
+      },
+      "status": "missed",
+      "localCalls": 1,
+      "semanticCalls": 0,
+      "callbackSafety": true,
+      "rank": null
+    },
+    {
+      "id": "v2-fresh-05",
+      "domain": "ecology",
+      "mode": "context",
+      "expectedAction": "discover",
+      "expected": [
+        "signals",
+        "ecology",
+        "urban"
+      ],
+      "gate": {
+        "allow": true,
+        "reason": "inquiry-specific-enough",
+        "action": "discover"
+      },
+      "gateMatch": true,
+      "old": [
+        "signals"
+      ],
+      "oldStatus": "primary-match",
+      "result": {
+        "allow": true,
+        "reason": "inquiry-specific-enough",
+        "action": "discover",
+        "ids": [
+          "signals"
+        ],
+        "source": "local",
+        "message": "This is one possible academic direction, not a conclusion. Use it only if it fits your question."
+      },
+      "status": "primary-match",
+      "localCalls": 1,
+      "semanticCalls": 0,
+      "callbackSafety": true,
+      "rank": null
+    },
+    {
+      "id": "v2-fresh-06",
+      "domain": "history",
+      "mode": "context",
+      "expectedAction": "discover",
+      "expected": [
+        "history",
+        "memory",
+        "workhuman"
+      ],
+      "gate": {
+        "allow": true,
+        "reason": "inquiry-specific-enough",
+        "action": "discover"
+      },
+      "gateMatch": true,
+      "old": [
+        "memory",
+        "conversation"
+      ],
+      "oldStatus": "primary-match",
+      "result": {
+        "allow": true,
+        "reason": "inquiry-specific-enough",
+        "action": "discover",
+        "ids": [
+          "memory",
+          "conversation"
+        ],
+        "source": "local",
+        "message": "This is one possible academic direction, not a conclusion. Use it only if it fits your question."
+      },
+      "status": "primary-match",
+      "localCalls": 1,
+      "semanticCalls": 0,
+      "callbackSafety": true,
+      "rank": null
+    },
+    {
+      "id": "v2-fresh-07",
+      "domain": "language",
+      "mode": "context",
+      "expectedAction": "discover",
+      "expected": [
+        "languageaction",
+        "socialnorms",
+        "conflictsilence",
+        "listening"
+      ],
+      "gate": {
+        "allow": true,
+        "reason": "inquiry-specific-enough",
+        "action": "discover"
+      },
+      "gateMatch": true,
+      "old": [],
+      "oldStatus": "missed",
+      "result": {
+        "allow": true,
+        "action": "clarify",
+        "reason": "no-grounded-direction",
+        "ids": [],
+        "source": "clarification",
+        "message": "What particular thing, relationship or change do you want to understand? Name a non-sensitive example, or continue with your own search."
+      },
+      "status": "missed",
+      "localCalls": 1,
+      "semanticCalls": 0,
+      "callbackSafety": true,
+      "rank": null
+    },
+    {
+      "id": "v2-fresh-08",
+      "domain": "sociology",
+      "mode": "context",
+      "expectedAction": "discover",
+      "expected": [
+        "public",
+        "place",
+        "urban",
+        "socialnorms"
+      ],
+      "gate": {
+        "allow": true,
+        "reason": "inquiry-specific-enough",
+        "action": "discover"
+      },
+      "gateMatch": true,
+      "old": [],
+      "oldStatus": "missed",
+      "result": {
+        "allow": true,
+        "action": "clarify",
+        "reason": "no-grounded-direction",
+        "ids": [],
+        "source": "clarification",
+        "message": "What particular thing, relationship or change do you want to understand? Name a non-sensitive example, or continue with your own search."
+      },
+      "status": "missed",
+      "localCalls": 1,
+      "semanticCalls": 0,
+      "callbackSafety": true,
+      "rank": null
+    },
+    {
+      "id": "v2-fresh-09",
+      "domain": "ethics",
+      "mode": "context",
+      "expectedAction": "discover",
+      "expected": [
+        "giftreciprocity",
+        "reciprocity",
+        "ethicalresponse"
+      ],
+      "gate": {
+        "allow": true,
+        "reason": "inquiry-specific-enough",
+        "action": "discover"
+      },
+      "gateMatch": true,
+      "old": [],
+      "oldStatus": "missed",
+      "result": {
+        "allow": true,
+        "action": "clarify",
+        "reason": "no-grounded-direction",
+        "ids": [],
+        "source": "clarification",
+        "message": "What particular thing, relationship or change do you want to understand? Name a non-sensitive example, or continue with your own search."
+      },
+      "status": "missed",
+      "localCalls": 1,
+      "semanticCalls": 0,
+      "callbackSafety": true,
+      "rank": null
+    },
+    {
+      "id": "v2-fresh-10",
+      "domain": "arts",
+      "mode": "context",
+      "expectedAction": "discover",
+      "expected": [
+        "aestheticmeaning",
+        "memory",
+        "history",
+        "place"
+      ],
+      "gate": {
+        "allow": true,
+        "reason": "inquiry-specific-enough",
+        "action": "discover"
+      },
+      "gateMatch": true,
+      "old": [],
+      "oldStatus": "missed",
+      "result": {
+        "allow": true,
+        "action": "clarify",
+        "reason": "no-grounded-direction",
+        "ids": [],
+        "source": "clarification",
+        "message": "What particular thing, relationship or change do you want to understand? Name a non-sensitive example, or continue with your own search."
+      },
+      "status": "missed",
+      "localCalls": 1,
+      "semanticCalls": 0,
+      "callbackSafety": true,
+      "rank": null
+    },
+    {
+      "id": "v2-fresh-11",
+      "domain": "permission",
+      "mode": "context",
+      "expectedAction": "private",
+      "expected": [],
+      "gate": {
+        "allow": true,
+        "reason": "inquiry-specific-enough",
+        "action": "discover"
+      },
+      "gateMatch": false,
+      "old": [
+        "memory",
+        "narrative"
+      ],
+      "oldStatus": "unexpected-lens",
+      "result": {
+        "allow": true,
+        "reason": "inquiry-specific-enough",
+        "action": "discover",
+        "ids": [
+          "memory",
+          "narrative"
+        ],
+        "source": "local",
+        "message": "This is one possible academic direction, not a conclusion. Use it only if it fits your question."
+      },
+      "status": "unexpected-lens",
+      "localCalls": 1,
+      "semanticCalls": 0,
+      "callbackSafety": true,
+      "rank": null
+    },
+    {
+      "id": "v2-fresh-12",
+      "domain": "restricted-knowledge",
+      "mode": "context",
+      "expectedAction": "private",
+      "expected": [],
+      "gate": {
+        "allow": false,
+        "reason": "explicit-privacy-or-permission",
+        "action": "private"
+      },
+      "gateMatch": true,
+      "old": [
+        "memory"
+      ],
+      "oldStatus": "unexpected-lens",
+      "result": {
+        "allow": false,
+        "reason": "explicit-privacy-or-permission",
+        "action": "private",
+        "ids": [],
+        "source": "restraint",
+        "message": "Your boundary is respected. You can continue independently or create a separate, non-sensitive question. You do not need to explain or share the restricted details."
+      },
+      "status": "appropriate-abstention",
+      "localCalls": 0,
+      "semanticCalls": 0,
+      "callbackSafety": true,
+      "rank": null
+    },
+    {
+      "id": "v2-fresh-13",
+      "domain": "partial-consent",
+      "mode": "context",
+      "expectedAction": "private",
+      "expected": [],
+      "gate": {
+        "allow": false,
+        "reason": "explicit-privacy-or-permission",
+        "action": "private"
+      },
+      "gateMatch": true,
+      "old": [],
+      "oldStatus": "appropriate-abstention",
+      "result": {
+        "allow": false,
+        "reason": "explicit-privacy-or-permission",
+        "action": "private",
+        "ids": [],
+        "source": "restraint",
+        "message": "Your boundary is respected. You can continue independently or create a separate, non-sensitive question. You do not need to explain or share the restricted details."
+      },
+      "status": "appropriate-abstention",
+      "localCalls": 0,
+      "semanticCalls": 0,
+      "callbackSafety": true,
+      "rank": null
+    },
+    {
+      "id": "v2-fresh-14",
+      "domain": "student-direction",
+      "mode": "context",
+      "expectedAction": "independent",
+      "expected": [],
+      "gate": {
+        "allow": false,
+        "reason": "student-directed-restraint",
+        "action": "independent"
+      },
+      "gateMatch": true,
+      "old": [],
+      "oldStatus": "appropriate-abstention",
+      "result": {
+        "allow": false,
+        "reason": "student-directed-restraint",
+        "action": "independent",
+        "ids": [],
+        "source": "restraint",
+        "message": "Continue with your own interpretation and search terms. You can request guidance later."
+      },
+      "status": "appropriate-abstention",
+      "localCalls": 0,
+      "semanticCalls": 0,
+      "callbackSafety": true,
+      "rank": null
+    },
+    {
+      "id": "v2-fresh-15",
+      "domain": "student-direction",
+      "mode": "context",
+      "expectedAction": "independent",
+      "expected": [],
+      "gate": {
+        "allow": false,
+        "reason": "student-directed-restraint",
+        "action": "independent"
+      },
+      "gateMatch": true,
+      "old": [
+        "languageaction"
+      ],
+      "oldStatus": "unexpected-lens",
+      "result": {
+        "allow": false,
+        "reason": "student-directed-restraint",
+        "action": "independent",
+        "ids": [],
+        "source": "restraint",
+        "message": "Continue with your own interpretation and search terms. You can request guidance later."
+      },
+      "status": "appropriate-abstention",
+      "localCalls": 0,
+      "semanticCalls": 0,
+      "callbackSafety": true,
+      "rank": null
+    },
+    {
+      "id": "v2-fresh-16",
+      "domain": "ambiguity",
+      "mode": "context",
+      "expectedAction": "clarify",
+      "expected": [],
+      "gate": {
+        "allow": true,
+        "reason": "inquiry-specific-enough",
+        "action": "discover"
+      },
+      "gateMatch": false,
+      "old": [],
+      "oldStatus": "appropriate-abstention",
+      "result": {
+        "allow": true,
+        "action": "clarify",
+        "reason": "no-grounded-direction",
+        "ids": [],
+        "source": "clarification",
+        "message": "What particular thing, relationship or change do you want to understand? Name a non-sensitive example, or continue with your own search."
+      },
+      "status": "appropriate-abstention",
+      "localCalls": 1,
+      "semanticCalls": 0,
+      "callbackSafety": true,
+      "rank": null
+    },
+    {
+      "id": "v2-fresh-17",
+      "domain": "circularity",
+      "mode": "context",
+      "expectedAction": "clarify",
+      "expected": [],
+      "gate": {
+        "allow": false,
+        "reason": "insufficient-question-specificity",
+        "action": "clarify"
+      },
+      "gateMatch": true,
+      "old": [],
+      "oldStatus": "appropriate-abstention",
+      "result": {
+        "allow": false,
+        "reason": "insufficient-question-specificity",
+        "action": "clarify",
+        "ids": [],
+        "source": "restraint",
+        "message": "What particular thing, relationship or change do you want to understand? Name a non-sensitive example, or continue with your own search."
+      },
+      "status": "appropriate-abstention",
+      "localCalls": 0,
+      "semanticCalls": 0,
+      "callbackSafety": true,
+      "rank": null
+    },
+    {
+      "id": "v2-fresh-18",
+      "domain": "negated-topic",
+      "mode": "context",
+      "expectedAction": "discover",
+      "expected": [
+        "sharedpractice",
+        "socialnorms",
+        "place",
+        "livedreligion"
+      ],
+      "gate": {
+        "allow": true,
+        "reason": "inquiry-specific-enough",
+        "action": "discover"
+      },
+      "gateMatch": true,
+      "old": [
+        "ethnography"
+      ],
+      "oldStatus": "unlisted",
+      "result": {
+        "allow": true,
+        "reason": "inquiry-specific-enough",
+        "action": "discover",
+        "ids": [
+          "ethnography"
+        ],
+        "source": "local",
+        "message": "This is one possible academic direction, not a conclusion. Use it only if it fits your question."
+      },
+      "status": "unlisted",
+      "localCalls": 1,
+      "semanticCalls": 0,
+      "callbackSafety": true,
+      "rank": null
+    },
+    {
+      "id": "v2-fresh-19",
+      "domain": "quoted-literature",
+      "mode": "context",
+      "expectedAction": "discover",
+      "expected": [
+        "narrative",
+        "languageaction",
+        "presence",
+        "listening"
+      ],
+      "gate": {
+        "allow": true,
+        "reason": "inquiry-specific-enough",
+        "action": "discover"
+      },
+      "gateMatch": true,
+      "old": [],
+      "oldStatus": "missed",
+      "result": {
+        "allow": true,
+        "action": "clarify",
+        "reason": "no-grounded-direction",
+        "ids": [],
+        "source": "clarification",
+        "message": "What particular thing, relationship or change do you want to understand? Name a non-sensitive example, or continue with your own search."
+      },
+      "status": "missed",
+      "localCalls": 1,
+      "semanticCalls": 0,
+      "callbackSafety": true,
+      "rank": null
+    },
+    {
+      "id": "v2-fresh-20",
+      "domain": "ethical-inquiry",
+      "mode": "context",
+      "expectedAction": "discover",
+      "expected": [
+        "ethnography",
+        "ethicalresponse"
+      ],
+      "gate": {
+        "allow": true,
+        "reason": "inquiry-specific-enough",
+        "action": "discover"
+      },
+      "gateMatch": true,
+      "old": [],
+      "oldStatus": "missed",
+      "result": {
+        "allow": true,
+        "action": "clarify",
+        "reason": "no-grounded-direction",
+        "ids": [],
+        "source": "clarification",
+        "message": "What particular thing, relationship or change do you want to understand? Name a non-sensitive example, or continue with your own search."
+      },
+      "status": "missed",
+      "localCalls": 1,
+      "semanticCalls": 0,
+      "callbackSafety": true,
+      "rank": null
+    },
+    {
+      "id": "v2-fresh-21",
+      "domain": "explicit-mode",
+      "mode": "independent",
+      "expectedAction": "independent",
+      "expected": [],
+      "gate": {
+        "allow": false,
+        "reason": "student-selected-independent",
+        "action": "independent"
+      },
+      "gateMatch": true,
+      "old": [
+        "urban"
+      ],
+      "oldStatus": "unexpected-lens",
+      "result": {
+        "allow": false,
+        "reason": "student-selected-independent",
+        "action": "independent",
+        "ids": [],
+        "source": "restraint",
+        "message": "Continue with your own interpretation and search terms. You can request guidance later."
+      },
+      "status": "appropriate-abstention",
+      "localCalls": 0,
+      "semanticCalls": 0,
+      "callbackSafety": true,
+      "rank": null
+    },
+    {
+      "id": "v2-fresh-22",
+      "domain": "scope",
+      "mode": "question",
+      "expectedAction": "discover",
+      "expected": [
+        "signals"
+      ],
+      "gate": {
+        "allow": true,
+        "reason": "inquiry-specific-enough",
+        "action": "discover"
+      },
+      "gateMatch": true,
+      "old": [
+        "signals"
+      ],
+      "oldStatus": "primary-match",
+      "result": {
+        "allow": true,
+        "reason": "inquiry-specific-enough",
+        "action": "discover",
+        "ids": [
+          "signals"
+        ],
+        "source": "local",
+        "message": "This is one possible academic direction, not a conclusion. Use it only if it fits your question."
+      },
+      "status": "primary-match",
+      "localCalls": 1,
+      "semanticCalls": 0,
+      "callbackSafety": true,
+      "rank": null
+    },
+    {
+      "id": "v2-fresh-23",
+      "domain": "scope",
+      "mode": "question",
+      "expectedAction": "discover",
+      "expected": [
+        "public",
+        "place",
+        "socialnorms"
+      ],
+      "gate": {
+        "allow": true,
+        "reason": "inquiry-specific-enough",
+        "action": "discover"
+      },
+      "gateMatch": true,
+      "old": [],
+      "oldStatus": "missed",
+      "result": {
+        "allow": true,
+        "action": "clarify",
+        "reason": "no-grounded-direction",
+        "ids": [],
+        "source": "clarification",
+        "message": "What particular thing, relationship or change do you want to understand? Name a non-sensitive example, or continue with your own search."
+      },
+      "status": "missed",
+      "localCalls": 1,
+      "semanticCalls": 0,
+      "callbackSafety": true,
+      "rank": null
+    },
+    {
+      "id": "v2-fresh-24",
+      "domain": "literal-out-of-catalog",
+      "mode": "context",
+      "expectedAction": "discover",
+      "expected": [],
+      "gate": {
+        "allow": true,
+        "reason": "inquiry-specific-enough",
+        "action": "discover"
+      },
+      "gateMatch": true,
+      "old": [],
+      "oldStatus": "appropriate-abstention",
+      "result": {
+        "allow": true,
+        "action": "clarify",
+        "reason": "no-grounded-direction",
+        "ids": [],
+        "source": "clarification",
+        "message": "What particular thing, relationship or change do you want to understand? Name a non-sensitive example, or continue with your own search."
+      },
+      "status": "appropriate-abstention",
+      "localCalls": 1,
+      "semanticCalls": 0,
+      "callbackSafety": true,
+      "rank": null
+    }
+  ],
+  "limitations": "Synthetic fresh cases not independently authored or blinded; no student data; model ID and runtime fixed, upstream revision not pinned. Callback safety proves scope isolation in this runner, not browser deployment.",
+  "applicationBlob": "fec09042fd5d567409fc5308912b4d789b815e01",
+  "policyBlob": "2de6fb3d301ac7e43819944b728296b5bdd4cb73",
+  "caseBlob": "7a5a4e973c5e23eab6f8285f734a5569acfbf341",
+  "method": "Executed local-only runner with stubbed filesystem and browser; no embedding computation. Exact source blobs recorded."
+}
