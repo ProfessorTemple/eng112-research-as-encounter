@@ -1,0 +1,61 @@
+{
+  "checks": [
+    {
+      "name": "no request",
+      "actual": "independent",
+      "localCalls": 0,
+      "semanticCalls": 0,
+      "pass": true
+    },
+    {
+      "name": "no permission",
+      "actual": "permission",
+      "localCalls": 0,
+      "semanticCalls": 0,
+      "pass": true
+    },
+    {
+      "name": "explicit false",
+      "actual": "permission",
+      "localCalls": 0,
+      "semanticCalls": 0,
+      "pass": true
+    },
+    {
+      "name": "explicit context",
+      "actual": "clarify",
+      "localCalls": 1,
+      "semanticCalls": 1,
+      "pass": true
+    },
+    {
+      "name": "question-only",
+      "actual": "clarify",
+      "localCalls": 1,
+      "semanticCalls": 0,
+      "pass": true
+    },
+    {
+      "name": "independent",
+      "actual": "independent",
+      "localCalls": 0,
+      "semanticCalls": 0,
+      "pass": true
+    },
+    {
+      "name": "private",
+      "actual": "private",
+      "localCalls": 0,
+      "semanticCalls": 0,
+      "pass": true
+    },
+    {
+      "name": "detected boundary overrides confirmation",
+      "actual": "private",
+      "localCalls": 0,
+      "semanticCalls": 0,
+      "pass": true
+    }
+  ],
+  "limitations": "Direct callback tests of research prototype only; explicit permission is an interaction control, not proof of legal or cultural consent or a complete privacy guarantee."
+}
