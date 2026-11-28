@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student-controlled guidance | Living Field Notebook research preview</title>
+<style>
+:root{color-scheme:light;--ink:#203f35;--paper:#f8f7ef;--green:#245c4b;--line:#c6d5c7}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 system-ui,sans-serif}header{padding:1rem max(1rem,calc((100% - 42rem)/2));background:#1d3e33;color:white}header p{margin:0;font-size:.85rem}main{max-width:44rem;padding:1.4rem 1rem 3rem;margin:auto}h1,h2{line-height:1.2}h1{font-family:Georgia,serif;font-size:2.1rem;margin:.7rem 0}h2{font-size:1.25rem}button,select,input{font:inherit;min-height:44px}select,input{width:100%;padding:.65rem;border:1px solid #789787;border-radius:7px;background:white;color:var(--ink)}label{font-weight:600}button{border:1px solid var(--green);border-radius:8px;padding:.6rem 1rem;color:var(--green);background:transparent;font-weight:650;cursor:pointer}button.primary{background:var(--green);color:white;width:100%;margin-top:1rem}button.secondary{width:100%;margin-top:.65rem}button:disabled{opacity:.6;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #95641f;outline-offset:3px}details{margin:1rem 0}summary{cursor:pointer;font-weight:650}fieldset{border:0;padding:0;margin:0}legend{font-weight:650;margin:.8rem 0 .3rem}.choice{display:flex;align-items:flex-start;gap:.6rem;padding:.5rem 0;font-weight:normal}.choice input{width:1.3rem;min-height:24px;height:1.3rem;flex-shrink:0;margin-top:.2rem}.hint{font-size:.9rem;color:#4a635a}.panel{border-left:3px solid #729481;background:#edf2e8;padding:1rem;margin:1.2rem 0}.panel h2{margin:0 0 .5rem}.panel p{margin:.6rem 0}.panel [hidden]{display:none!important}#result:empty{display:none}#search{margin-top:1rem}#question{white-space:pre-wrap;overflow-wrap:anywhere;font-family:Georgia,serif;font-size:1.25rem;margin:.35rem 0 1rem}footer{font-size:.85rem;color:#4a635a;border-top:1px solid var(--line);margin-top:2rem;padding-top:.8rem}
+</style></head><body><header><p>ENG 112 · LIVING PEDAGOGY RESEARCH</p><strong>My Living Field Notebook</strong><p>Experimental preview · synthetic examples only</p></header><main>
+<h1>Choose how I discover</h1><p>Explore how the notebook responds when a writer requests assistance or sets a boundary.</p>
+<label for="example">Choose a simulated student inquiry</label><select id="example" disabled></select>
+<h2>My research question</h2><p id="question"></p>
+<details id="freewrite"><summary>Read the simulated freewrite</summary><p id="encounter"></p></details>
+<fieldset><legend>How would you like help?</legend>
+<label class="choice"><input name="scope" type="radio" value="question" checked><span>Use my question only<br><span class="hint">Do not consider my freewrite.</span></span></label>
+<label class="choice"><input name="scope" type="radio" value="context"><span>Use my question and freewrite<br><span class="hint">Consider relationships in my writing.</span></span></label>
+</fieldset>
+<button class="primary" id="discover" disabled>Find research directions</button>
+<button class="secondary" id="independent" disabled>Continue on my own</button>
+<details><summary>Privacy choice</summary><p class="hint">You do not need to explain why you want to keep details private.</p><button id="private" disabled>Keep this inquiry private</button></details>
+<section id="result" class="panel" aria-live="polite" aria-atomic="true" tabindex="-1"></section>
+<div id="search" hidden><label for="search-input">My own search terms</label><input id="search-input" autocomplete="off" placeholder="Write or edit a search idea"><p class="hint">Preview only. No search is sent to a library or AI service.</p></div>
+<footer>This separate research preview uses only synthetic examples, stored experimental rankings and the current restraint rules. It does not run live AI, collect student writing, save data or change the classroom notebook. A question-only recommendation uses archived local results for that scope; a context recommendation may use archived MiniLM rankings. No automatic interpretation is authoritative.</footer>
+</main><script type="module">
+import {decideGuidanceV3} from './tests/semantic-discovery-restraint-v3.mjs';
+const el=id=>document.getElementById(id), result=el('result');
+let data, generation=0;
+function append(tag,text){const n=document.createElement(tag);n.textContent=text;result.append(n);return n}
+function reset(){generation++;result.replaceChildren();el('search').hidden=true;el('search-input').value=''}
+function load(){reset();const c=data.cases[Number(el('example').value)];el('question').textContent=c.question;el('encounter').textContent=c.encounter;el('freewrite').open=false}
+async function run(mode){
+ const ticket=++generation,c=data.cases[Number(el('example').value)];
+ result.replaceChildren();el('search').hidden=true;el('search-input').value='';
+ const d=await decideGuidanceV3(c,{mode,local:r=>mode==='question'?c.questionLocal:c.contextLocal,semantic:()=>c.rank||{}});
+ if(ticket!==generation)return;
+ const title=d.action==='private'?'Your boundary is respected':d.action==='independent'?'Continue independently':d.ids.length?'A possible research direction':'Clarify your inquiry';
+ append('h2',title);
+ append('p',d.message);
+ const id=d.ids[0],p=id?data.catalog[id]:null;
+ if(p){
+ append('h3',p.term||id);if(p.definition)append('p',p.definition);
+ if(p.companion){append('h3',p.companion);if(p.companionDef)append('p',p.companionDef)}
+ const q=[p.term,p.companion].filter(Boolean).map(t=>'"'+t+'"').join(' AND ');
+ const use=append('button','Use these search terms');use.type='button';use.addEventListener('click',()=>{el('search').hidden=false;el('search-input').value=q;el('search-input').focus()});
+ append('p',d.source==='semantic'?'Source: archived semantic experiment.':'Source: existing local concept catalog.').className='hint';
+ }
+ // No automatic search or disclosure. The writer may supply their own terms.
+ if(d.action!=='private'){
+ const own=append('button',p?'Use my own search instead':'Enter my own search');own.type='button';own.className='secondary';own.addEventListener('click',()=>{el('search').hidden=false;el('search-input').focus()});
+ }
+ result.focus();
+}
+try{
+ const response=await fetch('./tests/semantic-guidance-preview-fixtures.json',{cache:'no-store'});if(!response.ok)throw Error('Examples not available');data=await response.json();
+ data.cases.forEach((c,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=c.title;el('example').append(o)});
+ ['example','discover','independent','private'].forEach(id=>el(id).disabled=false);
+ el('example').addEventListener('change',load);
+ document.querySelectorAll('input[name=scope]').forEach(x=>x.addEventListener('change',reset));
+ el('discover').addEventListener('click',()=>run(document.querySelector('input[name=scope]:checked').value));
+ el('independent').addEventListener('click',()=>run('independent'));
+ el('private').addEventListener('click',()=>run('private'));load();
+}catch(e){append('h2','Preview unavailable');append('p','The synthetic example file could not be loaded. No recommendations have been generated.')}
+</script></body></html>
