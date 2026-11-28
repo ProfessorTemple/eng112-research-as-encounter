@@ -15,6 +15,7 @@ jobs:
           node-version: '22'
       - run: node tests/notebook-persistence-direct.cjs
       - run: node tests/notebook-independence-direct.cjs
+      - run: node tests/notebook-intelligence-direct.cjs
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
