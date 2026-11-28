@@ -1,0 +1,49 @@
+name: Interdisciplinary discovery experiment
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/interdisciplinary-discovery-experiment.yml
+      - tests/interdisciplinary-discovery-experiment.mjs
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/interdisciplinary-discovery-experiment.mjs > discovery-local.json
+      - run: node -e 'console.log(JSON.stringify(require("./discovery-local.json").reports,null,2))'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: discovery-local
+          path: discovery-local.json
+  embeddings:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - model: Xenova/all-MiniLM-L6-v2
+            name: minilm
+          - model: Xenova/e5-small-v2
+            name: e5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false @huggingface/transformers@3.7.2
+      - name: Compare semantic retrieval approaches using synthetic cases only
+        env:
+          EMBEDDING_MODEL: ${{ matrix.model }}
+        run: node tests/interdisciplinary-discovery-experiment.mjs > discovery-semantic.json
+      - run: node -e 'console.log(JSON.stringify(require("./discovery-semantic.json").reports,null,2))'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: discovery-${{ matrix.name }}
+          path: discovery-semantic.json
