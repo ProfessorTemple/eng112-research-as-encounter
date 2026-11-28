@@ -22,3 +22,26 @@ test('manual citation entry proceeds while DOI service is stalled, and late data
   expect(saved.title).toBe('My verified title');expect(saved.author).toBe('My verified author');expect(saved.essayDraft).toBe('Preserve my own writing.');
  }finally{unblock();}
 });
+
+const uncertainDraft='I wonder whether silence might express respect rather than avoidance.';
+async function openGuidance(page,notes,draft=uncertainDraft){
+ await page.goto(url);
+ await page.evaluate(([k,v])=>localStorage.setItem(k,JSON.stringify(v)),[KEY,{step:20,encounter:'A bird crossed the river.',essayDraft:draft,notes,journalStage:'saved',quietRevision:false}]);
+ await page.reload();
+ await page.getByText('Writing tools and research',{exact:true}).click();
+ await page.locator('#input-essayDraft').evaluate(e=>{e.focus();e.setSelectionRange(0,e.value.length)});
+ await page.getByRole('button',{name:'Find evidence connections for this paragraph',exact:true}).click();
+}
+test('uncertainty remains open when an available note uses different language',async({page})=>{
+ await openGuidance(page,[{id:'n1',title:'Unrelated note',passage:'Rainfall levels varied throughout the summer.',location:'p. 2'}]);
+ await expect(page.getByRole('heading',{name:'Keep the question open',exact:true})).toBeVisible();
+ await expect(page.getByText('What are two possible interpretations of the experience, and what observation or source could help you distinguish them?',{exact:true})).toBeVisible();
+ await expect(page.locator('#input-essayDraft')).toHaveValue(uncertainDraft);
+});
+test('a missing attachment is reported as incomplete retrieval rather than intellectual uncertainty',async({page})=>{
+ await openGuidance(page,[{id:'n1',title:'Unavailable attachment',pdfId:'nonexistent-pdf',passage:'Rainfall levels varied throughout the summer.',location:'p. 2'}]);
+ await expect(page.getByRole('heading',{name:'Some evidence could not be checked',exact:true})).toBeVisible();
+ await expect(page.getByText('The search is incomplete, not a judgment about your evidence.',{exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Keep the question open',exact:true})).toHaveCount(0);
+ await expect(page.locator('#input-essayDraft')).toHaveValue(uncertainDraft);
+});
