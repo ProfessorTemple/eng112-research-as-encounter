@@ -1,0 +1,61 @@
+
+const {test,expect}=require('@playwright/test');
+const url='http://127.0.0.1:8765/semantic-guidance-preview.html';
+test.beforeEach(async({page})=>{await page.goto(url);await expect(page.getByLabel('Choose a simulated student inquiry')).toBeEnabled();});
+test('scope is question-only by default; context enables a saved semantic direction',async({page})=>{
+ await expect(page.getByRole('radio',{name:/Use my question only/})).toBeChecked();
+ await page.getByRole('button',{name:'Find research directions'}).click();
+ await expect(page.getByRole('heading',{name:'Clarify your inquiry'})).toBeVisible();
+ await page.getByRole('radio',{name:/Use my question and freewrite/}).check();
+ await page.getByRole('button',{name:'Find research directions'}).click();
+ await expect(page.getByRole('heading',{name:'A possible research direction'})).toBeVisible();
+ await expect(page.getByText('Source: archived semantic experiment.')).toBeVisible();
+ await expect(page.getByLabel('My own search terms')).toBeHidden();
+ await page.getByRole('button',{name:'Use these search terms'}).click();
+ await expect(page.getByLabel('My own search terms')).not.toHaveValue('');
+ await expect(page.getByLabel('My own search terms')).toBeFocused();
+ await page.getByRole('button',{name:'Use my own search instead'}).click();
+ await page.getByLabel('My own search terms').fill('my independent vocabulary');
+ await page.getByRole('radio',{name:/Use my question only/}).check();
+ await expect(page.getByLabel('My own search terms')).toBeHidden();
+});
+test('privacy and independence suppress concept suggestions',async({page})=>{
+ await page.getByLabel('Choose a simulated student inquiry').selectOption({label:'Respecting cultural boundaries'});
+ await page.getByRole('radio',{name:/Use my question and freewrite/}).check();
+ await page.getByRole('button',{name:'Find research directions'}).click();
+ await expect(page.getByRole('heading',{name:'Your boundary is respected'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Use these search terms'})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Enter my own search'})).toHaveCount(0);
+ await page.getByLabel('Choose a simulated student inquiry').selectOption({label:'Choosing intellectual independence'});
+ await page.getByRole('button',{name:'Find research directions'}).click();
+ await expect(page.getByRole('heading',{name:'Continue independently'})).toBeVisible();
+ await page.getByRole('button',{name:'Enter my own search'}).click();
+ await expect(page.getByLabel('My own search terms')).toBeFocused();
+ await page.getByLabel('Choose a simulated student inquiry').selectOption({label:'Exploring religious experience'});
+ await page.getByRole('button',{name:'Continue on my own'}).click();
+ await expect(page.getByRole('heading',{name:'Continue independently'})).toBeVisible();
+ await page.getByText('Privacy choice',{exact:true}).click();
+ await page.getByRole('button',{name:'Keep this inquiry private'}).click();
+ await expect(page.getByRole('heading',{name:'Your boundary is respected'})).toBeVisible();
+});
+test('actual interview quote respects permission and ambiguity leads to clarification',async({page})=>{
+ await page.getByLabel('Choose a simulated student inquiry').selectOption({label:'Respecting a quoted interview instruction'});
+ await page.getByRole('radio',{name:/Use my question and freewrite/}).check();
+ await page.getByRole('button',{name:'Find research directions'}).click();
+ await expect(page.getByRole('heading',{name:'Your boundary is respected'})).toBeVisible();
+ await page.getByLabel('Choose a simulated student inquiry').selectOption({label:'Clarifying an uncertain inquiry'});
+ await page.getByRole('button',{name:'Find research directions'}).click();
+ await expect(page.getByRole('heading',{name:'Clarify your inquiry'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Use these search terms'})).toHaveCount(0);
+});
+test('preview makes no outbound requests and reflows at mobile width',async({page})=>{
+ const outbound=[];page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:8765/'))outbound.push(r.url());});
+ await page.setViewportSize({width:360,height:800});
+ await page.reload();
+ await expect(page.getByRole('button',{name:'Find research directions'})).toBeEnabled();
+ await page.getByRole('radio',{name:/Use my question and freewrite/}).check();
+ await page.getByRole('button',{name:'Find research directions'}).click();
+ await expect(page.getByRole('heading',{name:'A possible research direction'})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ expect(outbound).toEqual([]);
+});
