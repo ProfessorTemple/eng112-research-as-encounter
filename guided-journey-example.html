@@ -230,8 +230,8 @@ function usefulDiscoveryWord(value){
 function wordOptions(text,selected=state.words,custom=state.customWords||[]){
  const source=String(text||''),out=[],seen=new Set();
  const add=v=>{const w=norm(v);if(w&&!seen.has(w)){seen.add(w);out.push(w);}};
- for(const w of [...selected,...custom])add(w);
- const savedCount=out.length;
+ const saved=[...new Set([...selected,...custom].map(norm))].filter(Boolean);
+ const savedCount=0;
  const patterns=[
  /\bwaffle house\b/gi,/\bholiday miracle\b/gi,/\btraffic jam\b/gi,/\bholiday dinner\b/gi,/\bartificial light\b/gi,/\b(?:family|cultural|collective|shared|childhood) memor(?:y|ies)\b/gi,/\b(?:family|handwritten) recipes?\b/gi,/\b(?:individual|personal|cultural|shared|collective) identity\b/gi,/\b(?:sensory reach|sensory limits?|limited power|limits of perception|lived experience|bodily awareness)\b/gi,/\b(?:the same ocean|same ocean)\b/gi,/\b(?:gifts? shared with (?:me|us|them)|sharing back|giving back|give back|receiv(?:e|ing) gifts?|mutual care)\b/gi,/\b(?:deeply gracious|loving embrace|holding hands|held hands|sense of belonging|sense of connection)\b/gi,/\b(?:age of \d+|growing older|getting older|when I was younger|as I age)\b/gi,/\b(?:vastness|gratitude|reciprocity|interconnectedness|grandfather|grandmother|parents|waiting|fireflies|trees|memory|silence|belonging)\b/gi,/\b(?:being )?late\b/gi];
  const matches=[];for(const p of patterns)for(const m of source.matchAll(p))matches.push({w:m[0],i:m.index});
@@ -242,14 +242,14 @@ function wordOptions(text,selected=state.words,custom=state.customWords||[]){
  const stop=new Set('i me my the and to a an of was were it in on with for that is be have had do did not but they them we you your as at so from can would could when what how why about again go looked remember getting always like into any than this there these those each over under their our even fact sometimes allows only'.split(' '));
  const tokens=source.match(/[\p{L}][\p{L}-]*/gu)||[];
  for(const w of tokens)if(out.length<savedCount+10&&w.length>3&&!stop.has(norm(w))&&usefulDiscoveryWord(w)&&!out.some(x=>x.split(' ').includes(norm(w))))add(w);
- return out;
+ return [...new Set([...out,...saved])];
 }
 function inquiryQuestionForm(text){
  const q=String(text||'').trim();return /\?\s*$/.test(q)||/^(?:how|why|what|when|where|who|which|whether|to what extent|in what ways|can|could|does|do|did|is|are|should|might|would|will)\b/i.test(q)||/^(?:investigate|explore|examine|consider|understand|i (?:want|hope|aim|wonder|am interested))\b/i.test(q);
 }
 function reflectionQuestions(text,encounter,words=[]){
  const q=String(text||'').trim();if(!q||inquiryQuestionForm(q))return [];
- const context=[q,...words].join(' '),whole=[context,encounter].join(' '),out=[];
+ const context=[q,...words.filter(w=>inquiryTermsMatch(q,w))].join(' '),qTerms=new Set(continuityTerms(q)),anchored=continuityTerms(encounter).filter(t=>qTerms.has(t)).length>=2,whole=anchored?[context,encounter].join(' '):context,out=[];
  if(/\b(?:vastness|limits?|limited|sensory reach|perceiv\w*|perception)\b/i.test(context)&&/\b(?:ocean|atmosphere|world|sens\w*|perceiv\w*|perception)\b/i.test(context))out.push('How do the limits of my sensory perception shape my understanding of my relationship with the world?');
  if(/\b(?:younger|older|aging|age of \d+|as I age)\b/i.test(whole)&&/\b(?:gratitude|gracious|grateful|gifts?|appreciat\w*)\b/i.test(whole))out.push('How might growing older change the way I recognize and appreciate what I receive from the world?');
  if(/\b(?:gifts?|receiv\w*|shared with)\b/i.test(whole)&&/\b(?:sharing back|giving back|give back|reciproc\w*|returning care)\b/i.test(whole))out.push('What is the difference between receiving gifts and responding through reciprocal relationships?');
@@ -1512,7 +1512,7 @@ function discoveredDirections(st,question){
  return candidates.sort((a,b)=>b.rank-a.rank).slice(0,1);
 }
 function reflectiveTranslationModels(){return [
- {id:'perceptionlimits',conceptPair:true,groups:[/\b(?:vastness|limits?|limited|sensory reach|sensory perception|perception|perceiv\w*)\b/i,/\b(?:ocean|atmosphere|world|understand\w*|interconnect\w*|bodily|senses?|awareness)\b/i,/\b(?:vastness|limits?|limited|sensory reach|sensory perception|perceiv\w*|perception)\b/i],term:'embodied perception',definition:'How bodily experience and the senses shape what we perceive.',companion:'phenomenology',companionDef:'A philosophical approach to examining lived experience.',question:'What can you perceive directly, and what remains beyond your immediate experience?'},
+ {id:'perceptionlimits',conceptPair:true,groups:[/\b(?:sensory reach|sensory perception|perception|perceiv\w*|limits? of (?:my |our |human )?(?:senses?|understanding|awareness)|(?:can[’']t|cannot|couldn[’']t|unable to|hard to)\s+(?:\w+\s+){0,2}(?:understand|comprehend|grasp)\b[^.!?]{0,55}\bvastness)\b/i,/\b(?:ocean|atmosphere|world|understand\w*|interconnect\w*|bodily|senses?|sensory|awareness)\b/i],term:'embodied perception',definition:'How bodily experience and the senses shape what we perceive.',companion:'phenomenology',companionDef:'A philosophical approach to examining lived experience.',question:'What can you perceive directly, and what remains beyond your immediate experience?'},
  {id:'lifecoursegratitude',conceptPair:true,groups:[/\b(?:age|aging|ageing|older|younger|later life|life course|growing older|years old)\b/i,/\b(?:gratitude|grateful|gracious|gifts?|appreciat\w*|perspective|awareness)\b/i],term:'gratitude',definition:'Recognition and appreciation of what one receives or values.',companion:'aging',companionDef:'Changes across the life course, including shifts in experience and perspective.',question:'What has changed in how you recognize or respond to what you receive?'},
  {id:'giftreciprocity',conceptPair:true,groups:[/\b(?:gifts?|receiv\w*|sharing|shared|giving|care)\b/i,/\b(?:reciproc\w*|sharing back|giving back|give back|returning care|mutual|respond\w*)\b/i],term:'reciprocity',definition:'Mutual response, exchange or responsibility within relationships.',companion:'gift exchange',companionDef:'Giving and receiving understood through the relationships they sustain.',question:'How does receiving differ from responding, and what kind of relationship is involved?'},
  {id:'relationalidentity',conceptPair:true,groups:[/\b(?:identity|individuality|individual identity|selfhood|individual self)\b/i,/\b(?:interconnect\w*|relationships?|relational|belonging|unity|whole|connectedness|connect\w*)\b/i],term:'relational identity',definition:'Understanding identity through the relationships in which a person or being participates.',companion:'relational ontology',companionDef:'A philosophical account in which relationships are fundamental to understanding existence.',question:'How might individuality and connection coexist without assuming they are opposites?'}
@@ -1569,7 +1569,7 @@ function translationDirections(question,encounter='',words=[]){
  const cues=new Set(semanticCues(q));
  const context=contextDiscernment(q);if(context)cues.add(context.id);
  return [...translationModels(),...extraTranslationModels(),...additionalHumanModels(),...reflectiveTranslationModels(),...semanticModels(),...contextualModels()].map((m,i)=>{
-  const exact=m.groups.length>0&&m.groups.every(g=>g.test(q)),natureSpecific=['ecology','urban','wellbeing','time','weather','reciprocity','ontology','labor'].includes(m.id),grounded=m.groups.every(g=>g.test(text))&&m.groups.some(g=>g.test(q))&&(!natureSpecific||m.groups.every(g=>g.test(q)));
+  const exact=m.groups.length>0&&m.groups.every(g=>g.test(q)),natureSpecific=['ecology','urban','wellbeing','time','weather','reciprocity','ontology','labor'].includes(m.id),grounded=m.groups.every(g=>g.test(text))&&m.groups.some(g=>g.test(q))&&(!natureSpecific&&!m.conceptPair||m.groups.every(g=>g.test(q)));
   const contextual=context&&m.id===context.id;
   const misleading=context&&['conflictsilence','uncertainmeaning','mixedmeaning'].includes(context.id)&&['presence','listening'].includes(m.id);
   return {...m,question:contextual?context.question:m.question,i,rank:misleading?0:contextual?4:exact?3:cues.has(m.id)?2:grounded?1:0};
