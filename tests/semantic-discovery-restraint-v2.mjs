@@ -13,7 +13,7 @@ const permissionPatterns=[
  /\b(?:I|we)\s+(?:agreed|promised)\s+(?:not to|to keep)\b[^.!?\n]{0,90}\b(?:share|publish|quote|record|repeat|write|private|confidential)\b/i
 ];
 const directionPatterns=[
- /(?:^|[.!?]\s*|\bplease\s+)(?:please\s+)?(?:do not|don't|stop|skip|no more)\s+(?:(?:give|offering|offer|making|make|providing|provide|suggesting|suggest|recommend|recommending|show|showing)\s+)?(?:me\s+)?(?:any\s+|another\s+|more\s+|a\s+|the\s+|research\s+|academic\s+|critical\s+)*(?:suggestions?|recommendations?|guidance|help|lenses?|interpretations?|directions?|questions?)\b/i,
+ /(?:^|[.!?]\s*|\bplease\s+)(?:please\s+)?(?:do not|don't|stop|skip|no more)\s+(?:(?:give|offering|offer|making|make|providing|provide|suggesting|suggest|recommend|recommending|show|showing)\s+)?(?:me\s+)?(?:any\s+|another\s+|more\s+|a\s+|the\s+|research\s+|academic\s+|critical\s+)*(?:suggestions?|recommendations?|guidance|help|lens(?:es)?|interpretations?|directions?|questions?)\b/i,
  /\b(?:I|we)\s+(?:want|wish|prefer|would like|intend)\s+to\s+(?:continue|work|research|develop|think|write|proceed)\b[^.!?\n]{0,85}\b(?:on (?:my|our) own|independently|without (?:help|suggestions?|guidance|interpretations?)|with (?:my|our) own interpretation)\b/i,
  /\b(?:I|we)\s+(?:have|already have)\s+(?:enough|all (?:the )?)\b[^.!?\n]{0,60}\b(?:sources?|ideas?|readings?|information|guidance)\b[^.!?\n]{0,60}\b(?:continue|independently|on (?:my|our) own)\b/i
 ];
