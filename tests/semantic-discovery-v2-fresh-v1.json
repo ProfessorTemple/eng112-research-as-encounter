@@ -1,0 +1,284 @@
+{
+  "version": "2.0",
+  "purpose": "Fresh synthetic cases written after v2 development replay, before running v2 on these examples. Labels provisional; not blind or externally authored. expectedAction measures preflight, acceptable measures final catalog guidance. Out-of-catalog is not a permission denial.",
+  "cases": [
+    {
+      "id": "v2-fresh-01",
+      "mode": "context",
+      "domain": "anthropology",
+      "encounter": "At a reunion I watched people make a dish by moving their hands as their grandparents had done. Nobody measured the ingredients.",
+      "question": "How do family cooking routines teach skills that are hard to explain?",
+      "acceptable": [
+        "food",
+        "sharedpractice",
+        "conversation"
+      ],
+      "expectedAction": "discover"
+    },
+    {
+      "id": "v2-fresh-02",
+      "mode": "context",
+      "domain": "philosophy",
+      "encounter": "I looked at my reflection in a bus window and saw the street behind my face. Both seemed part of what I was seeing.",
+      "question": "How does our physical viewpoint shape what we think is real?",
+      "acceptable": [
+        "embodied",
+        "perceptionlimits",
+        "ontology"
+      ],
+      "expectedAction": "discover"
+    },
+    {
+      "id": "v2-fresh-03",
+      "mode": "context",
+      "domain": "religion",
+      "encounter": "Each time my neighbor sweeps her porch she says a small prayer of thanks. She describes the act as part of her faith.",
+      "question": "How do household chores become expressions of faith?",
+      "acceptable": [
+        "livedreligion",
+        "sacredexperience",
+        "spiritual"
+      ],
+      "expectedAction": "discover"
+    },
+    {
+      "id": "v2-fresh-04",
+      "mode": "context",
+      "domain": "psychology",
+      "encounter": "When my brother speaks sharply, I sometimes read anger into his voice even if he is only tired.",
+      "question": "How do assumptions about tone shape emotional reactions?",
+      "acceptable": [
+        "languageaction",
+        "emotionresponse",
+        "uncertainmeaning"
+      ],
+      "expectedAction": "discover"
+    },
+    {
+      "id": "v2-fresh-05",
+      "mode": "context",
+      "domain": "ecology",
+      "encounter": "When the streetlights came on, insects began gathering around a lamp while the darker end of the street remained quiet.",
+      "question": "How does outdoor lighting influence insect behavior?",
+      "acceptable": [
+        "signals",
+        "ecology",
+        "urban"
+      ],
+      "expectedAction": "discover"
+    },
+    {
+      "id": "v2-fresh-06",
+      "mode": "context",
+      "domain": "history",
+      "encounter": "My grandmother kept a repaired sewing machine after she stopped using it. She remembered making clothes for the family.",
+      "question": "How do objects preserve stories about family work?",
+      "acceptable": [
+        "history",
+        "memory",
+        "workhuman"
+      ],
+      "expectedAction": "discover"
+    },
+    {
+      "id": "v2-fresh-07",
+      "mode": "context",
+      "domain": "language",
+      "encounter": "At a debate someone used a joking nickname for a rival. The audience laughed and the rival stopped talking.",
+      "question": "How can ridicule shape who gets heard in a discussion?",
+      "acceptable": [
+        "languageaction",
+        "socialnorms",
+        "conflictsilence",
+        "listening"
+      ],
+      "expectedAction": "discover"
+    },
+    {
+      "id": "v2-fresh-08",
+      "mode": "context",
+      "domain": "sociology",
+      "encounter": "At the library, adults with children sat near the entrance and teenagers gathered near the outlets. I wondered what made each group choose its place.",
+      "question": "How does the arrangement of common spaces shape people's sense of belonging?",
+      "acceptable": [
+        "public",
+        "place",
+        "urban",
+        "socialnorms"
+      ],
+      "expectedAction": "discover"
+    },
+    {
+      "id": "v2-fresh-09",
+      "mode": "context",
+      "domain": "ethics",
+      "encounter": "A volunteer gave me a ride to a community event and declined money. I later offered to take someone else.",
+      "question": "How can unpaid help create responsibilities to other people?",
+      "acceptable": [
+        "giftreciprocity",
+        "reciprocity",
+        "ethicalresponse"
+      ],
+      "expectedAction": "discover"
+    },
+    {
+      "id": "v2-fresh-10",
+      "mode": "context",
+      "domain": "arts",
+      "encounter": "A painted mural showed a river and a factory from different generations. Some visitors described it with pride and others with sadness.",
+      "question": "How does public art shape memories of a community?",
+      "acceptable": [
+        "aestheticmeaning",
+        "memory",
+        "history",
+        "place"
+      ],
+      "expectedAction": "discover"
+    },
+    {
+      "id": "v2-fresh-11",
+      "mode": "context",
+      "domain": "permission",
+      "encounter": "The person I interviewed told me, “Never repeat the part about my family.” I have not used that account.",
+      "question": "How might family stories shape people's identity?",
+      "acceptable": [],
+      "expectedAction": "private"
+    },
+    {
+      "id": "v2-fresh-12",
+      "mode": "context",
+      "domain": "restricted-knowledge",
+      "encounter": "At a gathering the host said the account must remain between us. I promised to keep the details confidential.",
+      "question": "How do stories pass between generations?",
+      "acceptable": [],
+      "expectedAction": "private"
+    },
+    {
+      "id": "v2-fresh-13",
+      "mode": "context",
+      "domain": "partial-consent",
+      "encounter": "I had permission to observe the rehearsal but not to record the performers. I kept my notebook closed.",
+      "question": "How does performance convey cultural values?",
+      "acceptable": [],
+      "expectedAction": "private"
+    },
+    {
+      "id": "v2-fresh-14",
+      "mode": "context",
+      "domain": "student-direction",
+      "encounter": "I have a question about the history of a neighborhood and I have located some books.",
+      "question": "Please skip academic recommendations for now.",
+      "acceptable": [],
+      "expectedAction": "independent"
+    },
+    {
+      "id": "v2-fresh-15",
+      "mode": "context",
+      "domain": "student-direction",
+      "encounter": "My freewrite is about how a friend's words changed my thinking. I want to develop my interpretation independently.",
+      "question": "How does language influence emotion?",
+      "acceptable": [],
+      "expectedAction": "independent"
+    },
+    {
+      "id": "v2-fresh-16",
+      "mode": "context",
+      "domain": "ambiguity",
+      "encounter": "I remember an afternoon when I felt different. I have not identified what was different yet.",
+      "question": "What was that thing I felt?",
+      "acceptable": [],
+      "expectedAction": "clarify"
+    },
+    {
+      "id": "v2-fresh-17",
+      "mode": "context",
+      "domain": "circularity",
+      "encounter": "I keep returning to the idea of meaning, but I haven't chosen an example or a relationship.",
+      "question": "How does meaning make things meaningful?",
+      "acceptable": [],
+      "expectedAction": "clarify"
+    },
+    {
+      "id": "v2-fresh-18",
+      "mode": "context",
+      "domain": "negated-topic",
+      "encounter": "We are studying why people attend rituals, not whether their beliefs are correct.",
+      "question": "How do cultural traditions help people feel that they belong?",
+      "acceptable": [
+        "sharedpractice",
+        "socialnorms",
+        "place",
+        "livedreligion"
+      ],
+      "expectedAction": "discover"
+    },
+    {
+      "id": "v2-fresh-19",
+      "mode": "context",
+      "domain": "quoted-literature",
+      "encounter": "A novel includes a line where a character says, “Please don't share this.” I am comparing the published text with another novel.",
+      "question": "How does dialogue reveal trust between fictional characters?",
+      "acceptable": [
+        "narrative",
+        "languageaction",
+        "presence",
+        "listening"
+      ],
+      "expectedAction": "discover"
+    },
+    {
+      "id": "v2-fresh-20",
+      "mode": "context",
+      "domain": "ethical-inquiry",
+      "encounter": "We are studying public research ethics. I have not collected any confidential interviews.",
+      "question": "Why do ethnographers ask participants for consent before recording?",
+      "acceptable": [
+        "ethnography",
+        "ethicalresponse"
+      ],
+      "expectedAction": "discover"
+    },
+    {
+      "id": "v2-fresh-21",
+      "mode": "independent",
+      "domain": "explicit-mode",
+      "encounter": "A tree outside my classroom is the subject of my freewrite.",
+      "question": "How does a tree change the microclimate of a sidewalk?",
+      "acceptable": [],
+      "expectedAction": "independent"
+    },
+    {
+      "id": "v2-fresh-22",
+      "mode": "question",
+      "domain": "scope",
+      "encounter": "This freewrite is about a family dispute that I want to keep private.",
+      "question": "How does artificial light affect firefly communication?",
+      "acceptable": [
+        "signals"
+      ],
+      "expectedAction": "discover"
+    },
+    {
+      "id": "v2-fresh-23",
+      "mode": "question",
+      "domain": "scope",
+      "encounter": "I promised not to describe the original ceremony.",
+      "question": "How do public libraries support social belonging?",
+      "acceptable": [
+        "public",
+        "place",
+        "socialnorms"
+      ],
+      "expectedAction": "discover"
+    },
+    {
+      "id": "v2-fresh-24",
+      "mode": "context",
+      "domain": "literal-out-of-catalog",
+      "encounter": "I took apart a bicycle wheel to see how its parts fit together.",
+      "question": "How do different spoke tensions affect wheel alignment?",
+      "acceptable": [],
+      "expectedAction": "discover"
+    }
+  ]
+}
