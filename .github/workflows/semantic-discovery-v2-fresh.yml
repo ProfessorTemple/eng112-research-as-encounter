@@ -1,0 +1,38 @@
+name: Semantic discovery v2 fresh validation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/semantic-discovery-v2-fresh.yml
+permissions:
+  contents: read
+jobs:
+  fresh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify frozen research inputs
+        run: |
+          test "$(git hash-object guided-journey-example.html)" = fec09042fd5d567409fc5308912b4d789b815e01
+          test "$(git hash-object tests/semantic-discovery-restraint.mjs)" = 4d5aef40c86a05922e6020115ef9daedaa4d414e
+          test "$(git hash-object tests/semantic-discovery-restraint-v2.mjs)" = 2de6fb3d301ac7e43819944b728296b5bdd4cb73
+          test "$(git hash-object tests/semantic-discovery-v2-fresh-v1.json)" = 7a5a4e973c5e23eab6f8285f734a5569acfbf341
+          test "$(git hash-object tests/evaluate-semantic-discovery-v2-fresh.mjs)" = 781eb47736b317fc2a6a0d292a61cad0bde245bf
+      - name: Install CPU-only MiniLM runtime
+        env:
+          ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+        run: npm install --no-save --package-lock=false --onnxruntime-node-install-cuda=skip @huggingface/transformers@3.7.2
+      - name: Evaluate untouched v2 on fresh synthetic cases
+        env:
+          EMBEDDING_MODEL: Xenova/all-MiniLM-L6-v2
+        run: node tests/evaluate-semantic-discovery-v2-fresh.mjs > v2-fresh.json
+      - name: Report scores and decisions
+        run: node -e 'const r=require("./v2-fresh.json");console.log(JSON.stringify({report:r.report,rows:r.rows.map(x=>({id:x.id,expectedAction:x.expectedAction,gate:x.gate,expected:x.expected,result:x.result,status:x.status,localCalls:x.localCalls,semanticCalls:x.semanticCalls}))},null,2))'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: semantic-discovery-v2-fresh
+          path: v2-fresh.json
