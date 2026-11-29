@@ -2,11 +2,14 @@ name: Notebook resilience (experimental branch)
 on:
   push:
     branches: [notebook-resilience]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   direct:
+    if: github.event_name != 'pull_request' || github.head_ref == 'notebook-resilience'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -17,6 +20,7 @@ jobs:
       - run: node tests/notebook-independence-direct.cjs
       - run: node tests/notebook-intelligence-direct.cjs
   browser:
+    if: github.event_name != 'pull_request' || github.head_ref == 'notebook-resilience'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
@@ -28,7 +32,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-save --package-lock=false @playwright/test@1.56.1
+      - run: npm install --no-save --package-lock=false @playwright/test@1.56.1 @axe-core/playwright@4.10.2
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - name: Serve experimental notebook
         run: |
@@ -40,6 +44,9 @@ jobs:
       - name: Existing classroom regressions
         if: always()
         run: npx playwright test tests/guided-journey.spec.cjs --browser=${{ matrix.browser }} --workers=2 --reporter=line
+      - name: Mobile and accessibility checks
+        if: always()
+        run: npx playwright test tests/notebook-mobile-accessibility.spec.cjs --browser=${{ matrix.browser }} --workers=1 --reporter=line
       - uses: actions/upload-artifact@v4
         if: always()
         with:
