@@ -25,7 +25,7 @@ button,a.action,summary,input[type=text],select{min-height:44px}
 button,a.action,summary{touch-action:manipulation}
 @media(max-width:480px){.topline{gap:.25rem .6rem}.nav{gap:.4rem}.quiet{padding:.6rem .35rem}.option{padding:.75rem .65rem}input,textarea,select{font-size:16px}a.action{display:block;width:100%}summary{padding-block:.65rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
-.activity-icon{width:1.15em;height:1.15em;vertical-align:-.17em;flex:none;color:var(--green);margin-right:.35em}.journey-list{list-style:none;padding:0;margin:.4rem 0}.journey-node{display:flex;align-items:flex-start;gap:.6rem;border-left:2px solid #8aa392;margin-left:.5rem;padding:.5rem .7rem}.journey-node[aria-current=step]{background:var(--soft);border-left:4px solid var(--green)}.journey-node small,.thesis-floor small,.braid-strands small{display:block}.journey-status{font-weight:650;color:var(--green)}.thesis-graphic{max-width:420px;margin:.75rem auto}.thesis-roof{height:32px;background:#d9c9a7;clip-path:polygon(50% 0,100% 100%,0 100%)}.thesis-floor{border:1px solid #8aa392;padding:.55rem .7rem;margin:.2rem 0;text-align:center;background:var(--soft);overflow-wrap:anywhere}.floor-3{background:#f3ead9;border-color:#a58a55}.floor-2{background:#e7eff2;border-color:#7795a4}.braid-strands{list-style:none;padding:0;margin:0}.braid-strands li{border-left:4px solid #608976;border-bottom:1px solid #8aa392;padding:.5rem .7rem;margin:.3rem 0}.braid-strands li:nth-child(3n+2){border-left-color:#7795a4}.braid-strands li:nth-child(3n+3){border-left-color:#a58a55}.braid-center{border:2px solid var(--green);background:var(--soft);padding:.65rem;margin:.75rem 0;overflow-wrap:anywhere}.braid-center p{white-space:pre-wrap}.journey-graphic{margin-top:.8rem}</style></head><body><a class="skip-link" href="#app">Skip to notebook content</a><header><small>ENG 112 · WRITING THE LIVING WORLD</small><strong>My Living Field Notebook</strong><small style="color:#dce5db;letter-spacing:0;margin-top:.15rem">Guided Journey · student pilot · Nov 30 revision 2</small></header><main id="app" tabindex="-1"></main>
+.activity-icon{width:1.15em;height:1.15em;vertical-align:-.17em;flex:none;color:var(--green);margin-right:.35em}.journey-list{list-style:none;padding:0;margin:.4rem 0}.journey-node{display:flex;align-items:flex-start;gap:.6rem;border-left:2px solid #8aa392;margin-left:.5rem;padding:.5rem .7rem}.journey-node[aria-current=step]{background:var(--soft);border-left:4px solid var(--green)}.journey-node small,.thesis-floor small,.braid-strands small{display:block}.journey-status{font-weight:650;color:var(--green)}.thesis-graphic{max-width:420px;margin:.75rem auto}.thesis-roof{height:32px;background:#d9c9a7;clip-path:polygon(50% 0,100% 100%,0 100%)}.thesis-floor{border:1px solid #8aa392;padding:.55rem .7rem;margin:.2rem 0;text-align:center;background:var(--soft);overflow-wrap:anywhere}.floor-3{background:#f3ead9;border-color:#a58a55}.floor-2{background:#e7eff2;border-color:#7795a4}.braid-strands{list-style:none;padding:0;margin:0}.braid-strands li{border-left:4px solid #608976;border-bottom:1px solid #8aa392;padding:.5rem .7rem;margin:.3rem 0}.braid-strands li:nth-child(3n+2){border-left-color:#7795a4}.braid-strands li:nth-child(3n+3){border-left-color:#a58a55}.braid-center{border:2px solid var(--green);background:var(--soft);padding:.65rem;margin:.75rem 0;overflow-wrap:anywhere}.braid-center p{white-space:pre-wrap}.journey-graphic{margin-top:.8rem}</style></head><body><a class="skip-link" href="#app">Skip to notebook content</a><header><small>ENG 112 · WRITING THE LIVING WORLD</small><strong>My Living Field Notebook</strong><small style="color:#dce5db;letter-spacing:0;margin-top:.15rem">Guided Journey · student pilot · Nov 30 search update</small></header><main id="app" tabindex="-1"></main>
 <script>
 'use strict';
 const BASE_KEY='eng112-guided-journey-resilience-preview-20261129-v1';
@@ -439,7 +439,38 @@ function questionChanged(st,previous){
  st.lensNeedsReview=!!String(st.criticalLens||'').trim();
  return true;
 }
-function choices(text,exclude=false){const prior=new Set([...state.history,state.search].map(norm));const direct=directions(text),modeled=translationDirections(text,state.encounter,state.words),specific=direct.filter(x=>x.q.startsWith('fireflies AND ('));const all=[...specific,...modeled,...discoveredDirections(state,text),...direct];const anchor=[...state.search.split(/\s+AND\s+/i),...state.words].find(w=>inquiryTermsMatch(text,w));const nextKeyword=state.keywords.find(w=>anchor&&inquiryTermsMatch(text,w)&&norm(anchor)!==norm(w)&&!prior.has(norm(anchor+' AND '+w)));if(nextKeyword)all.splice(Math.min(2,all.length),0,{q:anchor+' AND '+nextKeyword,d:'Try a word you found during research. Check that it still fits your current question.'});const seen=new Set();return all.filter(x=>{const k=norm(x.q);if(seen.has(k)||exclude&&prior.has(k))return false;seen.add(k);return true;}).slice(0,3);}
+function choices(text,exclude=false){const prior=new Set([...state.history,state.search].map(norm));const direct=directions(text),modeled=translationDirections(text,state.encounter,state.words),specific=direct.filter(x=>x.q.startsWith('fireflies AND ('));const all=[...specific,...modeled,...discoveredDirections(state,text),...direct];const anchor=[...state.search.split(/\s+AND\s+/i),...state.words].find(w=>inquiryTermsMatch(text,w));const nextKeyword=state.keywords.find(w=>anchor&&inquiryTermsMatch(text,w)&&norm(anchor)!==norm(w)&&!prior.has(norm(anchor+' AND '+w)));if(nextKeyword)all.splice(Math.min(2,all.length),0,{q:anchor+' AND '+nextKeyword,d:'Try a word you found during research. Check that it still fits your current question.'});return diversifySearches(all,modeled,text,state.words,exclude?prior:new Set());}
+// Search-only enhancement. No persistence, citation, or navigation changes.
+function diversifySearches(base,models,question,words=[],prior=new Set()){
+ const result=[],seen=new Set();
+ const key=q=>String(q||'').toLowerCase().replace(/"/g,'').replace(/\s+/g,' ').trim().split(/\s+and\s+/).sort().join(' AND ');
+ const previous=new Set([...prior].map(key));
+ const add=item=>{const k=key(item.q);if(!k||seen.has(k)||previous.has(k)||result.length>=4)return;seen.add(k);result.push(item);};
+ for(const item of base)add(item);
+ if(result.length>=4||!base.length)return result;
+ const quote=t=>String(t||'').trim().replace(/"/g,'').includes(' ')?'"'+String(t).trim().replace(/"/g,'')+'"':String(t||'').trim().replace(/"/g,'');
+ const valid=t=>typeof t==='string'&&t.length<=80&&usefulDiscoveryWord(t)&&!/^(?:during|while|before|after|amount|really|very|special|important|things?|experience|life|happened|what|why|how)$/i.test(t.trim());
+ const anchorWords=[...new Set((words||[]).filter(w=>valid(w)&&inquiryTermsMatch(question,w)))];
+ // Keep the earlier ranking; supply broader concepts and grounded subject + concept searches
+ // only when the existing suggestions do not fill the set.
+ for(const m of models){
+  const subject=translationSubject(question,anchorWords,m);
+  if(valid(subject)&&valid(m.companion)&&conceptNormalize(subject)!==conceptNormalize(m.companion))add({q:quote(subject)+' AND '+quote(m.companion),d:'Try a concrete subject with a related academic concept.'});
+  if(valid(m.term))add({q:quote(m.term),d:'Try this broader academic term if a combined search returns too few results.'});
+  if(valid(m.companion))add({q:quote(m.companion),d:'Explore the related concept on its own, then narrow the results.'});
+ }
+ for(const w of anchorWords) add({q:quote(w),d:'Start with one of your own relevant terms and look for scholarly vocabulary in the results.'});
+ // Literal fallback: widen a two-term search without inventing new concepts.
+ for(const item of base){
+  if(result.length>=4)break;
+  if(!item.id&&!/[()]/.test(item.q)&&/\s+AND\s+/i.test(item.q)){
+   const parts=item.q.split(/\s+AND\s+/i).map(x=>x.replace(/^"|"$/g,''));
+   for(const part of parts)if(valid(part)&&inquiryTermsMatch(question,part))add({q:quote(part),d:'Try a broader version of this search, then add a second concept if needed.'});
+  }
+ }
+ return result;
+}
+
 function makeSearch(q){if(!q.trim()){notice('Enter at least one search word.');return;}if(hasUnfinishedArticle(state)&&!confirm('Start a new search and discard the unfinished source entry? Your completed notes will remain saved.'))return;if(state.search&&!state.history.includes(state.search))state.history.push(state.search);const previous=state.journalStage==='saved'?state.activeNoteId:'';pdfRequest++;state=nextArticleState(state);state.articleReturnId=previous;state.search=q.trim();clearSearchDraft(state);state.library='copy';state.outcome='';go(4);}
 // Keep a student's unsubmitted search edit tied to the inquiry and page, including an intentional empty value.
 function searchDraftContext(st){return String(st.step)+'|'+String(st.question||'').trim();}
@@ -455,7 +486,7 @@ function showOptions(root,list,questionInput=null){
  else {const help=el('div','','callout');help.append(el('h3','Let’s narrow the inquiry'),el('p',questionInput?'I cannot yet connect your question to a reliable academic search. What particular relationship, contrast or change are you trying to understand? Name one concrete detail and what you want to learn about it.':'No new grounded search combination yet. Choose a relevant term from your reading and pair it with the subject of your question.'));if(questionInput)help.append(btn('Refine my question',()=>{questionInput.focus();questionInput.scrollIntoView({block:'nearest',behavior:'auto'});},'secondary'));help.append(el('p','If you already have a search in mind, you can enter it below.','hint'));root.append(help);}
  const label=el('label','Search words (you can edit these)');label.htmlFor='query';const custom=el('input');custom.type='text';custom.id='query';custom.value=picked;custom.addEventListener('input',()=>{rememberSearchDraft(state,custom.value);save();});
  root.append(label,custom,btn('Use this search →',()=>makeSearch(custom.value)));
- if(list.length>1){const alternatives=el('details');alternatives.append(el('summary','Explore other search combinations'));for(const item of list.slice(1)){const choice=btn(item.q,()=>{picked=item.q;custom.value=picked;rememberSearchDraft(state,picked);save();custom.focus();},'choice');choice.append(el('small',item.d));alternatives.append(choice);}root.append(alternatives);}
+ if(list.length>1){root.append(el('p','Try another search if your first one returns too few useful sources. '+list.length+' starting searches are available.','hint'));const alternatives=el('details');alternatives.append(el('summary','Explore other search combinations'));for(const item of list.slice(1)){const choice=btn(item.q,()=>{picked=item.q;custom.value=picked;rememberSearchDraft(state,picked);save();custom.focus();},'choice');choice.append(el('small',item.d));alternatives.append(choice);}root.append(alternatives);}
 }
 
 let pdfRequest=0;
