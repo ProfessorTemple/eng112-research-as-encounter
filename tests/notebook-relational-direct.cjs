@@ -1,0 +1,25 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const html=fs.readFileSync(require('node:path').join(__dirname,'../guided-journey-example.html'),'utf8');
+const script=html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>'));
+const load=()=>Function('location','localStorage','document','URLSearchParams',script.slice(0,script.lastIndexOf('if(REFERENCE_VIEW){'))+';return {state:()=>state,relationalDirections,translationDirections,choices,wordOptions,possibleLenses};')({search:''},{getItem:()=>null},{getElementById:()=>null},URLSearchParams);
+const groups={
+ 'world-awareness':['What happens in the world when I am not present, such as the songs of birds when I am asleep?','What continues to exist when I am not there to see it?','Does life continue when we are not around?','What happens in reality when nobody watches?'],
+ 'attention-world':['How much of ordinary life do I miss because I am not paying attention?','What do I overlook in my everyday routines?','Why do aspects of my surroundings go unnoticed?'],
+ 'knowledge-limits':['How can I know whether my belief is true?','How do we know if testimony is trustworthy?','What counts as knowledge rather than assumption?'],
+ 'identity-continuity':['Am I the same person after years of change?','What makes me me as I grow older?','Am I still myself if I forget my past?'],
+ 'agency-constraint':['Are we free to choose under social pressure?','How much freedom do we have within rules?','Is it my own choice when expectations shape it?'],
+ 'ethical-obligation':['What do we owe future generations?','Are we responsible for harm to strangers?','Do we have a duty to animals?'],
+ 'part-whole':['How do individual parts create a whole?','What makes a collective different from its individuals?','How do interactions shape a larger system?'],
+ 'meaning-language':['Can words shape what we notice?','Do labels change how people perceive others?','Can naming something make it real?'],
+ 'visibility-power':['Why are workers invisible in society?','Why are community contributions overlooked?','How are voices ignored in systems of power?'],
+ 'gift-obligation':['Can gifts create an obligation?','What do we owe when we receive a gift?','Can we give without expecting anything?'],
+ 'dawn-song':['Why do birds sing before sunrise?','What explains the avian chorus around dawn?','Why are birds calling at daybreak?'],
+ '':['What time does the shop open?','When does the bird sanctuary open?','Where can I find parking near the community center?','How much does a gift cost?','What birds did I hear?','Why did the shop close before sunrise?','Why did the recipe use salt?','What temperature should bread reach?','How do fireflies communicate?','Which bus goes to the hospital?','What is the population of the town?','I saw a bird.','How does a bicycle brake work?','Why was this experience important?','Why do birds migrate?','What does my grandfather remember?','How do workers organize a schedule?','How does a speaker produce sound?']
+};
+let failed=0,passed=0;
+function check(name,fn){try{fn();passed++;console.log('PASS '+name)}catch(e){failed++;console.log('FAIL '+name+': '+e.message)}}
+for(const [id,questions] of Object.entries(groups))for(const q of questions)check(q,()=>{const a=load(),st=a.state(),e='I heard birds singing before sunrise. I wondered what happens when I am not present.';Object.assign(st,{question:q,encounter:e});const before=JSON.stringify(st),out=a.relationalDirections(q,e);if(id){assert.ok(out.some(x=>x.id===id));assert.ok(a.translationDirections(q,e,[]).some(x=>x.id===id));for(const m of out){assert.ok(m.evidence.every(x=>x&&(q.toLowerCase().includes(x.toLowerCase())||e.toLowerCase().includes(x.toLowerCase()))));assert.ok(m.definition&&m.companionDef&&m.q)}}else assert.equal(out.length,0);assert.equal(JSON.stringify(st),before)});
+check('question-led philosophy precedes contextual science',()=>{const a=load(),st=a.state();Object.assign(st,{question:groups['world-awareness'][0],encounter:'I heard birds singing before sunrise.',words:['birds singing','layers of songs']});const out=a.choices(st.question);assert.equal(out[0].id,'world-awareness');assert.equal(out[1].id,'dawn-song');assert.equal(a.possibleLenses(a.translationDirections(st.question,st.encounter,st.words))[0].name,'Philosophy of perception')});
+check('scientific question does not inherit earlier philosophy',()=>{const a=load();assert.equal(a.relationalDirections('Why do birds sing at dawn?','I wondered what existence means.').length,1);assert.equal(a.relationalDirections('Why do birds sing at dawn?','I wondered what existence means.')[0].id,'dawn-song')});
+check('literal temporal phrase and selected words survive discovery',()=>{const a=load(),w=a.wordOptions('I went to the store during Black Friday. Before sunrise I heard layers of songs.',['my own phrase'],[]);assert.ok(w.includes('before sunrise'));assert.ok(w.includes('my own phrase'));assert.ok(!w.includes('during'))});
+console.log(passed+'/'+(passed+failed)+' passed');if(failed)process.exitCode=1;
