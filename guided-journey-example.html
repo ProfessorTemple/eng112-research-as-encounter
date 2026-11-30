@@ -377,13 +377,13 @@ function wordOptions(text,selected=state.words,custom=state.customWords||[]){
  const saved=[...new Set([...selected,...custom].map(norm))].filter(Boolean);
  const savedCount=0;
  const patterns=[
- /\bwaffle house\b/gi,/\bholiday miracle\b/gi,/\btraffic jam\b/gi,/\bholiday dinner\b/gi,/\bartificial light\b/gi,/\b(?:family|cultural|collective|shared|childhood) memor(?:y|ies)\b/gi,/\b(?:family|handwritten) recipes?\b/gi,/\b(?:individual|personal|cultural|shared|collective) identity\b/gi,/\b(?:sensory reach|sensory limits?|limited power|limits of perception|lived experience|bodily awareness)\b/gi,/\b(?:the same ocean|same ocean)\b/gi,/\b(?:gifts? shared with (?:me|us|them)|sharing back|giving back|give back|receiv(?:e|ing) gifts?|mutual care)\b/gi,/\b(?:deeply gracious|loving embrace|holding hands|held hands|sense of belonging|sense of connection)\b/gi,/\b(?:age of \d+|growing older|getting older|when I was younger|as I age)\b/gi,/\b(?:vastness|gratitude|reciprocity|interconnectedness|grandfather|grandmother|parents|waiting|fireflies|trees|memory|silence|belonging)\b/gi,/\b(?:being )?late\b/gi];
+ /\b(?:before|after|around|at)\s+(?:the\s+)?(?:sunrise|sunset|dawn|daybreak|dusk|midnight|noon)\b/gi,/\b(?:early|late) (?:morning|evening|night)\b/gi,/\b(?:while|when) (?:I|we|they) (?:was|were|am|are) (?:asleep|awake|away|absent)\b/gi,/\bwaffle house\b/gi,/\bholiday miracle\b/gi,/\btraffic jam\b/gi,/\bholiday dinner\b/gi,/\bartificial light\b/gi,/\b(?:family|cultural|collective|shared|childhood) memor(?:y|ies)\b/gi,/\b(?:family|handwritten) recipes?\b/gi,/\b(?:individual|personal|cultural|shared|collective) identity\b/gi,/\b(?:sensory reach|sensory limits?|limited power|limits of perception|lived experience|bodily awareness)\b/gi,/\b(?:the same ocean|same ocean)\b/gi,/\b(?:gifts? shared with (?:me|us|them)|sharing back|giving back|give back|receiv(?:e|ing) gifts?|mutual care)\b/gi,/\b(?:deeply gracious|loving embrace|holding hands|held hands|sense of belonging|sense of connection)\b/gi,/\b(?:age of \d+|growing older|getting older|when I was younger|as I age)\b/gi,/\b(?:vastness|gratitude|reciprocity|interconnectedness|grandfather|grandmother|parents|waiting|fireflies|trees|memory|silence|belonging)\b/gi,/\b(?:being )?late\b/gi];
  const matches=[];for(const p of patterns)for(const m of source.matchAll(p))matches.push({w:m[0],i:m.index});
  // Reserve space for phrases from across the whole freewrite rather than just its first sentence.
  const phrases=matches.filter(m=>m.w.includes(' ')).sort((x,y)=>x.i-y.i);
  for(const m of phrases)if(out.length<savedCount+10)add(m.w);
  for(const m of matches.filter(m=>!m.w.includes(' ')).sort((x,y)=>x.i-y.i))if(out.length<savedCount+10&&!out.some(w=>w.split(' ').includes(norm(m.w))))add(m.w);
- const stop=new Set('i me my the and to a an of was were it in on with for that is be have had do did not but they them we you your as at so from can would could when what how why about again go looked remember getting always like into any than this there these those each over under their our even fact sometimes allows only'.split(' '));
+ const stop=new Set('i me my the and to a an of was were it in on with for that is be have had do did not but they them we you your as at so from can would could when what how why about again go looked remember getting always like into any than this there these those each over under their our even fact sometimes allows only during while typically most amount'.split(' '));
  for(const phrase of discoverLanguagePhrases(source,out,Math.max(0,10-out.length)))if(out.length<10)add(phrase);
  const tokens=source.match(/[\p{L}][\p{L}-]*/gu)||[];
  for(const w of tokens)if(out.length<savedCount+10&&w.length>3&&!stop.has(norm(w))&&usefulDiscoveryWord(w)&&!out.some(x=>x.split(' ').includes(norm(w))))add(w);
@@ -1829,6 +1829,46 @@ function networkAlternatives(question,encounter,words=[]){
  }
  return candidates.slice(0,2);
 }
+// Relational inquiry is question-led, not a topic classification. Each candidate needs
+// two distinct textual cues; an encounter can contextualize a concrete scientific option,
+// but cannot establish a philosophical interest on the student's behalf.
+function relationalInquiryModels(){
+ return [
+ {id:'world-awareness',lens:'Philosophy of perception',term:'philosophy of perception',definition:'The study of how perception relates us to the world and what its limits are.',companion:'human awareness',companionDef:'What people consciously notice or experience.',axes:[/\b(?:world|reality|exist(?:s|ence|ing)?|events?|life|things?|happens?|continues?|carries on)\b/i,/\b(?:when|while|even if|without)\s+(?:(?:I|we|you|people|humans|no one|nobody|anyone)\s+(?:am|are|is|was|were|do(?:es)?(?: not|n't)?|can(?:not|'t)?)?\s*(?:not\s+)?(?:present|there|around|awake|asleep|watch\w*|look\w*|see\w*|notic\w*|observ\w*|pay\w* attention)|(?:anyone|human(?:s)?|an observer)\s+(?:watch\w*|observ\w*|notic\w*)|(?:my|our|human) (?:presence|awareness|attention))\b/i],question:'Are you asking how the world continues beyond what you personally perceive, or about a particular event you want to understand?'},
+ {id:'attention-world',lens:'Phenomenology / attention studies',term:'selective attention',definition:'The process of noticing some aspects of experience while others remain outside attention.',companion:'everyday perception',companionDef:'How we experience and notice our ordinary surroundings.',axes:[/\b(?:miss|overlook|unnoticed|unaware|fail to notice|escape\w* (?:my|our) attention)\b/i,/\b(?:attention|paying attention|ordinary life|everyday|habits?|routines?|surroundings|what is around)\b/i],question:'What changed in your attention, and what does that help you notice about everyday experience?'},
+ {id:'knowledge-limits',lens:'Epistemology',term:'epistemology',definition:'The philosophical study of knowledge, its grounds and its limits.',companion:'justification of belief',companionDef:'The reasons or evidence that support a belief.',axes:[/\b(?:how (?:can|do|could|would) (?:I|we|anyone|people) know|what counts as knowledge|when (?:is|does) (?:a|our|my) belief)\b/i,/\b(?:true|truth|certain|certainty|belief|believ\w*|evidence|trust|testimony|assum\w*|mistaken)\b/i],question:'What would count as a reason for knowing rather than merely believing?'},
+ {id:'identity-continuity',lens:'Philosophy / personal identity',term:'personal identity',definition:'Questions about what makes a person the same person over time.',companion:'continuity of self',companionDef:'The sense or conditions of being the same self across change.',axes:[/\b(?:same person|same self|still me|still myself|who (?:I|we) (?:am|are|was|were)|what makes (?:me|us) (?:me|us))\b/i,/\b(?:chang\w*|over time|years|past|aging|ageing|memories|forget\w*|grow\w* older)\b/i],question:'What changes, and what do you think remains continuous?'},
+ {id:'agency-constraint',lens:'Philosophy / social theory',term:'human agency',definition:'The capacity to act and make choices within enabling or limiting circumstances.',companion:'social constraints',companionDef:'Conditions that shape or restrict available choices.',axes:[/\b(?:free (?:to|choice|will)|freedom|my own choice|our own choices|really choos\w*|genuine choice)\b/i,/\b(?:expectations?|pressure|rules?|circumstances|constraints?|limited|obligat\w*|forced|influence\w*)\b/i],question:'Which choices seem available, and which conditions shape those choices?'},
+ {id:'ethical-obligation',lens:'Ethics / moral philosophy',term:'moral responsibility',definition:'Questions about what we owe others and how we are accountable for actions.',companion:'ethical obligation',companionDef:'A duty or responsibility considered in moral reasoning.',axes:[/\b(?:what (?:do|should) (?:I|we) owe|moral duty|ethical responsibility|responsible for|obligated to|do (?:I|we) have a duty)\b/i,/\b(?:others?|strangers?|people|future generations?|animals?|community|consequences?|harm|care|benefit|choices?)\b/i],question:'Who or what is affected, and what might justify a responsibility toward them?'},
+ {id:'part-whole',lens:'Systems thinking / philosophy',term:'systems thinking',definition:'Understanding a whole through relationships among its parts.',companion:'emergence',companionDef:'Patterns or properties that arise through interactions among parts.',axes:[/\b(?:whole|larger system|collective|bigger picture)\b/i,/\b(?:parts?|individuals?|pieces?|interactions?|connections?|together)\b/i],question:'What does the relationship among the parts reveal that each part alone does not?'},
+ {id:'meaning-language',lens:'Philosophy of language',term:'philosophy of language',definition:'The study of how language expresses meaning and relates to thought and the world.',companion:'linguistic meaning',companionDef:'How words and expressions convey meaning in context.',axes:[/\b(?:words?|names?|naming|language|labels?)\b/i,/\b(?:shape (?:what|how) (?:I|we|people)|change (?:what|how) (?:I|we|people)|make (?:something|things|it) real|create meaning|reality|meaning beyond)\b/i],question:'Are the words describing an experience, shaping it, or both?'},
+ {id:'visibility-power',lens:'Cultural studies / social philosophy',term:'social invisibility',definition:'How people or experiences can be overlooked or excluded from public recognition.',companion:'social recognition',companionDef:'How people and their contributions are acknowledged in society.',axes:[/\b(?:invisible|unseen|overlooked|ignored|not recognized|not noticed)\b/i,/\b(?:workers?|labor|labour|power|privilege|inequality|community|society|voices?|contributions?)\b/i],question:'Who is overlooked, by whom, and what conditions might shape that visibility?'},
+ {id:'gift-obligation',lens:'Anthropology / relational ethics',term:'gift exchange',definition:'The social and cultural practices of giving and receiving.',companion:'reciprocity',companionDef:'Mutual exchange or responsiveness in relationships.',axes:[/\b(?:gifts?|giv\w*|receiv\w*)\b/i,/\b(?:owe|obligation|expect (?:anything|something) in return|without expecting|return the favor|reciprocity)\b/i],question:'What, if anything, does receiving create between people?'},
+ {id:'dawn-song',lens:'Ornithology / bioacoustics',term:'dawn chorus',definition:'Bird vocal activity around dawn, often involving multiple individuals or species.',companion:'birdsong',companionDef:'Bird vocalizations studied in relation to behavior and communication.',axes:[/\b(?:birds?|birdsong|avian)\b/i,/\b(?:sing\w*|songs?|chorus|calls?|vocaliz\w*|vocalis\w*)\b/i,/\b(?:dawn|sunrise|daybreak|pre-dawn|predawn|early morning)\b/i],question:'What might explain the timing and overlapping patterns of the birds you heard?'}
+ ];
+}
+function relationalDirections(question,encounter=''){
+ const q=String(question||'').replace(/[’‘]/g,"'").trim();
+ if(!q)return [];
+ // A clearly logistical question is not evidence of philosophical curiosity.
+ if(/^(?:what time|how much (?:does|did|will|is|are) .{0,70}(?:cost|price)|where (?:can|do|did|is|are) .{0,70}(?:buy|find|locat|park)|when (?:does|did|will) .{0,60}(?:open|close|start|end))\b/i.test(q))return [];
+ const out=[];
+ for(const m of relationalInquiryModels()){
+  const evidence=m.axes.map(a=>q.match(a)?.[0]||'');
+  let contextual=false;
+  // Only the timing cue may come from the encounter, and only when the question
+  // actually mentions birds and vocal activity. It remains an optional alternative.
+  if(m.id==='dawn-song'&&evidence[0]&&evidence[1]&&!evidence[2]){
+   evidence[2]=String(encounter||'').match(m.axes[2])?.[0]||'';contextual=!!evidence[2];
+  }
+  if(evidence.some(x=>!x)||new Set(evidence.map(x=>x.toLowerCase())).size!==evidence.length)continue;
+  if(m.id==='attention-world'&&evidence[0].toLowerCase()==='unnoticed'&&/\b(?:workers?|labor|labour|power|privilege|inequality)\b/i.test(q))continue;
+  const d='Possible connection: '+m.term+' ('+m.definition+') '+m.companion+': '+m.companionDef+' '+m.question;
+  out.push({...m,evidence,contextual,conceptPair:true,q:'"'+m.term+'" AND "'+m.companion+'"',d});
+ }
+ return out.sort((a,b)=>Number(a.contextual)-Number(b.contextual));
+}
+
 function translationDirections(question,encounter='',words=[]){
  const q=String(question||'').trim();if(!q)return [];
  const qterms=new Set(continuityTerms(q));
@@ -1838,13 +1878,15 @@ function translationDirections(question,encounter='',words=[]){
  const text=contexts.join(' ');
  const cues=new Set(semanticCues(q)),discovery=contextualDiscovery(q,encounter,words);
  const context=contextDiscernment(q);if(context)cues.add(context.id);
- return [...translationModels(),...extraTranslationModels(),...additionalHumanModels(),...reflectiveTranslationModels(),...networkModels(),...semanticModels(),...contextualModels()].map((m,i)=>{
+ const relational=relationalDirections(q,encounter);
+ const existing=[...translationModels(),...extraTranslationModels(),...additionalHumanModels(),...reflectiveTranslationModels(),...networkModels(),...semanticModels(),...contextualModels()].map((m,i)=>{
   const evidence=m.axes?networkEvidence(m,q):[],exact=m.axes?evidence.length>0:m.groups.length>0&&m.groups.every(g=>g.test(q)),natureSpecific=['ecology','urban','wellbeing','time','weather','reciprocity','ontology','labor'].includes(m.id),grounded=m.groups.every(g=>g.test(text))&&m.groups.some(g=>g.test(q))&&(!natureSpecific&&!m.conceptPair||m.groups.every(g=>g.test(q)))&&(!m.axes||evidence.length>0);
   const contextual=context&&m.id===context.id;
   const discovered=discovery&&['perceptionlimits','immediateattention'].includes(m.id);
   const misleading=context&&['conflictsilence','uncertainmeaning','mixedmeaning'].includes(context.id)&&['presence','listening'].includes(m.id);
   return {...m,evidence,question:contextual?context.question:m.question,i,rank:misleading?0:contextual?4:discovered&&m.id==='perceptionlimits'?3:exact?3:discovered||cues.has(m.id)?2:grounded?1:0};
  }).filter(m=>m.rank>0).sort((a,b)=>b.rank-a.rank||a.i-b.i).slice(0,2).map(m=>{const subject=m.conceptPair?'':translationSubject(q,words,m);return {...m,q:subject?'"'+subject+'" AND "'+m.term+'"':'"'+m.term+'" AND "'+m.companion+'"',d:(discovery&&['perceptionlimits','immediateattention'].includes(m.id)?discovery.explanation+' ':'')+(m.evidence?.length?'Possible connection in your question: “'+m.evidence.join('” and “')+'”. ':'')+m.term+': '+m.definition+' '+m.companion+': '+m.companionDef+' '+m.question};});
+ return [...relational,...existing].filter((m,i,a)=>a.findIndex(x=>x.q===m.q)===i).slice(0,2);
 }
 function translationReview(st){
  const models=[...translationModels(),...extraTranslationModels(),...additionalHumanModels(),...semanticModels(),...contextualModels()],blocks=draftBlocks(st.essayDraft);
