@@ -1886,7 +1886,12 @@ function translationDirections(question,encounter='',words=[]){
   const misleading=context&&['conflictsilence','uncertainmeaning','mixedmeaning'].includes(context.id)&&['presence','listening'].includes(m.id);
   return {...m,evidence,question:contextual?context.question:m.question,i,rank:misleading?0:contextual?4:discovered&&m.id==='perceptionlimits'?3:exact?3:discovered||cues.has(m.id)?2:grounded?1:0};
  }).filter(m=>m.rank>0).sort((a,b)=>b.rank-a.rank||a.i-b.i).slice(0,2).map(m=>{const subject=m.conceptPair?'':translationSubject(q,words,m);return {...m,q:subject?'"'+subject+'" AND "'+m.term+'"':'"'+m.term+'" AND "'+m.companion+'"',d:(discovery&&['perceptionlimits','immediateattention'].includes(m.id)?discovery.explanation+' ':'')+(m.evidence?.length?'Possible connection in your question: “'+m.evidence.join('” and “')+'”. ':'')+m.term+': '+m.definition+' '+m.companion+': '+m.companionDef+' '+m.question};});
- return [...relational,...existing].filter((m,i,a)=>a.findIndex(x=>x.q===m.q)===i).slice(0,2);
+ // When the student explicitly names an established concept, preserve its priority
+ // over a related, inferred concept. Never change the existing relative ranking.
+ const normalized=' '+conceptNormalize(q)+' ';
+ const named=m=>{const term=conceptNormalize(m.term);return term&&normalized.includes(' '+term+' ');};
+ const namedExisting=existing.filter(named);
+ return [...namedExisting,...relational,...existing].filter((m,i,a)=>a.findIndex(x=>x.q===m.q)===i).slice(0,2);
 }
 function translationReview(st){
  const models=[...translationModels(),...extraTranslationModels(),...additionalHumanModels(),...semanticModels(),...contextualModels()],blocks=draftBlocks(st.essayDraft);
