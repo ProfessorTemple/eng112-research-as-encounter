@@ -36,7 +36,7 @@ const NOTEBOOK_ID=invalidNotebookLink?null:requestedNotebook;
 const notebookKey=id=>id===null?BASE_KEY:BASE_KEY+':notebook:'+id;
 const KEY=invalidNotebookLink?null:notebookKey(NOTEBOOK_ID), SAMPLE="I remember getting caught in a traffic jam on the way to a holiday visit to my parents. I am always late, and it looked like I'd be late again. I didn't want to call and let them know to go ahead with the holiday dinner without me. I was waiting for a holiday miracle to happen.";
 const REFERENCE_VIEW=new URLSearchParams(location.search).get('view')==='journal';
-const blank=()=>({step:0,encounter:'',words:[],customWords:[],question:'',search:'',history:[],library:'copy',outcome:'',keywords:[],searchDraft:'',searchDraftContext:'',keywordDraft:'',keywordDraftActive:false,title:'',author:'',passage:'',location:'',reflection:'',pdfName:'',year:'',publication:'',doi:'',pdfKeywords:[],journalStage:'details',notes:[],activeNoteId:'',nextNoteId:1,nextSearch:'',notesReturn:6,articleReturnId:'',pdfImportStatus:'',pdfId:'',connectionLeft:'',connectionRight:'',connectionKind:'',connectionReflection:'',connectionComplete:false,connections:[],storyOne:'',storyTwo:'',storyThree:'',workingThesis:'',thesisSaved:false,thesisStep:0,evidencePlan:'',assumptionPlan:'',alternativePlan:'',inquiryReviewed:false,initialThesis:'',strengthenedThesis:'',evidenceReadiness:'',writingEvidenceNote:'',researchReturn:0,essayTitle:'',essayDraft:'',reconsideredThesis:'',thesisReflection:'',writingComplete:false,strands:[],sourceOrigin:'',braidSections:[],braidActive:'',draftBraidId:'',revisionStarted:false,revisionOriginal:'',revisionPasses:{},revisionChecks:{},revisionFinished:false,revisionThesisReturn:false,paperName:'',paperCourse:'',paperDate:'',paperAbstract:'',paperKeywords:'',paperReferences:'',paperDisclosure:'',figures:[],essayReview:{},courseSection:'',firstEncounter:'',firstEncounterRecovered:false,criticalLens:'',lensNeedsReview:false,inquiryRevised:false,reciprocityReflection:'',agencyDecisions:[],quietRevision:false,independentRevision:false,noteEditReturn:0,bibInitialized:false,bibReturn:9,bibPhase:0,bibActive:'',bibEntries:[],bibCarry:[],bibLens:'',bibThesis:'',bibOverview:'',bibKeywords:'',bibState:'',bibQuestion:'',bibDate:'',bibDisclosure:''});
+const blank=()=>({step:0,encounter:'',words:[],customWords:[],question:'',search:'',history:[],library:'copy',outcome:'',keywords:[],searchDraft:'',searchDraftContext:'',keywordDraft:'',keywordDraftActive:false,title:'',author:'',apaCitation:'',passage:'',location:'',reflection:'',pdfName:'',year:'',publication:'',doi:'',pdfKeywords:[],journalStage:'details',notes:[],activeNoteId:'',nextNoteId:1,nextSearch:'',notesReturn:6,articleReturnId:'',pdfImportStatus:'',pdfId:'',connectionLeft:'',connectionRight:'',connectionKind:'',connectionReflection:'',connectionComplete:false,connections:[],storyOne:'',storyTwo:'',storyThree:'',workingThesis:'',thesisSaved:false,thesisStep:0,evidencePlan:'',assumptionPlan:'',alternativePlan:'',inquiryReviewed:false,initialThesis:'',strengthenedThesis:'',evidenceReadiness:'',writingEvidenceNote:'',researchReturn:0,essayTitle:'',essayDraft:'',reconsideredThesis:'',thesisReflection:'',writingComplete:false,strands:[],sourceOrigin:'',braidSections:[],braidActive:'',draftBraidId:'',revisionStarted:false,revisionOriginal:'',revisionPasses:{},revisionChecks:{},revisionFinished:false,revisionThesisReturn:false,paperName:'',paperCourse:'',paperDate:'',paperAbstract:'',paperKeywords:'',paperReferences:'',paperDisclosure:'',figures:[],essayReview:{},courseSection:'',firstEncounter:'',firstEncounterRecovered:false,criticalLens:'',lensNeedsReview:false,inquiryRevised:false,reciprocityReflection:'',agencyDecisions:[],quietRevision:false,independentRevision:false,noteEditReturn:0,bibInitialized:false,bibReturn:9,bibPhase:0,bibActive:'',bibEntries:[],bibCarry:[],bibLens:'',bibThesis:'',bibOverview:'',bibKeywords:'',bibState:'',bibQuestion:'',bibDate:'',bibDisclosure:''});
 let state=blank(),storageOK=true,lastSavedRaw=null,storageBlock='',recoveryRaw=null;
 function parseStoredNotebook(raw){
  if(raw===null)return blank();
@@ -142,7 +142,7 @@ function validateNotebook(raw){
  if(!Number.isInteger(next.step)||next.step<0||next.step>34||!['details','passage','saved'].includes(next.journalStage))throw Error('Invalid notebook stage.');
  for(const k of ['words','customWords','history','keywords','pdfKeywords'])if(next[k].some(x=>typeof x!=='string'))throw Error('Invalid vocabulary list.');
  for(const k of ['notes','connections','strands','braidSections','figures','agencyDecisions'])if(next[k].some(x=>!x||typeof x!=='object'||Array.isArray(x)))throw Error('Invalid saved record: '+k);
- for(const n of next.notes)if(typeof n.id!=='string'||!n.id||['title','author','year','publication','doi','pdfName','pdfId','location','passage','reflection','sourceOrigin'].some(k=>n[k]!=null&&typeof n[k]!=='string')||n.pdfKeywords!=null&&(!Array.isArray(n.pdfKeywords)||n.pdfKeywords.some(x=>typeof x!=='string')))throw Error('Invalid reading note.');
+ for(const n of next.notes)if(typeof n.id!=='string'||!n.id||['title','author','year','publication','doi','pdfName','pdfId','location','passage','reflection','sourceOrigin','apaCitation'].some(k=>n[k]!=null&&typeof n[k]!=='string')||n.pdfKeywords!=null&&(!Array.isArray(n.pdfKeywords)||n.pdfKeywords.some(x=>typeof x!=='string')))throw Error('Invalid reading note.');
  for(const n of next.strands)if(typeof n.id!=='string'||!Object.prototype.hasOwnProperty.call(strandTypes(),n.type)||typeof n.title!=='string'||typeof n.passage!=='string')throw Error('Invalid saved material.');
  if(next.bibEntries.length>5||next.bibCarry.some(x=>typeof x!=='string')||next.bibEntries.some(x=>!x||typeof x.id!=='string'||['reference','annotation','role','link'].some(k=>typeof x[k]!=='string')||typeof x.verified!=='boolean')||new Set(next.bibEntries.map(x=>x.id)).size!==next.bibEntries.length)throw Error('Invalid bibliography records.');
  for(const n of next.braidSections)if(typeof n.id!=='string'||!Array.isArray(n.keys)||n.keys.some(x=>typeof x!=='string'))throw Error('Invalid braiding section.');
@@ -1033,7 +1033,7 @@ function evidenceCandidates(state){
  return (state.notes||[]).map(n=>({id:n.id,title:n.title||'Untitled source',matches:terms.filter(t=>words([n.title,n.passage,n.reflection,...(n.pdfKeywords||[])].join(' ')).includes(t))})).sort((a,b)=>b.matches.length-a.matches.length);
 }
 function writingResume(state){const p=Number(state.researchReturn);return [16,17,19,20,23].includes(p)?p:0;}
-function hasUnfinishedArticle(state){return state.journalStage!=='saved'&&['title','author','year','publication','pdfName','pdfId','doi','location','passage','reflection','sourceOrigin'].some(k=>String(state[k]||'').trim());}
+function hasUnfinishedArticle(state){return state.journalStage!=='saved'&&['title','author','year','publication','pdfName','pdfId','doi','location','passage','reflection','sourceOrigin','apaCitation'].some(k=>String(state[k]||'').trim());}
 function researchReviewPriority(st){if((st.notes||[]).length)return 'continue';if(hasUnfinishedArticle(st))return 'resume-source';if(writingResume(st))return 'resume-writing';return 'question';}
 function findPageExcerpt(text,query){
  const t=String(text||'').replace(/\s+/g,' ').trim(),q=String(query||'').trim().toLowerCase();
@@ -2735,7 +2735,7 @@ function continueFromResearch(){if(writingResume(state))returnToWriting();else g
 function noteForEditing(st,id){
  const record=(st.notes||[]).find(n=>n.id===id);if(!record)return null;
  const restored=nextArticleState(st);
- for(const k of ['title','author','year','publication','doi','pdfName','pdfId','location','passage','reflection','sourceOrigin'])restored[k]=String(record[k]||'');
+ for(const k of ['title','author','year','publication','doi','pdfName','pdfId','location','passage','reflection','sourceOrigin','apaCitation'])restored[k]=String(record[k]||'');
  return {...restored,pdfKeywords:[...(record.pdfKeywords||[])],activeNoteId:record.id,journalStage:'passage',noteEditReturn:st.step===9?9:8};
 }
 function editSavedNote(id){
@@ -2753,7 +2753,7 @@ function reviewNoteList(root,notes){
 }
 
 function readingRecord(state){
- const keys=['title','author','year','publication','doi','pdfName','pdfId','location','passage','reflection','question','search','sourceOrigin'];
+ const keys=['title','author','year','publication','doi','pdfName','pdfId','location','passage','reflection','question','search','sourceOrigin','apaCitation'];
  const record={id:state.activeNoteId||'note-'+(state.nextNoteId||1)};
  for(const key of keys)record[key]=String(state[key]||'');
  Object.assign(record,noteOriginContext(state));record.pdfKeywords=Array.isArray(state.pdfKeywords)?[...state.pdfKeywords]:[];
@@ -2761,7 +2761,7 @@ function readingRecord(state){
 }
 function upsertReadingNote(notes,record){return notes.some(n=>n.id===record.id)?notes.map(n=>n.id===record.id?record:n):[...notes,record];}
 function nextArticleState(state){
- return {...state,activeNoteId:'',title:'',author:'',year:'',publication:'',doi:'',pdfName:'',pdfKeywords:[],location:'',passage:'',reflection:'',journalStage:'details',articleReturnId:'',pdfImportStatus:'',pdfId:'',sourceOrigin:'',noteEditReturn:0};
+ return {...state,activeNoteId:'',title:'',author:'',apaCitation:'',year:'',publication:'',doi:'',pdfName:'',pdfKeywords:[],location:'',passage:'',reflection:'',journalStage:'details',articleReturnId:'',pdfImportStatus:'',pdfId:'',sourceOrigin:'',noteEditReturn:0};
 }
 function startAnotherArticle(state){
  if(state.journalStage!=='saved'||!state.notes?.some(n=>n.id===state.activeNoteId))return null;
@@ -2771,7 +2771,7 @@ function returnToSavedArticle(state){
  const record=state.notes?.find(n=>n.id===state.articleReturnId);
  if(!record)return null;
  const restored=nextArticleState(state);
- for(const k of ['title','author','year','publication','doi','pdfName','pdfId','location','passage','reflection','sourceOrigin'])restored[k]=record[k]||'';
+ for(const k of ['title','author','year','publication','doi','pdfName','pdfId','location','passage','reflection','sourceOrigin','apaCitation'])restored[k]=record[k]||'';
  restored.pdfKeywords=[...(record.pdfKeywords||[])];
  return {...restored,activeNoteId:record.id,journalStage:'saved',step:6};
 }
@@ -2784,6 +2784,7 @@ function commitReadingNote(){
 function showNote(root,n,reference=false,editable=false){
  const box=el('article','','callout');box.append(el('h2',n.title||'Untitled source'),el('p',[n.author,n.year,n.publication].filter(Boolean).join(' · '),'hint'));
  if(n.sourceOrigin)box.append(el('p',sourceOriginLabel(n.sourceOrigin),'hint'));if(n.location)box.append(el('p','Location: '+n.location,'hint'));
+ if(n.apaCitation?.trim()){const citation=el('p',n.apaCitation);citation.style.whiteSpace='pre-wrap';citation.style.overflowWrap='anywhere';box.append(el('p','Saved APA citation','hint'),citation);}
  box.append(el('p',n.passage),el('h2','My reflection'),el('p',n.reflection));if(safeWebURL(n.doi)){const link=el('a','Open original source ↗');link.href=safeWebURL(n.doi);link.target='_blank';link.rel='noopener noreferrer';box.append(link);}notePDFControls(box,n,reference);if(editable&&!reference)box.append(btn('Edit this saved note',()=>editSavedNote(n.id),'secondary'));root.append(box);
 }
 function nextSearchModel(state,note){
@@ -3289,7 +3290,7 @@ function render(focus=false){app.replaceChildren();controlSequence=0;if(storageB
  const label=el('label','Optional: choose a source PDF');label.htmlFor='pdf';
  const file=el('input');file.id='pdf';file.type='file';file.accept='.pdf,application/pdf';
  const fileStatus=el('p',state.pdfName?(state.pdfImportStatus==='reading'?(state.pdfId?'Automatic reading was interrupted. A PDF reference is retained; open the saved file to check it, or select the original again.':'Automatic reading was interrupted. Select the original PDF again or enter details manually.'):(state.pdfImportStatus||(!state.title&&!state.author?'No citation was saved. Select the PDF again.':'Citation details saved.'))+' · '+state.pdfName):'Your PDF is read in this browser. Keep your original file.','hint');fileStatus.id='pdf-status';fileStatus.setAttribute('role','status');
- sourceOriginControl(body);body.append(label,file,fileStatus);if(state.pdfId){const pdfStatus=el('p','','hint');pdfStatus.setAttribute('role','status');body.append(btn('Open saved PDF ↗',()=>openSavedPDF(state.pdfId,pdfStatus),'secondary'),pdfStatus);}body.append(el('h2','1. Check my source details'),field('Source title','title'),field('Author(s)','author'),field('Publication year','year'),field('Journal, website, publisher or organization','publication'),field('DOI or stable source URL','doi'));
+ sourceOriginControl(body);body.append(label,file,fileStatus);if(state.pdfId){const pdfStatus=el('p','','hint');pdfStatus.setAttribute('role','status');body.append(btn('Open saved PDF ↗',()=>openSavedPDF(state.pdfId,pdfStatus),'secondary'),pdfStatus);}body.append(el('h2','1. Check my source details'),field('Paste your APA citation','apaCitation',3),el('p','Optional. Paste the citation from your database and verify it against the original source. It is saved as text and does not fill in the fields below.','hint'),field('Source title','title'),field('Author(s)','author'),field('Publication year','year'),field('Journal, website, publisher or organization','publication'),field('DOI or stable source URL','doi'));
  const lookup=btn('Fill missing details from DOI →',async()=>{
   const doi=doiIdentifier(state.doi);if(!doi)return;
   const token=++pdfRequest;lookup.disabled=true;fileStatus.textContent='Looking up citation details… You can enter details and continue without waiting.';
