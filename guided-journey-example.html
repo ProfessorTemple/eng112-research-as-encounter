@@ -19,17 +19,114 @@ h1:focus,h2:focus,.notice:focus{outline:2px solid #80551e;outline-offset:4px}
 .notice:not(:empty){background:#fff8e6;border-left:3px solid #80551e;padding:.7rem .9rem;color:#503a1f}
 .topline{flex-wrap:wrap}.progress .current{outline:1px solid var(--green);outline-offset:2px}.nav+details{margin-top:1rem}.option:focus-within{outline:2px solid #80551e;outline-offset:2px}
 @media(max-width:480px){main{padding:1rem .85rem 1.5rem}.nav{display:block}.nav>*{display:block;margin:.35rem 0}.nav button{width:100%;text-align:left}.secondary{width:100%}.callout{padding:.65rem}.option{padding:.65rem}.topline{font-size:.82rem}header{padding:.85rem}.option input{margin-top:.22rem}}
+/* Keep active tasks first; improve touch access without pinning controls over the keyboard. */
+button,a.action,summary,input[type=text],select{min-height:44px}
+.option{min-height:48px}.option input:focus-visible{outline-offset:3px}
+button,a.action,summary{touch-action:manipulation}
+@media(max-width:480px){.topline{gap:.25rem .6rem}.nav{gap:.4rem}.quiet{padding:.6rem .35rem}.option{padding:.75rem .65rem}input,textarea,select{font-size:16px}a.action{display:block;width:100%}summary{padding-block:.65rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 .activity-icon{width:1.15em;height:1.15em;vertical-align:-.17em;flex:none;color:var(--green);margin-right:.35em}.journey-list{list-style:none;padding:0;margin:.4rem 0}.journey-node{display:flex;align-items:flex-start;gap:.6rem;border-left:2px solid #8aa392;margin-left:.5rem;padding:.5rem .7rem}.journey-node[aria-current=step]{background:var(--soft);border-left:4px solid var(--green)}.journey-node small,.thesis-floor small,.braid-strands small{display:block}.journey-status{font-weight:650;color:var(--green)}.thesis-graphic{max-width:420px;margin:.75rem auto}.thesis-roof{height:32px;background:#d9c9a7;clip-path:polygon(50% 0,100% 100%,0 100%)}.thesis-floor{border:1px solid #8aa392;padding:.55rem .7rem;margin:.2rem 0;text-align:center;background:var(--soft);overflow-wrap:anywhere}.floor-3{background:#f3ead9;border-color:#a58a55}.floor-2{background:#e7eff2;border-color:#7795a4}.braid-strands{list-style:none;padding:0;margin:0}.braid-strands li{border-left:4px solid #608976;border-bottom:1px solid #8aa392;padding:.5rem .7rem;margin:.3rem 0}.braid-strands li:nth-child(3n+2){border-left-color:#7795a4}.braid-strands li:nth-child(3n+3){border-left-color:#a58a55}.braid-center{border:2px solid var(--green);background:var(--soft);padding:.65rem;margin:.75rem 0;overflow-wrap:anywhere}.braid-center p{white-space:pre-wrap}.journey-graphic{margin-top:.8rem}</style></head><body><a class="skip-link" href="#app">Skip to notebook content</a><header><small>ENG 112 · WRITING THE LIVING WORLD</small><strong>My Living Field Notebook</strong><small style="color:#dce5db;letter-spacing:0;margin-top:.15rem">Guided Journey · classroom release candidate 1</small></header><main id="app" tabindex="-1"></main>
 <script>
 'use strict';
-const KEY='eng112-guided-journey-example-v1', SAMPLE="I remember getting caught in a traffic jam on the way to a holiday visit to my parents. I am always late, and it looked like I'd be late again. I didn't want to call and let them know to go ahead with the holiday dinner without me. I was waiting for a holiday miracle to happen.";
+const BASE_KEY='eng112-guided-journey-example-v1';
+const notebookParams=new URLSearchParams(location.search), requestedNotebook=notebookParams.get('notebook');
+const validNotebookId=id=>typeof id==='string'&&/^[a-f0-9]{32}$/.test(id);
+const invalidNotebookLink=requestedNotebook!==null&&!validNotebookId(requestedNotebook);
+const NOTEBOOK_ID=invalidNotebookLink?null:requestedNotebook;
+const notebookKey=id=>id===null?BASE_KEY:BASE_KEY+':notebook:'+id;
+const KEY=invalidNotebookLink?null:notebookKey(NOTEBOOK_ID), SAMPLE="I remember getting caught in a traffic jam on the way to a holiday visit to my parents. I am always late, and it looked like I'd be late again. I didn't want to call and let them know to go ahead with the holiday dinner without me. I was waiting for a holiday miracle to happen.";
 const REFERENCE_VIEW=new URLSearchParams(location.search).get('view')==='journal';
-const blank=()=>({step:0,encounter:'',words:[],customWords:[],question:'',search:'',history:[],library:'copy',outcome:'',keywords:[],title:'',author:'',passage:'',location:'',reflection:'',pdfName:'',year:'',publication:'',doi:'',pdfKeywords:[],journalStage:'details',notes:[],activeNoteId:'',nextNoteId:1,nextSearch:'',notesReturn:6,articleReturnId:'',pdfImportStatus:'',pdfId:'',connectionLeft:'',connectionRight:'',connectionKind:'',connectionReflection:'',connectionComplete:false,connections:[],storyOne:'',storyTwo:'',storyThree:'',workingThesis:'',thesisSaved:false,thesisStep:0,evidencePlan:'',assumptionPlan:'',alternativePlan:'',inquiryReviewed:false,initialThesis:'',strengthenedThesis:'',evidenceReadiness:'',writingEvidenceNote:'',researchReturn:0,essayTitle:'',essayDraft:'',reconsideredThesis:'',thesisReflection:'',writingComplete:false,strands:[],sourceOrigin:'',braidSections:[],braidActive:'',draftBraidId:'',revisionStarted:false,revisionOriginal:'',revisionPasses:{},revisionChecks:{},revisionFinished:false,revisionThesisReturn:false,paperName:'',paperCourse:'',paperDate:'',paperAbstract:'',paperKeywords:'',paperReferences:'',paperDisclosure:'',figures:[],essayReview:{},courseSection:'',firstEncounter:'',firstEncounterRecovered:false,criticalLens:'',lensNeedsReview:false,inquiryRevised:false,reciprocityReflection:'',agencyDecisions:[],quietRevision:false,independentRevision:false,noteEditReturn:0,bibInitialized:false,bibReturn:9,bibPhase:0,bibActive:'',bibEntries:[],bibCarry:[],bibLens:'',bibThesis:'',bibOverview:'',bibKeywords:'',bibState:'',bibQuestion:'',bibDate:'',bibDisclosure:''});
-let state=blank(),storageOK=true;try{const saved=localStorage.getItem(KEY);if(saved)state={...blank(),...JSON.parse(saved)};}catch(e){storageOK=false;}
+const blank=()=>({step:0,encounter:'',words:[],customWords:[],question:'',search:'',history:[],library:'copy',outcome:'',keywords:[],searchDraft:'',searchDraftContext:'',keywordDraft:'',keywordDraftActive:false,title:'',author:'',passage:'',location:'',reflection:'',pdfName:'',year:'',publication:'',doi:'',pdfKeywords:[],journalStage:'details',notes:[],activeNoteId:'',nextNoteId:1,nextSearch:'',notesReturn:6,articleReturnId:'',pdfImportStatus:'',pdfId:'',connectionLeft:'',connectionRight:'',connectionKind:'',connectionReflection:'',connectionComplete:false,connections:[],storyOne:'',storyTwo:'',storyThree:'',workingThesis:'',thesisSaved:false,thesisStep:0,evidencePlan:'',assumptionPlan:'',alternativePlan:'',inquiryReviewed:false,initialThesis:'',strengthenedThesis:'',evidenceReadiness:'',writingEvidenceNote:'',researchReturn:0,essayTitle:'',essayDraft:'',reconsideredThesis:'',thesisReflection:'',writingComplete:false,strands:[],sourceOrigin:'',braidSections:[],braidActive:'',draftBraidId:'',revisionStarted:false,revisionOriginal:'',revisionPasses:{},revisionChecks:{},revisionFinished:false,revisionThesisReturn:false,paperName:'',paperCourse:'',paperDate:'',paperAbstract:'',paperKeywords:'',paperReferences:'',paperDisclosure:'',figures:[],essayReview:{},courseSection:'',firstEncounter:'',firstEncounterRecovered:false,criticalLens:'',lensNeedsReview:false,inquiryRevised:false,reciprocityReflection:'',agencyDecisions:[],quietRevision:false,independentRevision:false,noteEditReturn:0,bibInitialized:false,bibReturn:9,bibPhase:0,bibActive:'',bibEntries:[],bibCarry:[],bibLens:'',bibThesis:'',bibOverview:'',bibKeywords:'',bibState:'',bibQuestion:'',bibDate:'',bibDisclosure:''});
+let state=blank(),storageOK=true,lastSavedRaw=null,storageBlock='',recoveryRaw=null;
+function parseStoredNotebook(raw){
+ if(raw===null)return blank();
+ const parsed=JSON.parse(raw);
+ if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw Error('Invalid stored notebook.');
+ // Older on-device state has no format marker; imported backups still require it.
+ return validateNotebook(Object.prototype.hasOwnProperty.call(parsed,'prototype')?parsed:{...parsed,prototype:'guided-journey-v1'});
+}
+if(invalidNotebookLink){storageOK=false;storageBlock='invalid-link';}
+else try{lastSavedRaw=localStorage.getItem(KEY);recoveryRaw=lastSavedRaw;state=parseStoredNotebook(lastSavedRaw);recoveryRaw=null;}
+catch(e){storageOK=false;storageBlock=lastSavedRaw!==null?'invalid':'unavailable';}
+function reserveNotebook(makeId=()=>Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')){
+ for(let i=0;i<8;i++){
+  const id=makeId();if(!validNotebookId(id))throw Error('Could not create a safe notebook identity.');
+  const key=notebookKey(id);if(localStorage.getItem(key)!==null)continue;
+  const raw=JSON.stringify(blank());localStorage.setItem(key,raw);
+  if(localStorage.getItem(key)!==raw)throw Error('New notebook could not be verified in storage.');
+  return id;
+ }throw Error('Could not reserve a fresh notebook. Try again.');
+}
+function listNotebooks(){
+ const items=[],keys=new Set([BASE_KEY]);
+ for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(typeof k==='string'&&k.startsWith(BASE_KEY+':notebook:')&&validNotebookId(k.slice((BASE_KEY+':notebook:').length)))keys.add(k);}
+ for(const key of keys){
+  const raw=localStorage.getItem(key);if(raw===null)continue;
+  const id=key===BASE_KEY?null:key.slice((BASE_KEY+':notebook:').length);
+  const fallback=id===null?'Original notebook':'Untitled notebook ('+id.slice(0,8)+')';
+  try{const saved=parseStoredNotebook(raw);items.push({id,label:saved.essayTitle.trim().slice(0,100)||fallback,status:'ready'});}
+  catch(e){items.push({id,label:fallback,status:'invalid'});}
+ }return items;
+}
+function notebookURL(id,restore=false){
+ if(id!==null&&!validNotebookId(id))throw Error('Invalid notebook identity.');
+ const url=new URL(location.href);url.searchParams.delete('view');url.searchParams.delete('restore');
+ if(id===null)url.searchParams.delete('notebook');else url.searchParams.set('notebook',id);
+ if(restore)url.searchParams.set('restore','1');return url.href;
+}
+function canLeaveNotebook(){
+ if(backupBusy){alert('Wait until the backup or restore finishes.');return false;}
+ if(state.step===6&&state.pdfImportStatus==='reading'&&!confirm('PDF reading may still be in progress. Leave this notebook and finish reading the PDF later?'))return false;
+ if(storageBlock==='invalid'||storageBlock==='invalid-link')return true;
+ save();if(storageOK)return true;
+ alert('Saving is paused. Download your current work before leaving this notebook. Use the recovery controls to continue safely.');return false;
+}
+function createAndOpenNotebook(status,restore=false){
+ if(!canLeaveNotebook())return;
+ try{const id=reserveNotebook();location.assign(notebookURL(id,restore));}
+ catch(e){status.textContent='Could not create a notebook. Your existing notebooks have not been replaced. Check browser storage and try again.';}
+}
+function notebookShelf(root,expanded=false){
+ if(REFERENCE_VIEW)return;
+ const d=el('details');d.open=expanded;d.append(el('summary','My notebooks'));
+ d.append(el('p','Each notebook keeps its own writing, notes, PDFs and visuals on this browser. Starting a new one does not erase the others.','hint'));
+ const status=el('p','','hint');status.setAttribute('role','status');
+ const items=el('div');
+ const refresh=()=>{items.replaceChildren();try{
+  const list=listNotebooks();
+  for(const item of list){
+   const label=item.label+(item.status==='invalid'?' · recovery needed':'');
+   if(!invalidNotebookLink&&item.id===NOTEBOOK_ID){items.append(el('p',label+' · current notebook','hint'));continue;}
+   items.append(btn('Open '+label,()=>{if(canLeaveNotebook())location.assign(notebookURL(item.id));},'secondary'));
+  }
+ }catch(e){status.textContent='Saved notebooks could not be listed. Browser storage may be unavailable.';}};
+ d.addEventListener('toggle',()=>{if(d.open)refresh();});d.append(items,btn('Start a new notebook',()=>createAndOpenNotebook(status),'secondary'),btn('Restore a backup into a new notebook',()=>createAndOpenNotebook(status,true),'secondary'),status);root.append(d);if(expanded)refresh();
+}
 const app=document.getElementById('app');
 const el=(tag,txt='',cls='')=>{const n=document.createElement(tag);n.textContent=txt;if(cls)n.className=cls;return n;};
-function save(){if(REFERENCE_VIEW)return;try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true;}catch(e){storageOK=false;}const n=document.getElementById('save-state');const message=storageOK?'Saved on this device':'Backup recommended';if(n&&n.textContent!==message)n.textContent=message;}
+function storageMessage(){
+ if(storageBlock==='invalid-link')return 'This notebook link is invalid. No saved notebook has been opened.';
+ if(storageBlock==='conflict')return 'Saving paused: another tab changed the notebook. Download your current work before reloading.';
+ if(storageBlock==='invalid')return 'Saved notebook could not be read safely. Original data has not been replaced.';
+ if(storageBlock==='unavailable')return 'Browser storage unavailable. Download your current work before leaving.';
+ return storageOK?'Saved on this device':'Changes kept in this session, not confirmed saved. Download a backup.';
+}
+function refreshSaveStatus(){
+ const n=document.getElementById('save-state'),panel=document.getElementById('storage-recovery');
+ if(n&&n.textContent!==storageMessage())n.textContent=storageMessage();
+ if(panel)panel.hidden=storageOK;
+}
+function storageCurrent(){
+ if(storageBlock)return false;
+ try{if(localStorage.getItem(KEY)!==lastSavedRaw){storageBlock='conflict';storageOK=false;refreshSaveStatus();return false;}return true;}
+ catch(e){storageOK=false;refreshSaveStatus();return false;}
+}
+function guardedPersist(next){
+ if(REFERENCE_VIEW||!storageCurrent())return false;
+ try{const raw=JSON.stringify(next);if(raw!==lastSavedRaw){localStorage.setItem(KEY,raw);if(localStorage.getItem(KEY)!==raw)throw Error('Save could not be verified');}lastSavedRaw=raw;storageOK=true;refreshSaveStatus();return true;}
+ catch(e){storageOK=false;refreshSaveStatus();return false;}
+}
+function save(){return !REFERENCE_VIEW&&guardedPersist(state);}
 
 const BACKUP_MAX=200*1024*1024,BACKUP_TEXT_MAX=10*1024*1024;
 function notebookSnapshot(st){return JSON.parse(JSON.stringify({...st,prototype:'guided-journey-v1'}));}
@@ -119,19 +216,20 @@ async function restoreNotebook(file,status){
  if(!file||file.size>BACKUP_MAX)throw Error('Choose a notebook backup up to 200 MB.');
  const b=new Uint8Array(await file.arrayBuffer()),isZIP=b[0]===80&&b[1]===75;let st,records=[];
  if(isZIP){({st,records}=readBackupPackage(b));}else{if(b.length>BACKUP_TEXT_MAX)throw Error('Text backup is too large.');st=validateNotebook(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(b)));}
- const current=JSON.stringify(state),savedAtStart=localStorage.getItem(KEY);
- const note=isZIP?'This complete backup contains '+records.length+' attachment(s).':'This text-only backup does not contain PDF or image files. Existing links may work on the original device only.';
+ if(!storageCurrent())throw Error('Saving is paused. Download your current work and resolve the storage warning before restoring.');
+ const current=JSON.stringify(state),savedAtStart=lastSavedRaw;
+ const note=isZIP?'This complete backup contains '+records.length+' attachment(s).':'This text-only backup does not contain PDF or image files. Existing links may work only in the original notebook. Reattach files or use a complete ZIP backup.';
  if(!confirm(note+' Restore this notebook and replace the current notebook text? Cancel and back up your current work first if needed.')){status.textContent='Restore canceled. Current notebook unchanged.';return;}
  const staged=remapBackup(st,records,r=>(r.kind==='pdf'?'pdf-':'visual-')+(globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2))),written=[];
  try{
   for(const r of staged.records){status.textContent='Restoring attachment '+(written.length+1)+' of '+staged.records.length+'…';await pdfTransaction('readwrite',store=>store.put({id:r.id,name:r.name,bytes:r.bytes.slice().buffer,mime:backupMime(r.kind)}));written.push(r.id);}
   if(JSON.stringify(state)!==current||localStorage.getItem(KEY)!==savedAtStart)throw Error('Your notebook changed while restoring. Try again.');
-  localStorage.setItem(KEY,JSON.stringify(staged.next));
+  if(!guardedPersist(staged.next))throw Error('Restore could not be saved safely. Current notebook unchanged.');
  }catch(e){for(const id of written)await pdfTransaction('readwrite',store=>store.delete(id)).catch(()=>{});throw e;}
  pdfRequest++;state=staged.next;storageOK=true;render(true);notice(isZIP?'Notebook and attachments restored.':'Notebook text restored. Reattach original files if needed.');
 }
 function backupControls(root){
- const d=el('details');d.append(el('summary','Backup or restore my notebook'),el('p','Save a complete ZIP with writing, reading notes, PDFs and visuals, or a smaller text-only JSON. These files may contain copyrighted or personal material. Keep them private; do not submit or share the complete archive. Save a copy outside this browser.','hint'));
+ const d=el('details');d.open=notebookParams.get('restore')==='1'&&state.step===0;d.append(el('summary','Backup or restore my notebook'),el('p','Save a complete ZIP with writing, reading notes, PDFs and visuals, or a smaller text-only JSON. These files may contain copyrighted or personal material. Keep them private; do not submit or share the complete archive. Save a copy outside this browser.','hint'));
  const status=el('p','','hint');status.setAttribute('role','status');
  const full=btn('Download complete backup (.zip)',async()=>{if(backupBusy)return;backupBusy=true;full.disabled=true;try{await fullBackup(status);}catch(e){status.textContent=e.message||'Backup failed. Save a text backup.';}finally{backupBusy=false;full.disabled=false;}},'secondary');
  const label=el('label','Restore a notebook backup (.zip or .json)'),input=el('input');input.type='file';input.accept='.zip,.json,application/zip,application/json';input.id='notebook-restore';label.htmlFor=input.id;
@@ -144,7 +242,18 @@ let controlSequence=0;
 function uniqueControlId(prefix){return prefix+'-'+(++controlSequence);}
 function pageFocus(title){if(!title)return;title.tabIndex=-1;title.focus({preventScroll:true});window.scrollTo({top:0,behavior:'auto'});}
 function addNotice(root){const message=el('p','','notice');message.id='notice';message.setAttribute('role','status');message.setAttribute('aria-atomic','true');message.tabIndex=-1;root.append(message);return message;}
-function addSaveStatus(root){const n=el('p',storageOK?'Saved on this device':'Backup recommended','hint');n.id='save-state';n.setAttribute('role','status');root.append(n);}
+function addSaveStatus(root){
+ const n=el('p',storageMessage(),'hint');n.id='save-state';n.setAttribute('role','status');root.append(n);addStorageRecovery(root,n);
+}
+function addStorageRecovery(root,n){
+ if(REFERENCE_VIEW)return;
+ const panel=el('div','','callout');panel.id='storage-recovery';panel.hidden=storageOK;
+ panel.append(el('p','Keep both versions safe. Download your current work before reloading; a text backup does not include attachments.','hint'),btn('Download my current text backup',backup,'secondary'));
+ panel.append(btn('Download my complete backup',async()=>{if(backupBusy)return;backupBusy=true;try{await fullBackup(n);}catch(e){n.textContent=e.message||'Complete backup failed. Keep a text backup and original attachments.';}finally{backupBusy=false;}},'secondary'));
+ if(!storageBlock)panel.append(btn('Retry saving my current work',()=>{if(storageBlock){n.textContent=storageMessage();return;}save();},'secondary'));
+ panel.append(btn('Reload saved notebook',()=>{if(confirm('Reload discards unsaved changes in this tab. Have you downloaded any work you want to keep?'))location.reload();},'secondary'));
+ root.append(panel);
+}
 
 function btn(label,fn,cls='primary'){const b=el('button',label,cls);b.type='button';b.addEventListener('click',fn);return b;}
 function go(step){if(REFERENCE_VIEW)return;state.step=step;if(step>=12&&step<=33)state.thesisStep=step;save();render(true);}
@@ -268,13 +377,13 @@ function wordOptions(text,selected=state.words,custom=state.customWords||[]){
  const saved=[...new Set([...selected,...custom].map(norm))].filter(Boolean);
  const savedCount=0;
  const patterns=[
- /\bwaffle house\b/gi,/\bholiday miracle\b/gi,/\btraffic jam\b/gi,/\bholiday dinner\b/gi,/\bartificial light\b/gi,/\b(?:family|cultural|collective|shared|childhood) memor(?:y|ies)\b/gi,/\b(?:family|handwritten) recipes?\b/gi,/\b(?:individual|personal|cultural|shared|collective) identity\b/gi,/\b(?:sensory reach|sensory limits?|limited power|limits of perception|lived experience|bodily awareness)\b/gi,/\b(?:the same ocean|same ocean)\b/gi,/\b(?:gifts? shared with (?:me|us|them)|sharing back|giving back|give back|receiv(?:e|ing) gifts?|mutual care)\b/gi,/\b(?:deeply gracious|loving embrace|holding hands|held hands|sense of belonging|sense of connection)\b/gi,/\b(?:age of \d+|growing older|getting older|when I was younger|as I age)\b/gi,/\b(?:vastness|gratitude|reciprocity|interconnectedness|grandfather|grandmother|parents|waiting|fireflies|trees|memory|silence|belonging)\b/gi,/\b(?:being )?late\b/gi];
+ /\b(?:before|after|around|at)\s+(?:the\s+)?(?:sunrise|sunset|dawn|daybreak|dusk|midnight|noon)\b/gi,/\b(?:early|late) (?:morning|evening|night)\b/gi,/\b(?:while|when) (?:I|we|they) (?:was|were|am|are) (?:asleep|awake|away|absent)\b/gi,/\bwaffle house\b/gi,/\bholiday miracle\b/gi,/\btraffic jam\b/gi,/\bholiday dinner\b/gi,/\bartificial light\b/gi,/\b(?:family|cultural|collective|shared|childhood) memor(?:y|ies)\b/gi,/\b(?:family|handwritten) recipes?\b/gi,/\b(?:individual|personal|cultural|shared|collective) identity\b/gi,/\b(?:sensory reach|sensory limits?|limited power|limits of perception|lived experience|bodily awareness)\b/gi,/\b(?:the same ocean|same ocean)\b/gi,/\b(?:gifts? shared with (?:me|us|them)|sharing back|giving back|give back|receiv(?:e|ing) gifts?|mutual care)\b/gi,/\b(?:deeply gracious|loving embrace|holding hands|held hands|sense of belonging|sense of connection)\b/gi,/\b(?:age of \d+|growing older|getting older|when I was younger|as I age)\b/gi,/\b(?:vastness|gratitude|reciprocity|interconnectedness|grandfather|grandmother|parents|waiting|fireflies|trees|memory|silence|belonging)\b/gi,/\b(?:being )?late\b/gi];
  const matches=[];for(const p of patterns)for(const m of source.matchAll(p))matches.push({w:m[0],i:m.index});
  // Reserve space for phrases from across the whole freewrite rather than just its first sentence.
  const phrases=matches.filter(m=>m.w.includes(' ')).sort((x,y)=>x.i-y.i);
  for(const m of phrases)if(out.length<savedCount+10)add(m.w);
  for(const m of matches.filter(m=>!m.w.includes(' ')).sort((x,y)=>x.i-y.i))if(out.length<savedCount+10&&!out.some(w=>w.split(' ').includes(norm(m.w))))add(m.w);
- const stop=new Set('i me my the and to a an of was were it in on with for that is be have had do did not but they them we you your as at so from can would could when what how why about again go looked remember getting always like into any than this there these those each over under their our even fact sometimes allows only'.split(' '));
+ const stop=new Set('i me my the and to a an of was were it in on with for that is be have had do did not but they them we you your as at so from can would could when what how why about again go looked remember getting always like into any than this there these those each over under their our even fact sometimes allows only during while typically most amount'.split(' '));
  for(const phrase of discoverLanguagePhrases(source,out,Math.max(0,10-out.length)))if(out.length<10)add(phrase);
  const tokens=source.match(/[\p{L}][\p{L}-]*/gu)||[];
  for(const w of tokens)if(out.length<savedCount+10&&w.length>3&&!stop.has(norm(w))&&usefulDiscoveryWord(w)&&!out.some(x=>x.split(' ').includes(norm(w))))add(w);
@@ -325,20 +434,59 @@ function questionChanged(st,previous){
  const q=String(st.question||'').trim();
  if(conceptNormalize(q)===conceptNormalize(previous))return false;
  if(String(previous||'').trim())st.inquiryRevised=true;
- st.nextSearch='';
+ st.nextSearch='';clearSearchDraft(st);
  if(st.outcome!=='question')st.outcome='';
  st.lensNeedsReview=!!String(st.criticalLens||'').trim();
  return true;
 }
-function choices(text,exclude=false){const prior=new Set([...state.history,state.search].map(norm));const direct=directions(text),modeled=translationDirections(text,state.encounter,state.words),specific=direct.filter(x=>x.q.startsWith('fireflies AND ('));const all=[...specific,...modeled,...discoveredDirections(state,text),...direct];const anchor=[...state.search.split(/\s+AND\s+/i),...state.words].find(w=>inquiryTermsMatch(text,w));const nextKeyword=state.keywords.find(w=>anchor&&inquiryTermsMatch(text,w)&&norm(anchor)!==norm(w)&&!prior.has(norm(anchor+' AND '+w)));if(nextKeyword)all.splice(Math.min(2,all.length),0,{q:anchor+' AND '+nextKeyword,d:'Try a word you found during research. Check that it still fits your current question.'});const seen=new Set();return all.filter(x=>{const k=norm(x.q);if(seen.has(k)||exclude&&prior.has(k))return false;seen.add(k);return true;}).slice(0,3);}
-function makeSearch(q){if(!q.trim()){notice('Enter at least one search word.');return;}if(hasUnfinishedArticle(state)&&!confirm('Start a new search and discard the unfinished source entry? Your completed notes will remain saved.'))return;if(state.search&&!state.history.includes(state.search))state.history.push(state.search);const previous=state.journalStage==='saved'?state.activeNoteId:'';pdfRequest++;state=nextArticleState(state);state.articleReturnId=previous;state.search=q.trim();state.library='copy';state.outcome='';go(4);}
+function choices(text,exclude=false){const prior=new Set([...state.history,state.search].map(norm));const direct=directions(text),modeled=translationDirections(text,state.encounter,state.words),specific=direct.filter(x=>x.q.startsWith('fireflies AND ('));const all=[...specific,...modeled,...discoveredDirections(state,text),...direct];const anchor=[...state.search.split(/\s+AND\s+/i),...state.words].find(w=>inquiryTermsMatch(text,w));const nextKeyword=state.keywords.find(w=>anchor&&inquiryTermsMatch(text,w)&&norm(anchor)!==norm(w)&&!prior.has(norm(anchor+' AND '+w)));if(nextKeyword)all.splice(Math.min(2,all.length),0,{q:anchor+' AND '+nextKeyword,d:'Try a word you found during research. Check that it still fits your current question.'});return diversifySearches(all,modeled,text,state.words,exclude?prior:new Set());}
+// Search-only enhancement. No persistence, citation, or navigation changes.
+function diversifySearches(base,models,question,words=[],prior=new Set()){
+ const result=[],seen=new Set();
+ const key=q=>String(q||'').toLowerCase().replace(/"/g,'').replace(/\s+/g,' ').trim().split(/\s+and\s+/).sort().join(' AND ');
+ const previous=new Set([...prior].map(key));
+ const add=item=>{const k=key(item.q);if(!k||seen.has(k)||previous.has(k)||result.length>=4)return;seen.add(k);result.push(item);};
+ for(const item of base)add(item);
+ if(result.length>=4||!base.length)return result;
+ const quote=t=>String(t||'').trim().replace(/"/g,'').includes(' ')?'"'+String(t).trim().replace(/"/g,'')+'"':String(t||'').trim().replace(/"/g,'');
+ const valid=t=>typeof t==='string'&&t.length<=80&&usefulDiscoveryWord(t)&&!/^(?:during|while|before|after|amount|really|very|special|important|things?|experience|life|happened|what|why|how)$/i.test(t.trim());
+ const anchorWords=[...new Set((words||[]).filter(w=>valid(w)&&inquiryTermsMatch(question,w)))];
+ // Keep the earlier ranking; supply broader concepts and grounded subject + concept searches
+ // only when the existing suggestions do not fill the set.
+ for(const m of models){
+  const subject=translationSubject(question,anchorWords,m);
+  if(valid(subject)&&valid(m.companion)&&conceptNormalize(subject)!==conceptNormalize(m.companion))add({q:quote(subject)+' AND '+quote(m.companion),d:'Try a concrete subject with a related academic concept.'});
+  if(valid(m.term))add({q:quote(m.term),d:'Try this broader academic term if a combined search returns too few results.'});
+  if(valid(m.companion))add({q:quote(m.companion),d:'Explore the related concept on its own, then narrow the results.'});
+ }
+ for(const w of anchorWords) add({q:quote(w),d:'Start with one of your own relevant terms and look for scholarly vocabulary in the results.'});
+ // Literal fallback: widen a two-term search without inventing new concepts.
+ for(const item of base){
+  if(result.length>=4)break;
+  if(!item.id&&!/[()]/.test(item.q)&&/\s+AND\s+/i.test(item.q)){
+   const parts=item.q.split(/\s+AND\s+/i).map(x=>x.replace(/^"|"$/g,''));
+   for(const part of parts)if(valid(part)&&inquiryTermsMatch(question,part))add({q:quote(part),d:'Try a broader version of this search, then add a second concept if needed.'});
+  }
+ }
+ return result;
+}
+
+function makeSearch(q){if(!q.trim()){notice('Enter at least one search word.');return;}if(hasUnfinishedArticle(state)&&!confirm('Start a new search and discard the unfinished source entry? Your completed notes will remain saved.'))return;if(state.search&&!state.history.includes(state.search))state.history.push(state.search);const previous=state.journalStage==='saved'?state.activeNoteId:'';pdfRequest++;state=nextArticleState(state);state.articleReturnId=previous;state.search=q.trim();clearSearchDraft(state);state.library='copy';state.outcome='';go(4);}
+// Keep a student's unsubmitted search edit tied to the inquiry and page, including an intentional empty value.
+function searchDraftContext(st){return String(st.step)+'|'+String(st.question||'').trim();}
+function clearSearchDraft(st){st.searchDraft='';st.searchDraftContext='';}
+function rememberSearchDraft(st,value){st.searchDraft=String(value);st.searchDraftContext=searchDraftContext(st);}
+function initialSearchDraft(st,suggestion){return st.searchDraftContext===searchDraftContext(st)?st.searchDraft:String(suggestion||'');}
+function keywordInputValue(st){return st.keywordDraftActive?st.keywordDraft:(st.keywords||[]).join('; ');}
+function rememberKeywordDraft(st,value){st.keywordDraft=String(value);st.keywordDraftActive=true;}
+function acceptKeywordDraft(st,value){st.keywords=[...new Set(String(value).split(/[;\n]+/).map(x=>x.trim()).filter(x=>x&&!/^(abstract|author[- ]supplied keywords|keywords)$/i.test(x)))].slice(0,20);st.keywordDraft='';st.keywordDraftActive=false;clearSearchDraft(st);}
 function showOptions(root,list,questionInput=null){
- const first=list[0];let picked=first?.q||'';
+ const first=list[0];let picked=initialSearchDraft(state,first?.q);
  if(first){const recommendation=el('div','','callout');recommendation.append(el('h3','Suggested starting search'),el('p',first.q,'query'),el('p',first.d));root.append(recommendation);}
  else {const help=el('div','','callout');help.append(el('h3','Let’s narrow the inquiry'),el('p',questionInput?'I cannot yet connect your question to a reliable academic search. What particular relationship, contrast or change are you trying to understand? Name one concrete detail and what you want to learn about it.':'No new grounded search combination yet. Choose a relevant term from your reading and pair it with the subject of your question.'));if(questionInput)help.append(btn('Refine my question',()=>{questionInput.focus();questionInput.scrollIntoView({block:'nearest',behavior:'auto'});},'secondary'));help.append(el('p','If you already have a search in mind, you can enter it below.','hint'));root.append(help);}
- const label=el('label','Search words (you can edit these)');label.htmlFor='query';const custom=el('input');custom.type='text';custom.id='query';custom.value=picked;
+ const label=el('label','Search words (you can edit these)');label.htmlFor='query';const custom=el('input');custom.type='text';custom.id='query';custom.value=picked;custom.addEventListener('input',()=>{rememberSearchDraft(state,custom.value);save();});
  root.append(label,custom,btn('Use this search →',()=>makeSearch(custom.value)));
- if(list.length>1){const alternatives=el('details');alternatives.append(el('summary','Explore other search combinations'));for(const item of list.slice(1)){const choice=btn(item.q,()=>{picked=item.q;custom.value=picked;custom.focus();},'choice');choice.append(el('small',item.d));alternatives.append(choice);}root.append(alternatives);}
+ if(list.length>1){root.append(el('p','Try another search if your first one returns too few useful sources. '+list.length+' starting searches are available.','hint'));const alternatives=el('details');alternatives.append(el('summary','Explore other search combinations'));for(const item of list.slice(1)){const choice=btn(item.q,()=>{picked=item.q;custom.value=picked;rememberSearchDraft(state,picked);save();custom.focus();},'choice');choice.append(el('small',item.d));alternatives.append(choice);}root.append(alternatives);}
 }
 
 let pdfRequest=0;
@@ -481,15 +629,32 @@ function scanCitationEvidence(pages){
  const repeating=[...repeated.values()].filter(x=>x.pages.size>=2&&x.pages.has(1));
  return {doi:explicitUnique.length===1?explicit[0]:explicitUnique.length===0&&repeating.length===1?repeating[0].id:'',textPages,pages:pages.length};
 }
-async function readArticlePDF(file,onProgress=()=>{},isCurrent=()=>true){
+// Optional processing returns control even if a dependency ignores cancellation.
+function optionalTask(work,ms){
+ return new Promise((resolve,reject)=>{
+  let settled=false,stopped=false;const cleanups=[];
+  const scope={active:()=>!stopped,onStop(fn){if(stopped){try{fn();}catch(e){}}else cleanups.push(fn);}};
+  const finish=(ok,value)=>{if(settled)return;settled=true;clearTimeout(timer);cleanups.length=0;ok?resolve(value):reject(value);};
+  const timer=setTimeout(()=>{if(settled)return;stopped=true;for(const fn of cleanups){try{fn();}catch(e){}}finish(false,Error('Optional processing timed out'));},Math.max(1,ms));
+  Promise.resolve().then(()=>work(scope)).then(v=>finish(true,v),e=>finish(false,e));
+ });
+}
+function stopPDFOnTimeout(task,scope){
+ if(scope)scope.onStop(()=>{try{Promise.resolve(task.destroy()).catch(()=>{});}catch(e){}});
+}
+function assertOptionalCurrent(scope,isCurrent=()=>true){
+ if((scope&&!scope.active())||!isCurrent())throw Error('Optional processing cancelled');
+}
+async function readArticlePDF(file,onProgress=()=>{},isCurrent=()=>true,scope){
  // PDF bytes are passed to the reader in this browser, not to a citation or AI service.
  if(!pdfLibrary){pdfLibrary=import(pdfBase+'pdf.min.mjs').catch(e=>{pdfLibrary=null;throw e;});}
- const lib=await pdfLibrary;lib.GlobalWorkerOptions.workerSrc=pdfBase+'pdf.worker.min.mjs';
- const task=lib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,enableXfa:false});
+ const lib=await pdfLibrary;assertOptionalCurrent(scope,isCurrent);lib.GlobalWorkerOptions.workerSrc=pdfBase+'pdf.worker.min.mjs';
+ const bytes=new Uint8Array(await file.arrayBuffer());assertOptionalCurrent(scope,isCurrent);
+ const task=lib.getDocument({data:bytes,isEvalSupported:false,enableXfa:false});stopPDFOnTimeout(task,scope);
  try{
   const pdf=await task.promise,meta=await pdf.getMetadata().catch(()=>({})),lines=[],links=[],pages=[];let layout={};
   for(let p=1;p<=pdf.numPages;p++){
-   if(!isCurrent())throw Error('Import cancelled');
+   assertOptionalCurrent(scope,isCurrent);
    onProgress(p,pdf.numPages);
    const page=await pdf.getPage(p),content=await page.getTextContent();
    const pageLines=[];
@@ -502,6 +667,7 @@ async function readArticlePDF(file,onProgress=()=>{},isCurrent=()=>true){
    pages.push({number:p,lines:pageLines.filter(Boolean)});
    page.cleanup();
   }
+  assertOptionalCurrent(scope,isCurrent);
   const xmp={title:meta.metadata?.get('dc:title'),author:meta.metadata?.get('dc:creator'),doi:meta.metadata?.get('prism:doi')||meta.metadata?.get('doi:doi')};
   const extracted=extractArticleCitation(meta.info||{},lines.filter(Boolean),xmp,links);
   // First-page header is stronger evidence than generic document metadata.
@@ -525,13 +691,13 @@ function crossrefCitation(record,requested){
 }
 async function resolveDOI(value){
  const doi=doiIdentifier(value);if(!doi)return null;
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
- try{
+ return optionalTask(async scope=>{
+  const controller=new AbortController();scope.onStop(()=>controller.abort());
   // Only the public DOI is sent; no PDF or notebook contents.
   const response=await fetch('https://api.crossref.org/works/'+encodeURIComponent(doi),{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',headers:{Accept:'application/json'}});
   if(!response.ok)throw Error('Citation service unavailable');
-  const data=await response.json();return crossrefCitation(data.message,doi);
- }finally{clearTimeout(timer);}
+  const data=await response.json();assertOptionalCurrent(scope);return crossrefCitation(data.message,doi);
+ },8000);
 }
 function mergeCitation(pdf,registry){
  if(!registry)return pdf;
@@ -541,31 +707,32 @@ function mergeCitation(pdf,registry){
 }
 
 const PDF_DB=KEY+'-pdf-shelf',PDF_STORE='files',PDF_MAX=20*1024*1024;
-function pdfDB(){
+function pdfDB(scope){
  return new Promise((resolve,reject)=>{
   if(!window.indexedDB){reject(Error('Browser PDF storage unavailable'));return;}
-  const req=indexedDB.open(PDF_DB,1);
+  const req=indexedDB.open(PDF_DB,1);let blocked=false;
   req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(PDF_STORE))req.result.createObjectStore(PDF_STORE,{keyPath:'id'});};
-  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||Error('PDF storage unavailable'));
-  req.onblocked=()=>reject(Error('PDF storage is blocked by another tab'));
+  req.onsuccess=()=>{if(blocked||scope&&!scope.active()){req.result.close();reject(Error('Attachment opening cancelled'));return;}resolve(req.result);};req.onerror=()=>reject(req.error||Error('PDF storage unavailable'));
+  req.onblocked=()=>{blocked=true;reject(Error('PDF storage is blocked by another tab'));};
  });
 }
-async function pdfTransaction(mode,action){
- const db=await pdfDB();
+async function pdfTransaction(mode,action,scope){
+ const db=await pdfDB(scope);if(scope&&!scope.active()){db.close();throw Error('Attachment operation cancelled');}
  return new Promise((resolve,reject)=>{
   let result,tx;
-  try{tx=db.transaction(PDF_STORE,mode);const req=action(tx.objectStore(PDF_STORE));req.onsuccess=()=>{result=req.result;};}
+  try{tx=db.transaction(PDF_STORE,mode);if(scope)scope.onStop(()=>{try{tx.abort();}catch(e){}});const req=action(tx.objectStore(PDF_STORE));req.onsuccess=()=>{result=req.result;};}
   catch(e){db.close();reject(e);return;}
   tx.oncomplete=()=>{db.close();resolve(mode==='readonly'?storedAttachment(result):result);};
   tx.onabort=()=>{db.close();reject(tx.error||Error('Local attachment storage failed'));};
  });
 }
-async function retainPDF(file){
+async function retainPDF(file){return optionalTask(scope=>retainPDFWithin(file,scope),8000);}
+async function retainPDFWithin(file,scope){
  if(!file||!file.size||file.size>PDF_MAX)throw Error('Choose a PDF up to 20 MB');
  const signature=new Uint8Array(await file.slice(0,5).arrayBuffer());
  if(String.fromCharCode(...signature)!=='%PDF-')throw Error('Not a PDF');
  const id=globalThis.crypto?.randomUUID?.()||'pdf-'+Date.now()+'-'+Math.random().toString(36).slice(2);
- const bytes=await file.arrayBuffer();await pdfTransaction('readwrite',store=>store.put({id,name:file.name,bytes,mime:'application/pdf'}));
+ const bytes=await file.arrayBuffer();assertOptionalCurrent(scope);await pdfTransaction('readwrite',store=>store.put({id,name:file.name,bytes,mime:'application/pdf'}),scope);assertOptionalCurrent(scope);
  return id;
 }
 function openSavedPDF(id,status){
@@ -652,7 +819,8 @@ function renderJournalReference(){
  app.append(el('p','This tab is for reading only. Edit notes or attach missing PDFs in the original notebook.','hint'));
 }
 function refreshReference(){
- try{const raw=localStorage.getItem(KEY);const next=raw?{...blank(),...JSON.parse(raw)}:blank();
+ if(invalidNotebookLink)return;
+ try{const raw=localStorage.getItem(KEY);const next=parseStoredNotebook(raw);
   const changed=JSON.stringify([next.notes,next.question,next.encounter,next.strands])!==JSON.stringify([state.notes,state.question,state.encounter,state.strands])||!storageOK;
   state=next;storageOK=true;if(changed)renderJournalReference();
  }catch(e){storageOK=false;renderJournalReference();}
@@ -865,7 +1033,8 @@ function evidenceCandidates(state){
  return (state.notes||[]).map(n=>({id:n.id,title:n.title||'Untitled source',matches:terms.filter(t=>words([n.title,n.passage,n.reflection,...(n.pdfKeywords||[])].join(' ')).includes(t))})).sort((a,b)=>b.matches.length-a.matches.length);
 }
 function writingResume(state){const p=Number(state.researchReturn);return [16,17,19,20,23].includes(p)?p:0;}
-function hasUnfinishedArticle(state){return state.journalStage!=='saved'&&['title','author','pdfName','doi','passage','reflection'].some(k=>String(state[k]||'').trim());}
+function hasUnfinishedArticle(state){return state.journalStage!=='saved'&&['title','author','year','publication','pdfName','pdfId','doi','location','passage','reflection','sourceOrigin'].some(k=>String(state[k]||'').trim());}
+function researchReviewPriority(st){if((st.notes||[]).length)return 'continue';if(hasUnfinishedArticle(st))return 'resume-source';if(writingResume(st))return 'resume-writing';return 'question';}
 function findPageExcerpt(text,query){
  const t=String(text||'').replace(/\s+/g,' ').trim(),q=String(query||'').trim().toLowerCase();
  const i=t.toLowerCase().indexOf(q);if(!q||i<0)return '';
@@ -882,17 +1051,18 @@ function downloadWriting(){
  const a=el('a');const text=[state.essayTitle||'My interpretive synthesis','',state.essayDraft||'','','Initial working thesis:',state.initialThesis||state.workingThesis,'','Strengthened working thesis:',state.strengthenedThesis,'','Reconsidered thesis:',state.reconsideredThesis,'','Reflection:',state.thesisReflection,'','Opening encounter (if saved separately):',state.firstEncounter||'Not separately retained.','','Saved freewrite:',state.encounter].join('\n');
  a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download='my-interpretive-synthesis.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
-async function searchStoredPDF(id,query,report){
+async function searchStoredPDF(id,query,report,scope){
  const record=await pdfTransaction('readonly',store=>store.get(id));if(!record?.blob)throw Error('PDF not available. Attach the original in the main notebook.');
  if(!pdfLibrary)pdfLibrary=import(pdfBase+'pdf.min.mjs').catch(e=>{pdfLibrary=null;throw e;});
- const lib=await pdfLibrary;lib.GlobalWorkerOptions.workerSrc=pdfBase+'pdf.worker.min.mjs';
- const task=lib.getDocument({data:new Uint8Array(await record.blob.arrayBuffer()),isEvalSupported:false,enableXfa:false});
+ const lib=await pdfLibrary;assertOptionalCurrent(scope);lib.GlobalWorkerOptions.workerSrc=pdfBase+'pdf.worker.min.mjs';
+ const bytes=new Uint8Array(await record.blob.arrayBuffer());assertOptionalCurrent(scope);
+ const task=lib.getDocument({data:bytes,isEvalSupported:false,enableXfa:false});stopPDFOnTimeout(task,scope);
  const hits=[];let readable=0;
  try{const pdf=await task.promise;for(let p=1;p<=pdf.numPages;p++){
-  report(p,pdf.numPages);const page=await pdf.getPage(p),content=await page.getTextContent();
+  assertOptionalCurrent(scope);report(p,pdf.numPages);const page=await pdf.getPage(p),content=await page.getTextContent();
   const text=content.items.map(i=>i.str||'').join(' ');if(text.trim().length>20)readable++;
   const excerpt=findPageExcerpt(text,query);if(excerpt&&hits.length<12)hits.push({page:p,excerpt});page.cleanup();
- }return {hits,readable,total:pdf.numPages};}finally{await task.destroy().catch(()=>{});}
+ }assertOptionalCurrent(scope);return {hits,readable,total:pdf.numPages};}finally{await task.destroy().catch(()=>{});}
 }
 function pdfSearchControl(root,n){
  if(!n.pdfId)return;
@@ -900,7 +1070,7 @@ function pdfSearchControl(root,n){
  const label=el('label','Search inside this article'),input=el('input');input.type='text';input.id=uniqueControlId('pdf-search');label.htmlFor=input.id;
  const status=el('p','','hint');status.setAttribute('role','status');const results=el('div');
  const search=btn('Find in PDF',async()=>{const q=input.value.trim();if(!q){status.textContent='Enter a word or phrase.';return;}
-  search.disabled=true;results.replaceChildren();try{const result=await searchStoredPDF(n.pdfId,q,(p,total)=>{status.textContent='Reading page '+p+' of '+total+'…';});
+  search.disabled=true;results.replaceChildren();try{const result=await optionalTask(scope=>searchStoredPDF(n.pdfId,q,(p,total)=>{if(scope.active()&&d.isConnected)status.textContent='Reading page '+p+' of '+total+'…';},scope),15000);
   status.textContent=result.hits.length?'Showing '+result.hits.length+' matching PDF page(s), up to 12. Verify the printed page number in the original.':result.readable?'No exact text match. Try a shorter term or read the original.':'No readable text found. Open the original PDF.';
   for(const h of result.hits)results.append(el('p','PDF page '+h.page+': '+h.excerpt,'callout'));
   }catch(e){status.textContent=e.message||'Unable to search this PDF.';}finally{search.disabled=false;}
@@ -952,22 +1122,24 @@ function thesisShiftCue(state){
  return emerging.length?emerging.slice(0,3):null;
 }
 const guidancePageCache=new Map();
-async function guidancePDFPages(id,report,isCurrent){
+async function guidancePDFPages(id,report,isCurrent,scope){
+ assertOptionalCurrent(scope,isCurrent);
  if(guidancePageCache.has(id))return guidancePageCache.get(id);
  const record=await pdfTransaction('readonly',store=>store.get(id));if(!record?.blob)throw Error('PDF unavailable');
  if(!pdfLibrary)pdfLibrary=import(pdfBase+'pdf.min.mjs').catch(e=>{pdfLibrary=null;throw e;});
- const lib=await pdfLibrary;lib.GlobalWorkerOptions.workerSrc=pdfBase+'pdf.worker.min.mjs';
- const task=lib.getDocument({data:new Uint8Array(await record.blob.arrayBuffer()),isEvalSupported:false,enableXfa:false});
+ const lib=await pdfLibrary;assertOptionalCurrent(scope,isCurrent);lib.GlobalWorkerOptions.workerSrc=pdfBase+'pdf.worker.min.mjs';
+ const bytes=new Uint8Array(await record.blob.arrayBuffer());assertOptionalCurrent(scope,isCurrent);
+ const task=lib.getDocument({data:bytes,isEvalSupported:false,enableXfa:false});stopPDFOnTimeout(task,scope);
  const pages=[];let stopped=false,readable=0;
  try{const pdf=await task.promise;for(let p=1;p<=pdf.numPages;p++){
-  if(!isCurrent())throw Error('Cancelled');
+  assertOptionalCurrent(scope,isCurrent);
   report(p,pdf.numPages);
   const page=await pdf.getPage(p),content=await page.getTextContent();let text='',line='';
   for(const item of content.items){if(typeof item.str!=='string')continue;line+=(line?' ':'')+item.str;if(item.hasEOL){if(/^(?:references|bibliography|works cited|literature cited|references and notes)\s*[:.]?$/i.test(line.trim())){stopped=true;break;}text+=line+' ';line='';}}
   if(!stopped&&line)text+=line;
   if(text.trim().length>25){pages.push({page:p,text});readable++;}
   page.cleanup();if(stopped)break;
- }const result={pages,readable};if(guidancePageCache.size>=8)guidancePageCache.delete(guidancePageCache.keys().next().value);guidancePageCache.set(id,result);return result;}finally{await task.destroy().catch(()=>{});}
+ }assertOptionalCurrent(scope,isCurrent);const result={pages,readable};if(guidancePageCache.size>=8)guidancePageCache.delete(guidancePageCache.keys().next().value);guidancePageCache.set(id,result);return result;}finally{await task.destroy().catch(()=>{});}
 }
 function sourceIdentity(note){
  const doi=doiIdentifier(note.doi);
@@ -1059,19 +1231,47 @@ function renderVoicePair(root,pair,showQuestion=true){
  if(showQuestion)root.append(el('h3',pair.question.label),el('p',pair.question.text));root.append(el('p','These are possible connections based on vocabulary and wording cues, not a determination that the authors agree or disagree.','hint'),journalTabLink());
 }
 
-async function guideWriting(state,focus,report,isCurrent){
- const bySource=new Map();let scanned=0,unavailable=0;
- for(const n of state.notes||[])retainVoiceCandidate(bySource,n,guidanceSnippet(focus,n.passage),'saved passage',n.location);
- const pdfs=(state.notes||[]).filter(n=>n.pdfId);
+async function guideWriting(state,focus,report,isCurrent,readPDF=guidancePDFPages,limits={total:12000,perSource:5000}){
+ const notes=(state.notes||[]).map(n=>({...n})),bySource=new Map();let scanned=0,unavailable=0,limited=0;
+ for(const n of notes)retainVoiceCandidate(bySource,n,guidanceSnippet(focus,n.passage),'saved passage',n.location);
+ const pdfs=notes.filter(n=>n.pdfId),deadline=Date.now()+limits.total;
  for(const n of pdfs){
   if(!isCurrent())return null;
+  const remaining=deadline-Date.now();
+  if(remaining<=0){limited++;continue;}
   try{
-   const data=await guidancePDFPages(n.pdfId,(p,total)=>report(n.title,p,total),isCurrent);if(!isCurrent())return null;
-   if(!data.readable){unavailable++;continue;}scanned++;
+   const data=await optionalTask(scope=>readPDF(n.pdfId,(p,total)=>{if(scope.active()&&isCurrent())report(n.title,p,total);},()=>scope.active()&&isCurrent(),scope),Math.min(remaining,limits.perSource));
+   if(!isCurrent())return null;
+   if(!data||!Number.isInteger(data.readable)||data.readable<=0||!Array.isArray(data.pages)||!data.pages.length||data.pages.some(p=>!p||!Number.isInteger(p.page)||p.page<1||typeof p.text!=='string'||!p.text.trim())){unavailable++;continue;}
+   scanned++;
    for(const page of data.pages)retainVoiceCandidate(bySource,n,guidanceSnippet(focus,page.text),'PDF text','PDF page '+page.page);
   }catch(e){if(!isCurrent())return null;unavailable++;}
  }
- const candidates=[...bySource.values()].sort((a,b)=>b.score-a.score);return {best:candidates[0]||null,pair:voicePair(candidates,focus),scanned,unavailable,total:pdfs.length,unattached:(state.notes||[]).length-pdfs.length};
+ if(!isCurrent())return null;
+ const candidates=[...bySource.values()].sort((a,b)=>b.score-a.score);return {best:candidates[0]||null,pair:voicePair(candidates,focus),scanned,unavailable,limited,total:pdfs.length,unattached:notes.length-pdfs.length};
+}
+// Recovery describes the limits of retrieval, never the quality of a student's thinking.
+function recoveryModel(focus,response,noteCount,claimId){
+ const text=String(focus||'').trim();
+ if(guidanceTerms(text).length<3)return {id:'short',title:'Choose a little more of your writing',prompt:'Select a sentence or paragraph that expresses what you are trying to understand. You can keep drafting instead.'};
+ const r=response||{},partial=!!(r.failed||r.unavailable||r.limited),hasMatch=!!r.best;
+ if(partial)return {id:'partial',title:'Some evidence could not be checked',prompt:hasMatch?'Use the passage retrieved below as a starting point. Other sources may still be relevant.':'Return to one original source you already have. What does it help you notice about this paragraph?',detail:'The search is incomplete, not a judgment about your evidence.'};
+ if(hasMatch)return {id:'matched'};
+ if(!noteCount)return {id:'no-notes',title:'Begin with what you already know',prompt:'Choose one detail from your own experience or another course material. What question does that detail leave open? Record a published source in the Reading Journal when you find one.',detail:'No published reading notes are saved here yet. This is not a judgment about your other evidence.'};
+ const tentative=claimId==='interpretation'&&/\b(?:I wonder|I am unsure|I do not know|I cannot tell|might|perhaps|could|may)\b/i.test(text);
+ if(tentative)return {id:'uncertainty',title:'Keep the question open',prompt:'What are two possible interpretations of the experience, and what observation or source could help you distinguish them?',detail:'No close wording match was found. Uncertainty may be worth exploring; it is not proof that your idea is weak.'};
+ return {id:'wording-gap',title:'No clear passage match',prompt:'Choose a central idea in this paragraph. How might an author describe that same idea using different words? Revisit one original source before deciding whether more research is needed.',detail:'This search uses shared vocabulary, not a complete assessment of meaning. A relevant source may use different language.'};
+}
+function localEvidenceResponse(state,focus){
+ const candidates=new Map();
+ for(const n of state.notes||[])retainVoiceCandidate(candidates,n,guidanceSnippet(focus,n.passage),'saved passage',n.location);
+ const ranked=[...candidates.values()].sort((a,b)=>b.score-a.score),total=(state.notes||[]).filter(n=>n.pdfId).length;
+ return {best:ranked[0]||null,pair:voicePair(ranked,focus),scanned:0,unavailable:0,limited:total,total,unattached:(state.notes||[]).length-total,failed:true};
+}
+function renderRecovery(root,model,showPrompt=true){
+ root.append(el('h2',model.title));
+ if(model.detail)root.append(el('p',model.detail,'hint'));
+ if(showPrompt&&model.prompt)root.append(el('p',model.prompt),journalTabLink());
 }
 function writingGuidanceControl(root){
  const box=el('section','','callout');box.append(el('h2','One next writing move'),el('p','Place your cursor in a paragraph or highlight a passage in your draft, then ask the notebook to find related evidence and possible connections between sources.','hint'));
@@ -1080,25 +1280,27 @@ function writingGuidanceControl(root){
  const action=btn('Find evidence connections for this paragraph',async()=>{
   const editor=document.getElementById('input-essayDraft');
   const focus=draftFocus(editor.value,editor.selectionStart,editor.selectionEnd);
-  if(guidanceTerms(focus).length<3){status.textContent='Write or select a few meaningful words first.';return;}
+  if(guidanceTerms(focus).length<3){result.replaceChildren();const model=recoveryModel(focus,null,0,'');status.textContent=model.title+'. '+model.prompt;return;}
   const token=++run;const current=()=>token===run&&box.isConnected&&state.step===20;
   result.replaceChildren();action.disabled=true;status.textContent='Checking lived materials, saved notes and attached PDFs…';
   try{
-   const response=await guideWriting(state,focus,(name,p,total)=>{if(current())status.textContent='Searching '+(name||'article')+' · page '+p+' of '+total;},current);
+   let response;
+    try{response=await guideWriting(state,focus,(name,p,total)=>{if(current())status.textContent='Searching '+(name||'article')+' · page '+p+' of '+total;},current);}catch(error){if(!current())return;response=localEvidenceResponse(state,focus);}
    if(!current()||!response)return;
-   status.textContent='Checked saved passages and '+response.scanned+' readable PDF(s). '+(response.unavailable?response.unavailable+' PDF(s) unavailable or unreadable. ':'')+(response.unattached?response.unattached+' note(s) have no attached PDF. ':'');
+   status.textContent=(response.failed?'Using saved passages only. ':'Checked saved passages and '+response.scanned+' readable PDF(s). ')+(response.unavailable?response.unavailable+' PDF(s) could not be checked. ':'')+(response.limited?response.limited+' PDF(s) not checked. ':'')+(response.unattached?response.unattached+' note(s) have no attached PDF. ':'');
    const changed=draftFocus(editor.value,editor.selectionStart,editor.selectionEnd)!==focus;
    result.append(el('p',changed?'Suggestion for your earlier selection:':'For this part of your draft:', 'hint'),el('p',focus.slice(0,220)+(focus.length>220?'…':'')));
-   const m=response.best,material=strandGuidance(state,focus)[0],claim=evidenceClaim(focus),checkLimits=['proof','necessary','universal','causal','attribution'].includes(claim.id);
+   const m=response.best,material=strandGuidance(state,focus)[0],claim=evidenceClaim(focus),checkLimits=['proof','necessary','universal','causal','attribution'].includes(claim.id),recovery=recoveryModel(focus,response,(state.notes||[]).length,claim.id);
+    if(recovery.id==='partial'&&(m||material))renderRecovery(result,recovery,false);
    if(material){renderStrandConnection(result,material,m,focus,checkLimits);}
    else if(response.pair){renderVoicePair(result,response.pair,!checkLimits);if(checkLimits)renderEvidenceLimit(result,focus,[response.pair.a,response.pair.b]);}
    else if(m){
     result.append(el('h2','Revisit '+m.title),el('p',m.kind+(m.locator?' · '+m.locator:''),'hint'),el('p',m.excerpt,'query'),el('p','Possible related terms: '+m.matches.slice(0,4).join(', '),'hint'),el('p',m.kind==='saved passage'?'This is your saved note text. Check whether it is a quotation or paraphrase in the original.':'This is extracted PDF text. Verify the quotation, context and printed page number.','hint'),journalTabLink());
-    result.append(el('p','No second distinct passage with enough shared language was found. One source can still be useful; consult your other sources before deciding whether more research is needed.','hint'));renderEvidenceLimit(result,focus,[m]);
+    result.append(el('p',recovery.id==='partial'?'The incomplete search cannot determine whether a second source would help.':'No second distinct passage with enough shared language was found. One source can still be useful; consult your other sources before deciding whether more research is needed.','hint'));renderEvidenceLimit(result,focus,[m]);
    }else{
-    result.append(el('h2','No clear passage match'),el('p','The notebook did not locate a close vocabulary match. Your lived experience may still be meaningful evidence. Revisit a memory, field note, interview or published source; consider whether your claim needs a different kind of evidence.'),journalTabLink());renderEvidenceLimit(result,focus,[]);
+    renderRecovery(result,recovery);if(checkLimits)renderEvidenceLimit(result,focus,[]);
    }
-  }catch(e){if(current())status.textContent='Evidence search unavailable. Your draft is unchanged; consult the Reading Journal.';}
+  }catch(e){if(current()){result.replaceChildren();status.textContent='Evidence guidance is unavailable. Your draft is unchanged.';renderRecovery(result,recoveryModel(focus,{failed:true},(state.notes||[]).length,''));}}
   finally{if(current())action.disabled=false;}
  },'secondary');
  box.append(action,status,result);root.append(box);
@@ -1658,6 +1860,46 @@ function networkAlternatives(question,encounter,words=[]){
  }
  return candidates.slice(0,2);
 }
+// Relational inquiry is question-led, not a topic classification. Each candidate needs
+// two distinct textual cues; an encounter can contextualize a concrete scientific option,
+// but cannot establish a philosophical interest on the student's behalf.
+function relationalInquiryModels(){
+ return [
+ {id:'world-awareness',lens:'Philosophy of perception',term:'philosophy of perception',definition:'The study of how perception relates us to the world and what its limits are.',companion:'human awareness',companionDef:'What people consciously notice or experience.',axes:[/\b(?:world|reality|exist(?:s|ence|ing)?|events?|life|things?|happens?|continues?|carries on)\b/i,/\b(?:when|while|even if|without)\s+(?:(?:I|we|you|people|humans|no one|nobody|anyone)\s+(?:am|are|is|was|were|do(?:es)?(?: not|n't)?|can(?:not|'t)?)?\s*(?:not\s+)?(?:present|there|around|awake|asleep|watch\w*|look\w*|see\w*|notic\w*|observ\w*|pay\w* attention)|(?:anyone|human(?:s)?|an observer)\s+(?:watch\w*|observ\w*|notic\w*)|(?:my|our|human) (?:presence|awareness|attention))\b/i],question:'Are you asking how the world continues beyond what you personally perceive, or about a particular event you want to understand?'},
+ {id:'attention-world',lens:'Phenomenology / attention studies',term:'selective attention',definition:'The process of noticing some aspects of experience while others remain outside attention.',companion:'everyday perception',companionDef:'How we experience and notice our ordinary surroundings.',axes:[/\b(?:miss|overlook|unnoticed|unaware|fail to notice|escape\w* (?:my|our) attention)\b/i,/\b(?:attention|paying attention|ordinary life|everyday|habits?|routines?|surroundings|what is around)\b/i],question:'What changed in your attention, and what does that help you notice about everyday experience?'},
+ {id:'knowledge-limits',lens:'Epistemology',term:'epistemology',definition:'The philosophical study of knowledge, its grounds and its limits.',companion:'justification of belief',companionDef:'The reasons or evidence that support a belief.',axes:[/\b(?:how (?:can|do|could|would) (?:I|we|anyone|people) know|what counts as knowledge|when (?:is|does) (?:a|our|my) belief)\b/i,/\b(?:true|truth|certain|certainty|belief|believ\w*|evidence|trust|testimony|assum\w*|mistaken)\b/i],question:'What would count as a reason for knowing rather than merely believing?'},
+ {id:'identity-continuity',lens:'Philosophy / personal identity',term:'personal identity',definition:'Questions about what makes a person the same person over time.',companion:'continuity of self',companionDef:'The sense or conditions of being the same self across change.',axes:[/\b(?:same person|same self|still me|still myself|who (?:I|we) (?:am|are|was|were)|what makes (?:me|us) (?:me|us))\b/i,/\b(?:chang\w*|over time|years|past|aging|ageing|memories|forget\w*|grow\w* older)\b/i],question:'What changes, and what do you think remains continuous?'},
+ {id:'agency-constraint',lens:'Philosophy / social theory',term:'human agency',definition:'The capacity to act and make choices within enabling or limiting circumstances.',companion:'social constraints',companionDef:'Conditions that shape or restrict available choices.',axes:[/\b(?:free (?:to|choice|will)|freedom|my own choice|our own choices|really choos\w*|genuine choice)\b/i,/\b(?:expectations?|pressure|rules?|circumstances|constraints?|limited|obligat\w*|forced|influence\w*)\b/i],question:'Which choices seem available, and which conditions shape those choices?'},
+ {id:'ethical-obligation',lens:'Ethics / moral philosophy',term:'moral responsibility',definition:'Questions about what we owe others and how we are accountable for actions.',companion:'ethical obligation',companionDef:'A duty or responsibility considered in moral reasoning.',axes:[/\b(?:what (?:do|should) (?:I|we) owe|moral duty|ethical responsibility|responsible for|obligated to|do (?:I|we) have a duty)\b/i,/\b(?:others?|strangers?|people|future generations?|animals?|community|consequences?|harm|care|benefit|choices?)\b/i],question:'Who or what is affected, and what might justify a responsibility toward them?'},
+ {id:'part-whole',lens:'Systems thinking / philosophy',term:'systems thinking',definition:'Understanding a whole through relationships among its parts.',companion:'emergence',companionDef:'Patterns or properties that arise through interactions among parts.',axes:[/\b(?:whole|larger system|collective|bigger picture)\b/i,/\b(?:parts?|individuals?|pieces?|interactions?|connections?|together)\b/i],question:'What does the relationship among the parts reveal that each part alone does not?'},
+ {id:'meaning-language',lens:'Philosophy of language',term:'philosophy of language',definition:'The study of how language expresses meaning and relates to thought and the world.',companion:'linguistic meaning',companionDef:'How words and expressions convey meaning in context.',axes:[/\b(?:words?|names?|naming|language|labels?)\b/i,/\b(?:shape (?:what|how) (?:I|we|people)|change (?:what|how) (?:I|we|people)|make (?:something|things|it) real|create meaning|reality|meaning beyond)\b/i],question:'Are the words describing an experience, shaping it, or both?'},
+ {id:'visibility-power',lens:'Cultural studies / social philosophy',term:'social invisibility',definition:'How people or experiences can be overlooked or excluded from public recognition.',companion:'social recognition',companionDef:'How people and their contributions are acknowledged in society.',axes:[/\b(?:invisible|unseen|overlooked|ignored|not recognized|not noticed)\b/i,/\b(?:workers?|labor|labour|power|privilege|inequality|community|society|voices?|contributions?)\b/i],question:'Who is overlooked, by whom, and what conditions might shape that visibility?'},
+ {id:'gift-obligation',lens:'Anthropology / relational ethics',term:'gift exchange',definition:'The social and cultural practices of giving and receiving.',companion:'reciprocity',companionDef:'Mutual exchange or responsiveness in relationships.',axes:[/\b(?:gifts?|giv\w*|receiv\w*)\b/i,/\b(?:owe|obligation|expect (?:anything|something) in return|without expecting|return the favor|reciprocity)\b/i],question:'What, if anything, does receiving create between people?'},
+ {id:'dawn-song',lens:'Ornithology / bioacoustics',term:'dawn chorus',definition:'Bird vocal activity around dawn, often involving multiple individuals or species.',companion:'birdsong',companionDef:'Bird vocalizations studied in relation to behavior and communication.',axes:[/\b(?:birds?|birdsong|avian)\b/i,/\b(?:sing\w*|songs?|chorus|call(?:s|ing|ed)?|vocaliz\w*|vocalis\w*)\b/i,/\b(?:dawn|sunrise|daybreak|pre-dawn|predawn|early morning)\b/i],question:'What might explain the timing and overlapping patterns of the birds you heard?'}
+ ];
+}
+function relationalDirections(question,encounter=''){
+ const q=String(question||'').replace(/[’‘]/g,"'").trim();
+ if(!q)return [];
+ // A clearly logistical question is not evidence of philosophical curiosity.
+ if(/^(?:what time|how much (?:does|did|will|is|are) .{0,70}(?:cost|price)|where (?:can|do|did|is|are) .{0,70}(?:buy|find|locat|park)|when (?:does|did|will) .{0,60}(?:open|close|start|end))\b/i.test(q))return [];
+ const out=[];
+ for(const m of relationalInquiryModels()){
+  const evidence=m.axes.map(a=>q.match(a)?.[0]||'');
+  let contextual=false;
+  // Only the timing cue may come from the encounter, and only when the question
+  // actually mentions birds and vocal activity. It remains an optional alternative.
+  if(m.id==='dawn-song'&&evidence[0]&&evidence[1]&&!evidence[2]){
+   evidence[2]=String(encounter||'').match(m.axes[2])?.[0]||'';contextual=!!evidence[2];
+  }
+  if(evidence.some(x=>!x)||new Set(evidence.map(x=>x.toLowerCase())).size!==evidence.length)continue;
+  if(m.id==='attention-world'&&evidence[0].toLowerCase()==='unnoticed'&&/\b(?:workers?|labor|labour|power|privilege|inequality)\b/i.test(q))continue;
+  const d='Possible connection: '+m.term+' ('+m.definition+') '+m.companion+': '+m.companionDef+' '+m.question;
+  out.push({...m,evidence,contextual,conceptPair:true,q:'"'+m.term+'" AND "'+m.companion+'"',d});
+ }
+ return out.sort((a,b)=>Number(a.contextual)-Number(b.contextual));
+}
+
 function translationDirections(question,encounter='',words=[]){
  const q=String(question||'').trim();if(!q)return [];
  const qterms=new Set(continuityTerms(q));
@@ -1667,13 +1909,20 @@ function translationDirections(question,encounter='',words=[]){
  const text=contexts.join(' ');
  const cues=new Set(semanticCues(q)),discovery=contextualDiscovery(q,encounter,words);
  const context=contextDiscernment(q);if(context)cues.add(context.id);
- return [...translationModels(),...extraTranslationModels(),...additionalHumanModels(),...reflectiveTranslationModels(),...networkModels(),...semanticModels(),...contextualModels()].map((m,i)=>{
+ const relational=relationalDirections(q,encounter);
+ const existing=[...translationModels(),...extraTranslationModels(),...additionalHumanModels(),...reflectiveTranslationModels(),...networkModels(),...semanticModels(),...contextualModels()].map((m,i)=>{
   const evidence=m.axes?networkEvidence(m,q):[],exact=m.axes?evidence.length>0:m.groups.length>0&&m.groups.every(g=>g.test(q)),natureSpecific=['ecology','urban','wellbeing','time','weather','reciprocity','ontology','labor'].includes(m.id),grounded=m.groups.every(g=>g.test(text))&&m.groups.some(g=>g.test(q))&&(!natureSpecific&&!m.conceptPair||m.groups.every(g=>g.test(q)))&&(!m.axes||evidence.length>0);
   const contextual=context&&m.id===context.id;
   const discovered=discovery&&['perceptionlimits','immediateattention'].includes(m.id);
   const misleading=context&&['conflictsilence','uncertainmeaning','mixedmeaning'].includes(context.id)&&['presence','listening'].includes(m.id);
   return {...m,evidence,question:contextual?context.question:m.question,i,rank:misleading?0:contextual?4:discovered&&m.id==='perceptionlimits'?3:exact?3:discovered||cues.has(m.id)?2:grounded?1:0};
  }).filter(m=>m.rank>0).sort((a,b)=>b.rank-a.rank||a.i-b.i).slice(0,2).map(m=>{const subject=m.conceptPair?'':translationSubject(q,words,m);return {...m,q:subject?'"'+subject+'" AND "'+m.term+'"':'"'+m.term+'" AND "'+m.companion+'"',d:(discovery&&['perceptionlimits','immediateattention'].includes(m.id)?discovery.explanation+' ':'')+(m.evidence?.length?'Possible connection in your question: “'+m.evidence.join('” and “')+'”. ':'')+m.term+': '+m.definition+' '+m.companion+': '+m.companionDef+' '+m.question};});
+ // When the student explicitly names an established concept, preserve its priority
+ // over a related, inferred concept. Never change the existing relative ranking.
+ const normalized=' '+conceptNormalize(q)+' ';
+ const named=m=>{const term=conceptNormalize(m.term);return term&&normalized.includes(' '+term+' ');};
+ const namedExisting=existing.filter(named);
+ return [...namedExisting,...relational,...existing].filter((m,i,a)=>a.findIndex(x=>x.q===m.q)===i).slice(0,2);
 }
 function translationReview(st){
  const models=[...translationModels(),...extraTranslationModels(),...additionalHumanModels(),...semanticModels(),...contextualModels()],blocks=draftBlocks(st.essayDraft);
@@ -2749,7 +2998,7 @@ function activityIcon(id){
 }
 function journeyGraphic(root){
  const d=el('details','','journey-graphic');d.append(el('summary','My Journey'));const host=el('div');d.append(host);
- d.addEventListener('toggle',()=>{if(!d.open)return;host.replaceChildren(el('p','Your path may loop back. Saved work is not the same as a completed assignment.','hint'));const list=el('ol','','journey-list');for(const r of visualJourney(state)){const li=el('li','','journey-node');if(r.current)li.setAttribute('aria-current','step');li.append(activityIcon(r.id));const body=el('div');body.append(el('strong',r.label),el('small',r.description),el('small',r.current?'Current activity'+(r.recorded?' · Work saved':''):r.recorded?'Work saved':'Not yet recorded','journey-status'));li.append(body);list.append(li);}host.append(list);});root.append(d);
+ d.addEventListener('toggle',()=>{if(!d.open)return;host.replaceChildren(el('p','Your path may loop back. Saved work is not the same as a completed assignment.','hint'));const list=el('ol','','journey-list');for(const r of visualJourney(state)){const li=el('li','','journey-node');if(r.current)li.setAttribute('aria-current','step');li.append(activityIcon(r.id));const body=el('div');body.append(el('strong',r.label),el('small',r.description),el('small',r.current?'Current activity'+(r.recorded?(storageOK?' · Work saved':' · Work in session'):''):r.recorded?(storageOK?'Work saved':'Work in session'):'Not yet recorded','journey-status'));li.append(body);list.append(li);}host.append(list);});root.append(d);
 }
 function thesisGraphic(root,optional=true){
  const host=el('div','','thesis-graphic');const build=()=>{host.replaceChildren();const roof=el('div','','thesis-roof');roof.setAttribute('aria-hidden','true');host.append(roof);for(const [n,label,key,prompt] of [[3,'Significance','storyThree','Why does it matter?'],[2,'Interpretation','storyTwo','What does it mean?'],[1,'Observation','storyOne','What did I experience?']]){const floor=el('div','','thesis-floor floor-'+n);floor.append(el('strong','Story '+n+' · '+label),el('small',prompt),el('small',String(state[key]||'').trim()?'Draft recorded':'Still to explore','journey-status'));host.append(floor);}};
@@ -2772,14 +3021,27 @@ function journeyPosition(step,journalStage='details'){
  if(step>=30&&step<=33)return {name:'Prepare my document',current:step-29,count:4};
  return {name:'My notebook'};
 }
-function render(focus=false){app.replaceChildren();controlSequence=0;const step=state.step;
- if(step===34){const title=el('h1','My annotated bibliography');title.tabIndex=-1;title.prepend(activityIcon('bibliography'));app.append(title);addSaveStatus(app);bibEditor(app);journeyGraphic(app);addNotice(app);backupControls(app);if(focus)pageFocus(title);save();return;}
- if(step===0){app.append(el('p','MY LIVING FIELD NOTEBOOK','hint'),el('h1','Start here'),el('p','Enter your course section, then begin with something you experienced. Follow one small step at a time.'));const apply=courseEntry(app,true);app.append(btn(state.encounter?'Continue my experience →':'Start with my own experience',()=>{if(!apply())return;go(1);}),btn('Try the holiday miracle example →',()=>{if(state.encounter&&state.encounter!==SAMPLE){alert('Keep your own saved encounter. Use a separate browser profile to try the example.');return;}if(!state.encounter)state.encounter=SAMPLE;go(1);},'secondary'));addSaveStatus(app);addNotice(app);backupControls(app);if(focus)pageFocus(app.querySelector('h1'));save();return;}
+// A one-time return cue uses stored progress, not inferred completion.
+let resumePending=lastSavedRaw!==null&&storageOK&&!REFERENCE_VIEW;
+function resumeModel(st){
+ const count=(st.notes||[]).length,unfinished=hasUnfinishedArticle(st),parts=[];
+ if(count)parts.push(count+' completed reading note'+(count===1?'':'s'));
+ if(st.essayDraft?.trim())parts.push('essay draft');else if(st.workingThesis?.trim())parts.push('working thesis');else if(st.encounter?.trim())parts.push('freewrite');
+ if(!st.step&&!parts.length&&!unfinished)return null;
+ let next='Continue on this page.';
+ if(st.step===6&&unfinished){next=st.journalStage==='passage'?'Finish your passage and reflection, then save your reading note.':st.pdfImportStatus==='reading'?'Automatic PDF reading was interrupted. Check the citation fields or select the original PDF again.':'Check your source details, then choose a meaningful passage.';}
+ else if(unfinished)next='An unfinished source entry is also retained. Return to it from your research review when you are ready.';
+ return {summary:parts.length?'Retained: '+parts.join(' · ')+'.':'Your last notebook page is restored.',next};
+}
+function addResumeCue(root){if(!resumePending)return;resumePending=false;const model=resumeModel(state);if(!model)return;const p=el('div','','callout');p.append(el('p','Welcome back. '+model.summary),el('p',model.next,'hint'));root.append(p);}
+function render(focus=false){app.replaceChildren();controlSequence=0;if(storageBlock==='invalid-link'){const title=el('h1','Choose a notebook');app.append(title,el('p',storageMessage()));notebookShelf(app,true);if(focus)pageFocus(title);return;}if(storageBlock==='invalid'){const title=el('h1','Recover my notebook');title.tabIndex=-1;app.append(title,el('p','The saved notebook contains data this version cannot safely read. Your original stored data remains in place. Download it before trying recovery; do not clear browser storage.'));const status=el('p',storageMessage(),'hint');status.setAttribute('role','status');app.append(status,btn('Download original saved data',()=>{if(recoveryRaw!==null)deliverBackup(new Blob([recoveryRaw],{type:'text/plain'}),'living-field-notebook-recovery.txt');}),btn('Check saved notebook again',()=>location.reload(),'secondary'),el('p','Keep the recovery file private. Restore an earlier valid backup into a separate notebook below; the original remains untouched.','hint'));notebookShelf(app,true);if(focus)pageFocus(title);return;}const step=state.step;
+ if(step===34){const title=el('h1','My annotated bibliography');title.tabIndex=-1;title.prepend(activityIcon('bibliography'));app.append(title);addSaveStatus(app);addResumeCue(app);notebookShelf(app);bibEditor(app);journeyGraphic(app);addNotice(app);backupControls(app);if(focus)pageFocus(title);save();return;}
+ if(step===0){app.append(el('p','MY LIVING FIELD NOTEBOOK','hint'),el('h1','Start here'),el('p','Enter your course section, then begin with something you experienced. Follow one small step at a time.'));addResumeCue(app);const apply=courseEntry(app,true);app.append(btn(state.encounter?'Continue my experience →':'Start with my own experience',()=>{if(!apply())return;go(1);}),btn('Try the holiday miracle example →',()=>{if(state.encounter&&state.encounter!==SAMPLE){alert('Keep your own saved encounter. Start a new notebook from My notebooks to try the example.');return;}if(!state.encounter)state.encounter=SAMPLE;go(1);},'secondary'));addSaveStatus(app);notebookShelf(app);addNotice(app);backupControls(app);if(focus)pageFocus(app.querySelector('h1'));save();return;}
  const position=journeyPosition(step,state.journalStage),top=el('div','','topline');
- top.append(el('span',position.name+(position.count?' · '+position.current+' of '+position.count:'')),el('span',storageOK?'Saved on this device':'Backup recommended'));top.lastChild.id='save-state';top.lastChild.setAttribute('role','status');app.append(top);
+ top.append(el('span',position.name+(position.count?' · '+position.current+' of '+position.count:'')),el('span',storageMessage()));top.lastChild.id='save-state';top.lastChild.setAttribute('role','status');app.append(top);addStorageRecovery(app,top.lastChild);
  if(position.count){const progress=el('div','','progress');progress.setAttribute('role','progressbar');progress.setAttribute('aria-label',position.name);progress.setAttribute('aria-valuemin','0');progress.setAttribute('aria-valuemax',String(position.count));progress.setAttribute('aria-valuenow',String(position.current));progress.setAttribute('aria-valuetext','Step '+position.current+' of '+position.count);for(let i=1;i<=position.count;i++)progress.append(el('span','',i<position.current?'done':i===position.current?'current':''));app.append(progress);}
 
- const title=el('h1',({1:'My freewrite',2:'Discover my words',3:'Connect my ideas',4:'Search for a source',5:'What did you discover?',6:state.journalStage==='saved'?'Reading note saved':'My Reading Journal',7:'Build my next search',8:'My saved reading notes',9:'Review my research',10:'Connect my sources',11:'My source connection saved',12:'Brainstorm my Three-Story Thesis',13:'Story One · Observation',14:'Story Two · Interpretation',15:'Story Three · Significance',16:'My working thesis',17:'Test my thesis against evidence',18:'Strengthen my working thesis',19:'Do I have enough evidence?',20:'Draft my essay',21:'Reconsider my working thesis',22:'My writing and reflection saved',23:'My Living Braiding Map',24:'Revise for discovery',25:'Revise for structure',26:'Revise for braiding',27:'Revise for voice and expression',28:'Check assignment completeness',29:'My revision review',30:'Prepare my document',31:'Check citations and References',32:'Add and place original visuals',33:'Download my Word document'})[step]);title.tabIndex=-1;title.prepend(activityIcon(visualJourney(state).find(x=>x.current)?.id));app.append(title);
+ const title=el('h1',({1:'My freewrite',2:'Discover my words',3:'Connect my ideas',4:'Search for a source',5:'What did you discover?',6:state.journalStage==='saved'?'Reading note saved':'My Reading Journal',7:'Build my next search',8:'My saved reading notes',9:'Review my research',10:'Connect my sources',11:'My source connection saved',12:'Brainstorm my Three-Story Thesis',13:'Story One · Observation',14:'Story Two · Interpretation',15:'Story Three · Significance',16:'My working thesis',17:'Test my thesis against evidence',18:'Strengthen my working thesis',19:'Do I have enough evidence?',20:'Draft my essay',21:'Reconsider my working thesis',22:'My writing and reflection saved',23:'My Living Braiding Map',24:'Revise for discovery',25:'Revise for structure',26:'Revise for braiding',27:'Revise for voice and expression',28:'Check assignment completeness',29:'My revision review',30:'Prepare my document',31:'Check citations and References',32:'Add and place original visuals',33:'Download my Word document'})[step]);title.tabIndex=-1;title.prepend(activityIcon(visualJourney(state).find(x=>x.current)?.id));app.append(title);addResumeCue(app);
  const body=el('section');app.append(body);
  if(step===1){encounterPage(body);}
  if(step===2){
@@ -2795,9 +3057,9 @@ function render(focus=false){app.replaceChildren();controlSequence=0;const step=
  fill();body.append(group,label,custom,btn('Add my word or phrase',add,'secondary'),count,cue,btn('Connect my ideas →',()=>{if(!state.words.length){notice('Choose or add at least one word or phrase.');return;}go(3);}));
  }
 
- if(step===3){body.append(el('p','Turn your curiosity into a question.'));if(state.words.length)body.append(el('p','Your words: '+state.words.join(' · '),'hint'));if(!state.question&&state.words.some(x=>/miracle/i.test(x)))body.append(el('div','Example question: How do people understand unexpected events in difficult situations?','callout'));body.append(field('My research question','question',3,'What do I want to understand?'));const suggestion=el('div');suggestion.hidden=!state.question.trim();body.append(suggestion);const update=()=>{suggestion.replaceChildren();suggestion.hidden=!state.question.trim();if(!suggestion.hidden){suggestion.append(el('h2','Find academic language'),el('p','Choose or edit a search, then continue. You can explore a critical lens below if it helps.','hint'));inquiryFormationPanel(suggestion,document.getElementById('input-question'));const focus=inquiryFocusCue(state.question);if(focus)suggestion.append(el('p',focus,'callout'));const directions=choices(state.question),input=document.getElementById('input-question');showOptions(suggestion,directions,input);const context= contextualDiscovery(state.question,state.encounter,state.words),extra=networkAlternatives(state.question,state.encounter,state.words);discoveryConnectionsPanel(suggestion,{alternatives:[...(context?.alternatives||[]),...extra].slice(0,3)},input);earlyLensPanel(suggestion,translationDirections(state.question,state.encounter,state.words));}};const find=btn('Find research directions →',()=>{if(!state.question.trim()){notice('Write a question first.');return;}update();find.hidden=true;const heading=suggestion.querySelector('h2');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});heading.scrollIntoView({block:'nearest',behavior:'auto'});}});body.append(find);document.getElementById('input-question').addEventListener('input',()=>{suggestion.hidden=true;find.hidden=false;});if(state.question.trim()){update();find.hidden=true;}}
- if(step===4){body.append(el('div',state.search,'callout query'));if(state.library==='copy'){body.append(el('p','Copy these keywords to search for a source.'),btn('Copy search and continue →',async()=>{try{await navigator.clipboard.writeText(state.search);state.library='open';save();render(true);}catch(e){notice('Automatic copying is unavailable. Select the search words and copy them manually.');document.getElementById('manual-copy').hidden=false;}}));const manual=btn('I copied it myself →',()=>{state.library='open';save();render(true);},'secondary');manual.id='manual-copy';manual.hidden=true;body.append(manual);}else if(state.library==='open'){researchDestinations(body);}else{body.append(el('p','When you return from your search, tell the notebook what happened.'),btn('I’m back from my search →',()=>go(5)));}if(state.library!=='away')body.append(btn('Already searched? Continue',()=>go(5),'quiet'));}
- if(step===5){if(!state.outcome){body.append(el('p','Choose what happened.'));for(const [id,label,desc] of [['article','I found a source','Bring a useful source into my notebook.'],['words','I found new keywords','Learn the words and search again.'],['retry','My search did not work','Try a more meaningful combination.'],['question','My question is changing','Reconsider what I want to understand.']]){const b=btn(label,()=>{state.outcome=id;save();render(true);},'choice');b.append(el('small',desc));body.append(b);}}else if(state.outcome==='article'){body.append(el('p','Enter the details of your source, or optionally upload a downloaded article PDF for citation extraction.'),btn('Add my source →',()=>go(6)));}else if(state.outcome==='words'){body.append(el('p','Paste keywords from a title or abstract. Separate them with semicolons or new lines.'));const t=el('textarea');t.rows=3;t.setAttribute('aria-label','New keywords');t.value=state.keywords.join('; ');body.append(t,btn('Find new combinations →',()=>{state.keywords=[...new Set(t.value.split(/[;\n]+/).map(x=>x.trim()).filter(x=>x&&!/^(abstract|author[- ]supplied keywords|keywords)$/i.test(x)))].slice(0,20);state.outcome='retry';save();render(true);}));}else if(state.outcome==='retry'){body.append(el('p','Your earlier search is kept. Choose a different direction.'));showOptions(body,choices(state.question,true));if(state.keywords.length){const defs={'anthropogenic effects':'Effects caused by human activities.','communication disruption':'Interference with signals.','intraspecific interaction':'Interaction within a species.','interspecific interaction':'Interaction between species.','light pollution':'Artificial light that alters nighttime conditions.'};body.append(el('h2','Words you discovered'));for(const w of state.keywords)body.append(el('p',w+(defs[norm(w)]?': '+defs[norm(w)]:' · Check its meaning in your source.'),'hint'));}}else{body.append(field('My revised question','question',3),btn('Explore my revised question →',()=>go(3)));}if(state.outcome)body.append(btn('Choose a different outcome',()=>{state.outcome='';save();render(true);},'quiet'));}
+ if(step===3){body.append(el('p','Turn your curiosity into a question.'));if(state.words.length)body.append(el('p','Your words: '+state.words.join(' · '),'hint'));if(!state.question&&state.words.some(x=>/miracle/i.test(x)))body.append(el('div','Example question: How do people understand unexpected events in difficult situations?','callout'));body.append(field('My research question','question',3,'What do I want to understand?'));const suggestion=el('div');suggestion.hidden=!state.question.trim();body.append(suggestion);const update=()=>{suggestion.replaceChildren();suggestion.hidden=!state.question.trim();if(!suggestion.hidden){suggestion.append(el('h2','Find academic language'),el('p','Choose or edit a search, then continue. You can explore a critical lens below if it helps.','hint'));const focus=inquiryFocusCue(state.question),directions=choices(state.question),input=document.getElementById('input-question');if(focus&&!directions.length)suggestion.append(el('p',focus,'callout'));showOptions(suggestion,directions,input);inquiryFormationPanel(suggestion,input);const context= contextualDiscovery(state.question,state.encounter,state.words),extra=networkAlternatives(state.question,state.encounter,state.words);discoveryConnectionsPanel(suggestion,{alternatives:[...(context?.alternatives||[]),...extra].slice(0,3)},input);earlyLensPanel(suggestion,translationDirections(state.question,state.encounter,state.words));}};const find=btn('Find research directions →',()=>{if(!state.question.trim()){notice('Write a question first.');return;}update();find.hidden=true;const heading=suggestion.querySelector('h2');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});heading.scrollIntoView({block:'nearest',behavior:'auto'});}});body.append(find);document.getElementById('input-question').addEventListener('input',()=>{suggestion.hidden=true;find.hidden=false;});if(state.question.trim()){update();find.hidden=true;}}
+ if(step===4){body.append(el('div',state.search,'callout query'));if(state.library==='copy'){body.append(el('p','Copy these keywords to search for a source.'),btn('Copy search and continue →',async()=>{const q=state.search,manual=document.getElementById('manual-copy');try{await optionalTask(()=>navigator.clipboard.writeText(q),3000);if(!manual?.isConnected||state.step!==4||state.library!=='copy'||state.search!==q)return;state.library='open';save();render(true);}catch(e){if(manual?.isConnected)notice('Automatic copying is unavailable. Select the search words and copy them manually.');}}));const manual=btn('I copied it myself →',()=>{state.library='open';save();render(true);},'secondary');manual.id='manual-copy';body.append(manual);}else if(state.library==='open'){researchDestinations(body);}else{body.append(el('p','When you return from your search, tell the notebook what happened.'),btn('I’m back from my search →',()=>go(5)));}if(state.library!=='away')body.append(btn('Already searched? Continue',()=>go(5),'quiet'));}
+ if(step===5){if(!state.outcome){body.append(el('p','Choose what happened.'));for(const [id,label,desc] of [['article','I found a source','Bring a useful source into my notebook.'],['words','I found new keywords','Learn the words and search again.'],['retry','My search did not work','Try a more meaningful combination.'],['question','My question is changing','Reconsider what I want to understand.']]){const b=btn(label,()=>{state.outcome=id;save();render(true);},'choice');b.append(el('small',desc));body.append(b);}}else if(state.outcome==='article'){body.append(el('p','Enter the details of your source, or optionally upload a downloaded article PDF for citation extraction.'),btn('Add my source →',()=>go(6)));}else if(state.outcome==='words'){body.append(el('p','Paste keywords from a title or abstract. Separate them with semicolons or new lines.'));const t=el('textarea');t.rows=3;t.setAttribute('aria-label','New keywords');t.value=keywordInputValue(state);t.addEventListener('input',()=>{rememberKeywordDraft(state,t.value);save();});body.append(t,btn('Find new combinations →',()=>{acceptKeywordDraft(state,t.value);state.outcome='retry';save();render(true);}));}else if(state.outcome==='retry'){body.append(el('p','Your earlier search is kept. Choose a different direction.'));showOptions(body,choices(state.question,true));if(state.keywords.length){const defs={'anthropogenic effects':'Effects caused by human activities.','communication disruption':'Interference with signals.','intraspecific interaction':'Interaction within a species.','interspecific interaction':'Interaction between species.','light pollution':'Artificial light that alters nighttime conditions.'};body.append(el('h2','Words you discovered'));for(const w of state.keywords)body.append(el('p',w+(defs[norm(w)]?': '+defs[norm(w)]:' · Check its meaning in your source.'),'hint'));}}else{body.append(field('My revised question','question',3),btn('Explore my revised question →',()=>go(3)));}if(state.outcome)body.append(btn('Choose a different outcome',()=>{state.outcome='';save();render(true);},'quiet'));}
  if(step===6&&state.journalStage==='saved'){
  const note=(state.notes||[]).find(n=>n.id===state.activeNoteId);
  const confirmation=el('div','','callout');confirmation.setAttribute('role','status');
@@ -2852,12 +3114,15 @@ function render(focus=false){app.replaceChildren();controlSequence=0;const step=
  body.append(el('p','Review your research and carry what you have learned into your working thesis. You can return to research later.'),el('h2',saved.length+' completed reading note'+(saved.length===1?'':'s')));
  if(state.question)body.append(el('p','My research question: '+state.question,'hint'));
  if(state.criticalLens?.trim())body.append(el('p','My working critical lens: '+state.criticalLens+(state.lensNeedsReview?' · Revisit if your question has changed.':''),'hint'));
- if(saved.length){body.append(btn(researchHandoff(state).label,continueFromResearch),btn('Work on my annotated bibliography',openBibliography,'secondary'));}
+ const priority=researchReviewPriority(state);
+ if(priority==='continue'){body.append(btn(researchHandoff(state).label,continueFromResearch),btn('Work on my annotated bibliography',openBibliography,'secondary'));}
+ else if(priority==='resume-source')body.append(btn('Resume my unfinished source',()=>go(6)),btn('Return to my research question →',()=>go(3),'quiet'));
+ else if(priority==='resume-writing')body.append(btn('Return to my writing journey →',returnToWriting),btn('Return to my research question →',()=>go(3),'secondary'));
  else body.append(btn('Return to my research question →',()=>go(3)));
  supportDrawer(body,'Review my research materials',tools=>{tools.append(journalTabLink());reviewNoteList(tools,saved);strandShelf(tools);
  if(state.connections?.length){const d=el('details');d.append(el('summary','My saved source connections'));for(const c of state.connections){const names=[c.left,c.right].map(id=>saved.find(n=>n.id===id)?.title||'Source');d.append(el('h3',names.join(' + ')),el('p',c.reflection));}tools.append(d);}
  if(saved.length>=2)tools.append(btn('Compare two sources (optional)',()=>go(10),'quiet'));});
- if(hasUnfinishedArticle(state))body.append(el('p','An unfinished source entry is not counted in the completed notes.','hint'),btn('Resume my unfinished source',()=>go(6),'secondary'));
+ if(hasUnfinishedArticle(state)){body.append(el('p','An unfinished source entry is not counted in the completed notes.','hint'));if(priority!=='resume-source')body.append(btn('Resume my unfinished source',()=>go(6),'secondary'));}
  else body.append(btn(saved.length?'Find another source':'Add my first source',()=>{if(saved.length){state.nextSearch='';go(7);}else go(6);},'secondary'));
  body.append(el('p','Reading notes support your annotated bibliography, but do not replace the assignment. Check the full requirements and write your own annotations.','hint'));
  }
@@ -3023,11 +3288,11 @@ function render(focus=false){app.replaceChildren();controlSequence=0;const step=
  body.append(el('p','Use a credible source from the library, open web, a book or an archive. Enter its details yourself, or select a downloaded PDF for optional citation extraction. Verify every detail.'));
  const label=el('label','Optional: choose a source PDF');label.htmlFor='pdf';
  const file=el('input');file.id='pdf';file.type='file';file.accept='.pdf,application/pdf';
- const fileStatus=el('p',state.pdfName?(state.pdfImportStatus==='reading'?'Import was interrupted. Select the same PDF again to finish reading it.':(state.pdfImportStatus||(!state.title&&!state.author?'No citation was saved. Select the PDF again.':'Citation details saved.'))+' · '+state.pdfName):'Your PDF is read in this browser. Keep your original file.','hint');fileStatus.id='pdf-status';fileStatus.setAttribute('role','status');
+ const fileStatus=el('p',state.pdfName?(state.pdfImportStatus==='reading'?(state.pdfId?'Automatic reading was interrupted. A PDF reference is retained; open the saved file to check it, or select the original again.':'Automatic reading was interrupted. Select the original PDF again or enter details manually.'):(state.pdfImportStatus||(!state.title&&!state.author?'No citation was saved. Select the PDF again.':'Citation details saved.'))+' · '+state.pdfName):'Your PDF is read in this browser. Keep your original file.','hint');fileStatus.id='pdf-status';fileStatus.setAttribute('role','status');
  sourceOriginControl(body);body.append(label,file,fileStatus);if(state.pdfId){const pdfStatus=el('p','','hint');pdfStatus.setAttribute('role','status');body.append(btn('Open saved PDF ↗',()=>openSavedPDF(state.pdfId,pdfStatus),'secondary'),pdfStatus);}body.append(el('h2','1. Check my source details'),field('Source title','title'),field('Author(s)','author'),field('Publication year','year'),field('Journal, website, publisher or organization','publication'),field('DOI or stable source URL','doi'));
  const lookup=btn('Fill missing details from DOI →',async()=>{
   const doi=doiIdentifier(state.doi);if(!doi)return;
-  const token=++pdfRequest;lookup.disabled=true;next.disabled=true;fileStatus.textContent='Looking up citation details…';
+  const token=++pdfRequest;lookup.disabled=true;fileStatus.textContent='Looking up citation details… You can enter details and continue without waiting.';
   try{
    const record=await resolveDOI(doi);
    if(token!==pdfRequest||!file.isConnected||doiIdentifier(state.doi).toLowerCase()!==doi.toLowerCase())return;
@@ -3056,7 +3321,7 @@ function render(focus=false){app.replaceChildren();controlSequence=0;const step=
  risFile.addEventListener('change',async()=>{
   const chosen=risFile.files?.[0];if(!chosen)return;
   if(chosen.size>256*1024){fileStatus.textContent='Choose a single small RIS citation file.';return;}
-  const token=++pdfRequest;next.disabled=true;lookup.disabled=true;
+  const token=++pdfRequest;lookup.disabled=true;
   try{
    const record=parseRIS(await chosen.text());if(token!==pdfRequest||!risFile.isConnected)return;
    const conflict=['title','author','doi'].some(k=>record[k]&&state[k]&&norm(record[k])!==norm(state[k]));
@@ -3067,7 +3332,7 @@ function render(focus=false){app.replaceChildren();controlSequence=0;const step=
   }catch(e){if(token===pdfRequest&&risFile.isConnected)fileStatus.textContent=e.message||'Citation file could not be read.';}
   finally{if(token===pdfRequest&&risFile.isConnected){next.disabled=false;refreshLookup();}}
  });
- const next=btn('Confirm details and choose a passage →',()=>{if(state.sourceOrigin==='web'&&!safeWebURL(state.doi)){notice('Enter the original web address (https:// or http://).');return;}if(!state.title.trim()||!state.author.trim()){notice(doiIdentifier(state.doi)?'Use Fill missing details from DOI, or enter the title and author.':'Select your PDF again, or enter the title and author from the article.');return;}state.journalStage='passage';save();render(true);});
+ const next=btn('Confirm details and choose a passage →',()=>{if(state.sourceOrigin==='web'&&!safeWebURL(state.doi)){notice('Enter the original web address (https:// or http://).');return;}if(!state.title.trim()||!state.author.trim()){notice(doiIdentifier(state.doi)?'Use Fill missing details from DOI, or enter the title and author.':'Select your PDF again, or enter the title and author from the article.');return;}pdfRequest++;if(state.pdfImportStatus==='reading')state.pdfImportStatus='Automatic reading stopped. Citation details were entered manually. Keep the original file and attach it to your saved note if needed.';state.journalStage='passage';save();render(true);});
  body.append(next,btn('Finish this source later · Review my research',()=>{pdfRequest++;go(9);},'quiet'));
  const passage=el('section');passage.hidden=state.journalStage!=='passage';passage.append(el('h2','2. Notice a meaningful passage'),el('p','Read your original source. Choose a passage or accurate paraphrase that matters to your question.'),field('Page or section','location'),field('One meaningful passage','passage',3),field('What does it help you understand?','reflection',3));if(state.pdfId){const pdfStatus=el('p','','hint');pdfStatus.setAttribute('role','status');passage.append(btn('Open saved PDF ↗',()=>openSavedPDF(state.pdfId,pdfStatus),'secondary'),pdfStatus);}passage.append(btn('Save my reading note →',commitReadingNote));body.append(passage);
  if(state.journalStage==='passage'){for(const n of [...body.children])if(n!==passage)n.hidden=true;body.append(btn('Review my source details',()=>{state.journalStage='details';save();render(true);},'quiet'));}
@@ -3076,20 +3341,18 @@ function render(focus=false){app.replaceChildren();controlSequence=0;const step=
   const token=++pdfRequest;
   if(!selected.size||selected.size>20*1024*1024){next.disabled=false;refreshLookup();fileStatus.textContent='Choose a nonempty PDF up to 20 MB, or enter citation details manually.';return;}
   if(state.pdfName&&state.pdfName!==selected.name&&['title','author','year','publication','doi','passage','location','reflection'].some(k=>String(state[k]||'').trim())){next.disabled=false;refreshLookup();file.value='';fileStatus.textContent='This example holds one article at a time. Your existing citation and reading note are unchanged. Save a backup before starting a different example.';return;}
-  state.pdfName=selected.name;state.pdfImportStatus='reading';save();
-  fileStatus.textContent='Reading citation details from your PDF…';next.disabled=true;lookup.disabled=true;
+  if(!state.pdfId)state.pdfName=selected.name;state.pdfImportStatus='reading';save();
+  fileStatus.textContent='Reading citation details from your PDF… You can enter details and continue without waiting.';lookup.disabled=true;
   try{
    const signature=new Uint8Array(await selected.slice(0,5).arrayBuffer());
    if(String.fromCharCode(...signature)!=='%PDF-')throw Error('Not a PDF');
    let retained=false;
-   try{const id=await retainPDF(selected);if(token!==pdfRequest||!file.isConnected)return;state.pdfId=id;retained=true;save();}
-   catch(e){if(token!==pdfRequest||!file.isConnected)return;}
-   let found=await readArticlePDF(selected,(p,total)=>{if(token===pdfRequest&&file.isConnected)fileStatus.textContent='Reading page '+p+' of '+total+'…';},()=>token===pdfRequest&&file.isConnected);
+   let found=await optionalTask(scope=>readArticlePDF(selected,(p,total)=>{if(scope.active()&&token===pdfRequest&&file.isConnected)fileStatus.textContent='Reading page '+p+' of '+total+'… You can continue manually.';},()=>token===pdfRequest&&file.isConnected,scope),20000);
    if(token!==pdfRequest||state.step!==6||!file.isConnected)return;
    let registry=null,lookupFailed=false;
    // Save all locally extracted citation fields before attempting a network request.
    const localConflict=['title','author','doi'].some(k=>found[k]&&String(state[k]||'').trim()&&norm(state[k])!==norm(found[k]));
-   if(localConflict){state.pdfImportStatus='The new PDF differs from the existing citation. No fields were changed.';save();fileStatus.textContent=state.pdfImportStatus;return;}
+   if(localConflict){state.pdfImportStatus='The new PDF differs from the existing citation. Existing citation and attachment were kept.';save();fileStatus.textContent=state.pdfImportStatus;return;}
    const localFilled=[];for(const key of ['title','author','year','publication','doi']){if(found[key]&&!String(state[key]||'').trim()){state[key]=found[key];document.getElementById('input-'+key).value=found[key];localFilled.push(key);}}
    state.pdfKeywords=found.keywords||[];renderKeywords();state.pdfImportStatus='PDF read. Check the citation details.';save();
    const extracted=doiIdentifier(found.doi);
@@ -3109,9 +3372,11 @@ function render(focus=false){app.replaceChildren();controlSequence=0;const step=
     if(!String(state[key]||'').trim()){state[key]=found[key];if(input)input.value=found[key];filled.push(key);}
     else if(norm(state[key])!==norm(found[key]))existing.push(key);
    }
+   // Publish a new attachment only after citation checks; keep any prior attachment.
+   if(!state.pdfId){try{const id=await retainPDF(selected);if(token!==pdfRequest||!file.isConnected)return;const changed=['title','author','doi'].some(k=>found[k]&&String(state[k]||'').trim()&&norm(state[k])!==norm(found[k]));if(!changed){state.pdfId=id;state.pdfName=selected.name;retained=save();}}catch(e){if(token!==pdfRequest||!file.isConnected)return;}}
    state.pdfKeywords=found.keywords||[];renderKeywords();state.pdfImportStatus='Scanned '+found.scannedPages+' page(s); readable text on '+found.textPages+'. '+(found.title||found.author||found.doi?'Citation read. Check the fields below.':'No reliable citation identified. Import a library citation or enter details manually.');save();
-   fileStatus.textContent=(retained?'PDF saved on this device. ':'PDF could not be stored; keep your original file. ')+'Scanned '+found.scannedPages+' page(s); readable text on '+found.textPages+'. '+(filled.length?'Filled '+filled.length+' empty citation field(s). Check these against the article before continuing. ':'No additional citation fields were filled. Check the existing details and enter anything missing. ')+(existing.length?'Your existing entries were kept. ':'')+(registry?'Citation details retrieved from Crossref. ':lookupFailed?'DOI lookup unavailable; you can retry below. ':!found.doi?'No DOI detected. You can also import a library RIS citation using the option below. ':'')+(found.hasText?'':'This PDF may be scanned or image-based. Automatic text reading is unavailable. ');
-  }catch(error){if(token===pdfRequest&&file.isConnected){state.pdfImportStatus='PDF reading failed. Select the file again or paste its DOI below.';save();fileStatus.textContent=state.pdfImportStatus;}}
+   fileStatus.textContent=(retained?'PDF saved on this device. ':state.pdfId?'An attachment reference is retained. Check the original using Open saved PDF. ':'PDF not attached; keep your original file and attach it to the saved reading note. ')+'Scanned '+found.scannedPages+' page(s); readable text on '+found.textPages+'. '+(filled.length?'Filled '+filled.length+' empty citation field(s). Check these against the article before continuing. ':'No additional citation fields were filled. Check the existing details and enter anything missing. ')+(existing.length?'Your existing entries were kept. ':'')+(registry?'Citation details retrieved from Crossref. ':lookupFailed?'DOI lookup unavailable; you can retry below. ':!found.doi?'No DOI detected. You can also import a library RIS citation using the option below. ':'')+(found.hasText?'':'This PDF may be scanned or image-based. Automatic text reading is unavailable. ');
+  }catch(error){if(token===pdfRequest&&file.isConnected){state.pdfImportStatus='Automatic PDF reading unavailable. Enter citation details yourself, import a library citation, or retry the PDF. Keep the original file; attach it to your saved note if needed.';save();fileStatus.textContent=state.pdfImportStatus;}}
   finally{if(token===pdfRequest&&file.isConnected){next.disabled=false;refreshLookup();}}
  });
 }
@@ -3139,7 +3404,7 @@ function render(focus=false){app.replaceChildren();controlSequence=0;const step=
  }
  go(step===6?5:step-1);
  },'quiet'));
- if(step!==8&&state.notes?.length)nav.append(btn('My saved notes ('+state.notes.length+')',()=>{state.notesReturn=step;go(8);},'quiet'));if(writingResume(state)&&step<12)nav.append(btn('Return to my writing journey',returnToWriting,'quiet'));app.append(nav);journeyGraphic(app);backupControls(app);if(focus)pageFocus(title);save();
+ if(step!==8&&state.notes?.length)nav.append(btn('My saved notes ('+state.notes.length+')',()=>{state.notesReturn=step;go(8);},'quiet'));if(writingResume(state)&&step<12)nav.append(btn('Return to my writing journey',returnToWriting,'quiet'));app.append(nav);journeyGraphic(app);notebookShelf(app);backupControls(app);if(focus)pageFocus(title);save();
 }
-if(REFERENCE_VIEW){renderJournalReference();window.addEventListener('storage',e=>{if(e.key===KEY||e.key===null)refreshReference();});window.addEventListener('focus',refreshReference);}else render();
+if(REFERENCE_VIEW){renderJournalReference();window.addEventListener('storage',e=>{if(e.key===KEY||e.key===null)refreshReference();});window.addEventListener('focus',refreshReference);}else{render();window.addEventListener('pagehide',()=>{if(!storageBlock&&!storageOK)save();});window.addEventListener('storage',e=>{if(e.key===KEY||e.key===null)storageCurrent();});window.addEventListener('beforeunload',e=>{if(!storageOK&&!['invalid','invalid-link'].includes(storageBlock)){e.preventDefault();e.returnValue='';}});}
 </script></body></html>
